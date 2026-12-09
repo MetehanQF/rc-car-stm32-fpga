@@ -10,6 +10,11 @@ drives; it is not yet autonomous, and it is not yet a rescue robot. What it is
 is a validated base — power, motor control and communication all work under
 load, and the problems that surfaced are documented rather than patched over.
 
+**The same vehicle runs on two motion controllers:** the original STM32F407,
+and an FPGA (Efinix Trion T20, Verilog) built as a course project. Same
+chassis, drivers, battery and command protocol — only the controller differs.
+See [Two controllers](#two-controllers-stm32-and-fpga).
+
 ---
 
 ## Project goal
@@ -24,6 +29,7 @@ one answers a specific question, and to keep the answers.
 | Prototype | Question it answers | Status |
 |---|---|---|
 | **01 — basic RC car** | Can it move, be controlled wirelessly, and power itself under motor load? | ✅ complete |
+| **01b — FPGA controller** | Can the same car be driven by hardware logic, with its safety rules built into the structure? | ✅ complete |
 | 02 | Can the chassis be modular and the wiring survive motor noise? | planned |
 | 03+ | Perception, autonomy, payload | planned |
 
@@ -86,6 +92,33 @@ commands:
 
 ---
 
+## Two controllers: STM32 and FPGA
+
+The motion controller has been built twice. Both read the same `x,y\n` lines
+at 115200 baud and drive the same pair of BTS7960B drivers.
+
+```
+                                ┌─► STM32F407 ───── C, HAL ─────────┐
+  remote ─► vehicle ESP32 ─UART─┤                                    ├─► BTS7960B ×2 ─► motors
+                                └─► TriPi FPGA ──── Verilog ─────────┘
+                                      + buttons, lamps, status LEDs
+```
+
+| | STM32 | FPGA |
+|---|---|---|
+| Board | STM32F407 Discovery | Kuantek TriPi, Efinix Trion T20Q144 |
+| Remote | ESP32 joystick over Bluetooth | phone browser over Wi-Fi |
+| Extra | HC-SR04 timing | 6 buttons, 5 lamps, 4 status LEDs |
+| Link loss | keeps last command | stops within 300 ms, hazards on |
+| Shoot-through guard | opposite channel written to 0 | one direction register, 2 ms dead time |
+| Source | [`firmware/stm32/`](firmware/stm32/) | [`firmware/fpga/`](firmware/fpga/) |
+
+FPGA design, state machines and verification:
+[`docs/fpga-controller.md`](docs/fpga-controller.md). Wiring:
+[`hardware/fpga/`](hardware/fpga/).
+
+---
+
 ## Hardware
 
 Full parts list: [`hardware/bom.md`](hardware/bom.md).
@@ -118,11 +151,13 @@ see the noise problem below.
 ## Repository layout
 
 ```
-docs/          architecture notes, roadmap, prototype 01 post-mortem
-hardware/      bill of materials and the battery pack build
+docs/          architecture notes, FPGA design notes, roadmap, post-mortems
+hardware/      bill of materials, battery pack build, FPGA wiring, 3D-printed upper deck
 firmware/
-  esp32/       controller and vehicle sketches, plus config.example.h
+  esp32/       controller, vehicle (Bluetooth) and vehicle_wifi sketches, config.example.h
   stm32/       STM32CubeIDE project (Core/ is ours, Drivers/ is ST's)
+  fpga/        Efinity project: Verilog RTL, testbenches, constraints
+tools/         drive.py — drive the car from a PC keyboard for bench tests
 prototypes/    per-prototype record: what was built, what broke, what changed
 ```
 
@@ -160,7 +195,16 @@ peripherals, edit it in CubeMX/CubeIDE and regenerate — hand-editing generated
 code is overwritten on the next generation. Keep your own code inside the
 `USER CODE BEGIN` / `USER CODE END` markers, which CubeMX preserves.
 
-### Wiring
+### FPGA
+
+Requires **Efinity 2024.1**. Open `firmware/fpga/v2.xml` and run the flow,
+then program the board over USB; `firmware/fpga/README.md` has the steps and
+the simulation commands. The matching vehicle sketch is
+`firmware/esp32/vehicle_wifi/` — set `WIFI_AP_SSID` and `WIFI_AP_PASSWORD` in
+its `config.h`, then connect a phone to that network and open
+`http://192.168.4.1`.
+
+### Wiring (STM32 version)
 
 | From | To | Notes |
 |---|---|---|

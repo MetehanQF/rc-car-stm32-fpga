@@ -35,6 +35,12 @@
 #define STM32_UART_RX_PIN 16
 #define STM32_UART_TX_PIN 17
 
+/* Wi-Fi access point opened by vehicle_wifi (FPGA version). The phone joins
+ * this network and opens http://192.168.4.1. The password must be at least
+ * 8 characters. */
+#define WIFI_AP_SSID "rescue-car"
+#define WIFI_AP_PASSWORD "change-me"
+
 /* USB serial console baud rate. */
 #define CONSOLE_BAUD 115200
 

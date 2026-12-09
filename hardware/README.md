@@ -8,6 +8,8 @@ Electronics and power for the rescue robot.
 |---|---|
 | [`bom.md`](bom.md) | bill of materials for the current prototype |
 | [`battery-pack/`](battery-pack/) | the hand-built 3S2P 18650 pack: specification, wiring diagram and build photos |
+| [`fpga/`](fpga/) | wiring, pin map and photos for the FPGA controller version |
+| [`mechanical/`](mechanical/) | the 3D-printed upper deck (STEP and STL) |
 
 ## Power architecture
 

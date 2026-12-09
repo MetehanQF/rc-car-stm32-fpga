@@ -29,6 +29,16 @@ Release/
 .project
 *.launch
 
+# Efinity (FPGA)
+outflow/
+work_syn/
+work_pnr/
+work_sim/
+*.bit
+firmware/fpga/sim/sonuclar/
+firmware/fpga/sim/kapsama/
+firmware/fpga/sim/dalga/
+
 # Arduino / PlatformIO
 build/
 .pio/

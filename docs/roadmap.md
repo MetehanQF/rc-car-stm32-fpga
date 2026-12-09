@@ -13,6 +13,15 @@ hand-built 3S2P pack with BMS, a working 5 V logic rail.
 Surfaced four problems, which became the requirements below. See
 [`problems-and-solutions.md`](problems-and-solutions.md).
 
+## Prototype 01b — FPGA controller ✅
+
+Answered: can the same car be driven by hardware logic instead of firmware?
+
+Delivered: the STM32 replaced by an Efinix Trion T20 FPGA running a Verilog
+design — phone control over Wi-Fi, on-vehicle buttons, lamps, a 300 ms link
+watchdog, and a fully simulated and mutation-tested design. See
+[`fpga-controller.md`](fpga-controller.md).
+
 ## Prototype 02 — a serviceable platform (planned)
 
 Everything later depends on a platform that is electrically quiet and can be
@@ -40,5 +49,6 @@ Deliberately vague, because prototype 02 will change the answers.
 
 - A steered axle. Differential drive is simpler and turns in place, which
   matters more in rubble than top speed.
-- Moving motor control off the STM32. Splitting radio from real-time control
-  is the design, not an accident.
+- Moving motor control onto the radio chip. Splitting radio from real-time
+  control is the design, not an accident — whether the real-time side is the
+  STM32 or the FPGA.

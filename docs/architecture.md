@@ -1,5 +1,8 @@
 # Architecture
 
+This page describes the STM32 controller. The FPGA controller that replaces it
+in prototype 01b is described in [`fpga-controller.md`](fpga-controller.md).
+
 ## The split
 
 Two microcontrollers, one radio link, one UART. The division of labour is the
