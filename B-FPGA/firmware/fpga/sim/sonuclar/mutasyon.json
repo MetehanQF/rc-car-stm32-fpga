@@ -1,0 +1,652 @@
+[
+ {
+  "no": "M1",
+  "aciklama": "Ölü zaman kaldırıldı (bekleme sayacı hiç saymaz)",
+  "dosya": "motor_pwm.v",
+  "degisiklik": [
+   [
+    "if (bekle < OLU_ZAMAN)",
+    "if (1'b0)"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_motor_pwm",
+   "tb_top"
+  ],
+  "kalan_testler": {
+   "tb_motor_pwm": [
+    "[KALDI]  12. Ters yon izni periyot ortasina dusecekken: 51 LPWM darbesinin 0'i 1000 saatten farkli, ilk darbe 2401 saat sonra",
+    "[KALDI]  13. Beklerken hedef geri dondu (GERI->ileri istegi->GERI): RPWM hic yok, LPWM 51479 saat sonra",
+    "[KALDI]  14. Beklerken hiz 0 oldu: bekleme bitince de cikis yok (R 20000, L 0 saat)",
+    "[KALDI]  17. Reset sonrasi: cikis 2502 saat sonra basladi (>= 100000), %40"
+   ],
+   "tb_top": [
+    "[KALDI]         39. Her motorda ayri olculen en kisa ters yon boslugu: sol 1749 saat (8 degisim), sag 1749 saat (14 degisim), gereken 2304"
+   ]
+  },
+  "sure": 109.0
+ },
+ {
+  "no": "M2",
+  "aciklama": "Sol + sağ çakışma kuralı kaldırıldı",
+  "dosya": "buton_giris.v",
+  "degisiklik": [
+   [
+    "assign sol = sol_basili & ~sag_basili;",
+    "assign sol = sol_basili;"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_buton_giris",
+   "tb_top"
+  ],
+  "kalan_testler": {
+   "tb_buton_giris": [
+    "[KALDI]  7. SOL + SAG birlikte: ikisi de 0, buton_basili 1 (buton modu korunur)",
+    "[KALDI] 27. 16 yon butonu kombinasyonu referans modelle: 12/16 dogru"
+   ],
+   "tb_top": [
+    "[KALDI]  19. Telefon bagliyken SOL+SAG: motorlar 0 (R/L 0 515 514 0)",
+    "[KALDI]  20. Telefon bagliyken dort yon birden: motorlar 0"
+   ]
+  },
+  "sure": 109.7
+ },
+ {
+  "no": "M3",
+  "aciklama": "5 haneli sayı kabul ediliyor",
+  "dosya": "cmd_parser.v",
+  "degisiklik": [
+   [
+    "if (ndig == 3'd4)",
+    "if (ndig == 3'd7)"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_kumanda_alici"
+  ],
+  "kalan_testler": {
+   "tb_kumanda_alici": [
+    "[KALDI]  16. \"00001,2048\" 5 hane ama degeri kucuk: atildi",
+    "[KALDI]  17. \"2048,\" bos y: atildi",
+    "[KALDI]  18. Satir sonu (\\n) cerceve hatali: satir atildi",
+    "[KALDI]  19. Satir sonu kaybolunca sonraki satirla birlesti, o da atildi"
+   ]
+  },
+  "sure": 109.6
+ },
+ {
+  "no": "M4",
+  "aciklama": "Telefon butondan öncelikli",
+  "dosya": "surus_secici.v",
+  "degisiklik": [
+   [
+    "if (buton_basili) begin",
+    "if (buton_basili && !baglanti_var) begin"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_surus_secici",
+   "tb_top"
+  ],
+  "kalan_testler": {
+   "tb_surus_secici": [
+    "[KALDI] 16. buton varken tel       sol=  -300 sag=  -700 mod=2  (beklenen    750    750 1)",
+    "[KALDI] 20. celiski + tel bagli    sol=   600 sag=   400 mod=2  (beklenen      0      0 1)"
+   ],
+   "tb_top": [
+    "[KALDI]   8. Telefon ileri + GERI butonu: sol L=0 sag L=0, buton oncelikli, LED3 sonuk",
+    "[KALDI]  17. Telefon bagliyken ILERI+GERI: motorlar 0 (R/L 750 0 750 0), telefon devralmadi, LED3 sonuk, fren",
+    "[KALDI]  19. Telefon bagliyken SOL+SAG: motorlar 0 (R/L 754 0 754 0)",
+    "[KALDI]  20. Telefon bagliyken dort yon birden: motorlar 0"
+   ]
+  },
+  "sure": 110.0
+ },
+ {
+  "no": "M5",
+  "aciklama": "Bekçi devre dışı (zaman aşımı hiç olmaz)",
+  "dosya": "kumanda_alici.v",
+  "degisiklik": [
+   [
+    "end else if (bekci_sayac >= TIMEOUT_CLK - 1) begin",
+    "end else if (1'b0) begin"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_kumanda_alici",
+   "tb_top"
+  ],
+  "kalan_testler": {
+   "tb_kumanda_alici": [
+    "[KALDI]  34. Son satirdan 310 ms sonra: baglanti_var 0, hizlar 0 (arac durur)",
+    "[KALDI]  36. Yalnizca bozuk satirlar (4 x 100 ms): bekci yenilenmedi, baglanti dustu, hizlar 0",
+    "[KALDI]  37. Yeniden baglanma \"2048,0\": eski komut (+2500) bir saat bile gorunmedi, gaz=-2500",
+    "[KALDI]  38. Bekci siniri: baglanti 4294960510 saat acik kaldi (beklenen 345600 = 300,000 ms); 299 ms'de bag=0, 301 ms'de bag=0"
+   ],
+   "tb_top": [
+    "[KALDI]   9. Telefon sustu: 350 ms sonra motorlar 0, LED2 yanip sonuyor (0 kenar)",
+    "[KALDI]  36. Telefon koptu: motorlar 0, far sonuk, dortluler birlikte, LED2 yanip sonuyor"
+   ]
+  },
+  "sure": 109.4
+ },
+ {
+  "no": "M6",
+  "aciklama": "Fren 0,5 s tutmuyor",
+  "dosya": "lamba_kontrol.v",
+  "degisiklik": [
+   [
+    "fren_kalan_ms <= FREN_TUT_MS;",
+    "fren_kalan_ms <= 16'd0;"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_lamba_kontrol"
+  ],
+  "kalan_testler": {
+   "tb_lamba_kontrol": [
+    "[KALDI]  10. Yavaslama 1000 -> 600: 400 ms sonra fren yanik",
+    "[KALDI]  22. Saga donerken yavaslama (1000/500 -> 600/300): fren ve sag sinyal birlikte",
+    "[KALDI]  23. Fren suresi dolmadan yeniden yavaslama: sure uzadi (450 ms'de 0, 550 ms'de 0)",
+    "[KALDI]  26. Sifirdan gecerek ters yon (600 -> 0 -> -600): fren 350 ms'de 0, 600 ms'de 0; geri vites"
+   ]
+  },
+  "sure": 108.1
+ },
+ {
+  "no": "M7",
+  "aciklama": "Sağ ve sol sinyal yer değiştirdi",
+  "dosya": "lamba_kontrol.v",
+  "degisiklik": [
+   [
+    "lamba_sol_sinyal <= (sola || mod == 2'd0)",
+    "lamba_sol_sinyal <= (SAGA_GECICI || mod == 2'd0)"
+   ],
+   [
+    "lamba_sag_sinyal <= (saga || mod == 2'd0)",
+    "lamba_sag_sinyal <= (sola || mod == 2'd0)"
+   ],
+   [
+    "(SAGA_GECICI || mod",
+    "(saga || mod"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_lamba_kontrol",
+   "tb_top"
+  ],
+  "kalan_testler": {
+   "tb_lamba_kontrol": [
+    "[KALDI]   4. Saga donus (1000/500): sag sinyal (0 kenar)",
+    "[KALDI]   5. Sola donus (500/1000): sol sinyal (0 kenar)",
+    "[KALDI]   7. Yerinde saga donus (750/-750): sag sinyal, geri vites yok",
+    "[KALDI]  17. Esik ustu: 1000/799 (fark 201): sag sinyal (0 kenar)"
+   ],
+   "tb_top": [
+    "[KALDI]   4. SAG butonu: sol R=510 sag L=511 (yerinde donus, 511/512), sag sinyal 0 kenar",
+    "[KALDI]   7. Telefon tam sag: sol R=752 sag L=753, sag sinyal",
+    "[KALDI]  28. Kademe 3, ileri + hafif sag (fark 250 > 200): sol=2500 sag=2250, sag sinyal yandi"
+   ]
+  },
+  "sure": 108.0
+ },
+ {
+  "no": "M8",
+  "aciklama": "Debounce süresi kaldırıldı (ilk farklı örnekte kabul)",
+  "dosya": "buton_giris.v",
+  "degisiklik": [
+   [
+    "if (counter == (CLK_HZ / 1000) * DEBOUNCE_MS - 1) begin",
+    "if (1'b1) begin"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_buton_giris"
+  ],
+  "kalan_testler": {
+   "tb_buton_giris": [
+    "[KALDI]  3. Titresimli basis (5 ms'de 10 kez): tek temiz gecis, 6 kenar, kabul son titresimden 4294967050 saat sonra (beklenen 1003)",
+    "[KALDI]  5. 10 ms'lik gurultu (20 ms'den kisa): cikis hic degismedi",
+    "[KALDI] 19. 19 ms darbe (950 saat): reddedildi, 1 kenar",
+    "[KALDI] 20. 20 ms - 1 saat darbe (999 saat): reddedildi, 1 kenar"
+   ]
+  },
+  "sure": 107.7
+ },
+ {
+  "no": "M9",
+  "aciklama": "diff_mixer sınırlaması kaldırıldı (taşma)",
+  "dosya": "diff_mixer.v",
+  "degisiklik": [
+   [
+    "assign sol_hiz = sinirla(sol_ham);\n    assign sag_hiz = sinirla(sag_ham);",
+    "assign sol_hiz = sol_ham[15:0];\n    assign sag_hiz = sag_ham[15:0];"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_surus_secici",
+   "tb_top"
+  ],
+  "kalan_testler": {
+   "tb_surus_secici": [
+    "[KALDI]  6. ileri+sag              sol=  1250 sag=   250 mod=1  (beklenen    750    250 1)",
+    "[KALDI]  7. ileri+sol              sol=   250 sag=  1250 mod=1  (beklenen    250    750 1)",
+    "[KALDI]  8. geri+sag               sol=  -250 sag= -1250 mod=1  (beklenen   -250   -750 1)",
+    "[KALDI]  9. geri+sol               sol= -1250 sag=  -250 mod=1  (beklenen   -750   -250 1)"
+   ],
+   "tb_top": [
+    "[KALDI]  29. Ayni komut kademe 0'da (fark 75 < 200): sol=826 sag=675, sinyal yanmadi",
+    "[KALDI]  30. Pozitif doyma \"4095,4095\": sol R=1505 (5000 -> 2500 -> 751), sag 0",
+    "[KALDI]  31. Negatif doyma \"4095,0\": sol 0, sag L=1506 (-5000 -> -2500 -> -752)"
+   ]
+  },
+  "sure": 111.5
+ },
+ {
+  "no": "M10",
+  "aciklama": "motor_pwm görev oranı sınırı kaldırıldı",
+  "dosya": "motor_pwm.v",
+  "degisiklik": [
+   [
+    "wire [15:0] hedef_duty = (mutlak > PERIYOT) ? PERIYOT[15:0] : mutlak;",
+    "wire [15:0] hedef_duty = mutlak;"
+   ]
+  ],
+  "esdeger_beklenir": true,
+  "durum": "EŞDEĞER",
+  "oldurenler": [],
+  "kalan_testler": {},
+  "sure": 249.6
+ },
+ {
+  "no": "M11",
+  "aciklama": "UART stop biti kontrolü kaldırıldı",
+  "dosya": "uart_rx.v",
+  "degisiklik": [
+   [
+    "if (rxd) begin\n                        data  <= shift;",
+    "if (1'b1) begin\n                        data  <= shift;"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_kumanda_alici"
+  ],
+  "kalan_testler": {
+   "tb_kumanda_alici": [
+    "[KALDI]  18. Satir sonu (\\n) cerceve hatali: satir atildi",
+    "[KALDI]  19. Satir sonu kaybolunca sonraki satirla birlesti, o da atildi",
+    "[KALDI]  21. X alaninda cerceve hatasi (\"3000\" -> \"000\" olurdu): satir atildi, gaz=-1147 dir=1018"
+   ]
+  },
+  "sure": 112.0
+ },
+ {
+  "no": "M12",
+  "aciklama": "Reset değeri: çözücü resetten sonra 'bozuk' başlamıyor",
+  "dosya": "cmd_parser.v",
+  "degisiklik": [
+   [
+    "bad  <= 1'b1;\n        end else if (err) begin",
+    "bad  <= 1'b0;\n        end else if (err) begin"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_kumanda_alici"
+  ],
+  "kalan_testler": {
+   "tb_kumanda_alici": [
+    "[KALDI]  47. Bu resetten sonraki ilk satir da atildi"
+   ]
+  },
+  "sure": 112.8
+ },
+ {
+  "no": "M13",
+  "aciklama": "Reset değeri: motor resetten sonra ölü zaman beklemiyor",
+  "dosya": "motor_pwm.v",
+  "degisiklik": [
+   [
+    "bekle <= 24'd0;\n            duty  <= 16'd0;",
+    "bekle <= OLU_ZAMAN;\n            duty  <= 16'd0;"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_motor_pwm"
+  ],
+  "kalan_testler": {
+   "tb_motor_pwm": [
+    "[KALDI]  17. Reset sonrasi: cikis 2502 saat sonra basladi (>= 100000), %40",
+    "[KALDI]  20. ... reset sonrasi LPWM 2502 saat sonra basladi (>= 100000), %40",
+    "[KALDI]  22. ... reset 2 ms beklemeyi yeniden baslatti: kalkis 2502 saat sonra (>= 100000)"
+   ]
+  },
+  "sure": 112.0
+ },
+ {
+  "no": "M14",
+  "aciklama": "Çakışmada telefon devralıyor (v2.0 davranışı)",
+  "dosya": "buton_giris.v",
+  "degisiklik": [
+   [
+    "assign buton_basili = ileri_basili | geri_basili | sol_basili | sag_basili;",
+    "assign buton_basili = ileri | geri | sol | sag;"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_buton_giris",
+   "tb_top"
+  ],
+  "kalan_testler": {
+   "tb_buton_giris": [
+    "[KALDI]  6. ILERI + GERI birlikte: ikisi de 0, buton_basili 1 (buton modu korunur)",
+    "[KALDI]  7. SOL + SAG birlikte: ikisi de 0, buton_basili 1 (buton modu korunur)",
+    "[KALDI] 27. 16 yon butonu kombinasyonu referans modelle: 13/16 dogru"
+   ],
+   "tb_top": [
+    "[KALDI]  17. Telefon bagliyken ILERI+GERI: motorlar 0 (R/L 750 0 750 0), telefon devralmadi, LED3 sonuk, fren",
+    "[KALDI]  19. Telefon bagliyken SOL+SAG: motorlar 0 (R/L 754 0 754 0)",
+    "[KALDI]  20. Telefon bagliyken dort yon birden: motorlar 0"
+   ]
+  },
+  "sure": 111.6
+ },
+ {
+  "no": "M15",
+  "aciklama": "Yanlış kademe çarpanı (kademe 1: %50 yerine %75)",
+  "dosya": "top.v",
+  "degisiklik": [
+   [
+    "2'd1:    kademe_carpan = 9'd128;",
+    "2'd1:    kademe_carpan = 9'd192;"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_top"
+  ],
+  "kalan_testler": {
+   "tb_top": [
+    "[KALDI]  12. EK2 1 kez (kademe 1): ILERI sol=1876 sag=1876 (beklenen 1250 = %50)",
+    "[KALDI]  26. Telefonla surerken EK2 (kademe 0 -> 1): sol=1876 sag=1876 (beklenen 1250), mod degismedi",
+    "[KALDI]  34. ... ardindan kademe 1 (sol=1876 sag=1876), telefon kesilmedi (LED2 sabit), korna sustu",
+    "[KALDI]  35. 3 s sabit telefon komutu: gorev orani sabit (1875/1875), lamba ve LED'lerde 0 degisim"
+   ]
+  },
+  "sure": 111.7
+ },
+ {
+  "no": "M16",
+  "aciklama": "Fren süresi yanlış: 1 ms tiki yerine her saatte azalıyor",
+  "dosya": "lamba_kontrol.v",
+  "degisiklik": [
+   [
+    "else if (ms && fren_kalan_ms != 16'd0)",
+    "else if (fren_kalan_ms != 16'd0)"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_top_50mhz"
+  ],
+  "kalan_testler": {
+   "tb_top_50mhz": [
+    "[KALDI] 11. Yavaslamada fren 500 saat yandi (500 ms, 1 ms tik toleransi: 24 950 000 .. 25 000 000)"
+   ]
+  },
+  "sure": 250.7
+ },
+ {
+  "no": "M17",
+  "aciklama": "Yön güvenliği bozuldu: DUR'a uğramadan ters yöne geçiş",
+  "dosya": "motor_pwm.v",
+  "degisiklik": [
+   [
+    "yon   <= DUR;\n                    bekle <= 24'd0;",
+    "yon   <= hedef_yon;\n                    bekle <= 24'd0;"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_motor_pwm",
+   "tb_top"
+  ],
+  "kalan_testler": {
+   "tb_motor_pwm": [
+    "[KALDI]  12. Ters yon izni periyot ortasina dusecekken: 52 LPWM darbesinin 1'i 1000 saatten farkli, ilk darbe 3 saat sonra",
+    "[KALDI]  13. Beklerken hedef geri dondu (GERI->ileri istegi->GERI): RPWM hic yok, LPWM 51479 saat sonra",
+    "[KALDI]  14. Beklerken hiz 0 oldu: bekleme bitince de cikis yok (R 20000, L 0 saat)",
+    "[KALDI]  15. Uzun durustan periyot ortasinda kalkis: ilk darbe 4294838563 saat sonra, periyot basinda"
+   ],
+   "tb_top": [
+    "[KALDI]         39. Her motorda ayri olculen en kisa ters yon boslugu: sol 1 saat (8 degisim), sag 1 saat (14 degisim), gereken 2304",
+    "[KALDI]         40. Butun darbeler ortak PWM periyodunun basinda basladi (5 istisna); darbe sayisi sol R/L 5394/739, sag R/L 4633/1937"
+   ]
+  },
+  "sure": 111.8
+ },
+ {
+  "no": "M18",
+  "aciklama": "Bekçi her alınan baytta (geçersiz satırda da) yenileniyor",
+  "dosya": "kumanda_alici.v",
+  "degisiklik": [
+   [
+    "end else if (cmd_valid) begin\n            bekci_sayac  <= 32'd0;",
+    "end else if (cmd_valid || rx_valid) begin\n            bekci_sayac  <= 32'd0;"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_kumanda_alici"
+  ],
+  "kalan_testler": {
+   "tb_kumanda_alici": [
+    "[KALDI]   2. Acilis bos satiri \"\\n\": baglanti kurulmadi",
+    "[KALDI]  36. Yalnizca bozuk satirlar (4 x 100 ms): bekci yenilenmedi, baglanti dustu, hizlar 0",
+    "[KALDI]  37. Yeniden baglanma \"2048,0\": eski komut (+2500) bir saat bile gorunmedi, gaz=-2500",
+    "[KALDI]  38. Bekci siniri: baglanti 812772 saat acik kaldi (beklenen 345600 = 300,000 ms); 299 ms'de bag=0, 301 ms'de bag=0"
+   ]
+  },
+  "sure": 112.9
+ },
+ {
+  "no": "M19",
+  "aciklama": "Çerçeve hatası çözücüye iletilmiyor (v2.1 düzeltmesi geri alındı)",
+  "dosya": "cmd_parser.v",
+  "degisiklik": [
+   [
+    "end else if (err) begin",
+    "end else if (1'b0) begin"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_kumanda_alici",
+   "tb_top"
+  ],
+  "kalan_testler": {
+   "tb_kumanda_alici": [
+    "[KALDI]  21. X alaninda cerceve hatasi (\"3000\" -> \"000\" olurdu): satir atildi, gaz=-1147 dir=-2500",
+    "[KALDI]  22. Y alaninda cerceve hatasi (\"1000\" -> \"000\" olurdu): satir atildi, gaz=-2500 dir=1018"
+   ],
+   "tb_top": [
+    "[KALDI]  34. ... ardindan kademe 1 (sol=1099 sag=1099), telefon kesilmedi (LED2 sabit), korna sustu",
+    "[KALDI]  35. 3 s sabit telefon komutu: gorev orani sabit (1250/1250), lamba ve LED'lerde 1 degisim"
+   ]
+  },
+  "sure": 114.2
+ },
+ {
+  "no": "M20",
+  "aciklama": "Kopunca son komut unutulmuyor (v2.1 düzeltmesi geri alındı)",
+  "dosya": "kumanda_alici.v",
+  "degisiklik": [
+   [
+    "end else if (!baglanti_var) begin\n            // Bağlantı koptu",
+    "end else if (1'b0) begin\n            // Bağlantı koptu"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_kumanda_alici"
+  ],
+  "kalan_testler": {
+   "tb_kumanda_alici": [
+    "[KALDI]  37. Yeniden baglanma \"2048,0\": eski komut (+2500) bir saat bile gorunmedi, gaz=-2500"
+   ]
+  },
+  "sure": 112.9
+ },
+ {
+  "no": "M21",
+  "aciklama": "Yeni yöne periyot sınırında geçiş kaldırıldı (v2.1 düzeltmesi geri alındı)",
+  "dosya": "motor_pwm.v",
+  "degisiklik": [
+   [
+    "else if (hedef_yon != DUR && sayac == PERIYOT - 1)",
+    "else if (hedef_yon != DUR)"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_motor_pwm",
+   "tb_top"
+  ],
+  "kalan_testler": {
+   "tb_motor_pwm": [
+    "[KALDI]  12. Ters yon izni periyot ortasina dusecekken: 12 LPWM darbesinin 1'i 1000 saatten farkli, ilk darbe 100004 saat sonra",
+    "[KALDI]         25. Butun darbeler periyot basinda basladi (6 darbe ortada basladi)"
+   ],
+   "tb_top": [
+    "[KALDI]         40. Butun darbeler ortak PWM periyodunun basinda basladi (4 istisna); darbe sayisi sol R/L 5391/735, sag R/L 4627/1932"
+   ]
+  },
+  "sure": 112.2
+ },
+ {
+  "no": "M22",
+  "aciklama": "Joystick ölü bölgesi kaldırıldı",
+  "dosya": "joystick_map.v",
+  "degisiklik": [
+   [
+    "wire [11:0] over   = (mag > DEADZONE) ? mag - DEADZONE : 12'd0;",
+    "wire [11:0] over   = mag;"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_kumanda_alici",
+   "tb_joystick_map",
+   "tb_top"
+  ],
+  "kalan_testler": {
+   "tb_kumanda_alici": [
+    "[KALDI]   8. \"2200,1900\" olu bolge -> gaz=-200 dir=205",
+    "[KALDI]   9. \"3000,1000\\r\" ara deger -> gaz=-1417 dir=1288 (referans -1147 1017); INVERT gaz=1417 dir=-1289 (referans 1146 -1018)",
+    "[KALDI]  24. Hatali satirdan sonra gecerli satir kabul edildi -> gaz=-1417 dir=1288",
+    "[KALDI]  27. Gurultuden sonra toparlanma -> gaz=-1417"
+   ],
+   "tb_joystick_map": [
+    "[KALDI] 1. Olu bolge (1848..2248, 401 deger): hepsi 0 (1/401)",
+    "[KALDI] 2. Olu bolge siniri: 1847 -> -271, 1848 -> -270, 2248 -> 270, 2249 -> 272",
+    "[KALDI] 4. 4096 degerin hepsi bagimsiz referansla uyumlu (fark <= 1): 3/4096"
+   ],
+   "tb_top": [
+    "[KALDI]  28. Kademe 3, ileri + hafif sag (fark 250 > 200): sol=2500 sag=1978, sag sinyal yandi",
+    "[KALDI]  29. Ayni komut kademe 0'da (fark 75 < 200): sol=750 sag=594, sinyal yanmadi"
+   ]
+  },
+  "sure": 113.9
+ },
+ {
+  "no": "M23",
+  "aciklama": "Kademe ölçeklemesinde yanlış bit dilimi (/512)",
+  "dosya": "top.v",
+  "degisiklik": [
+   [
+    "sol_motor <= sol_carpim[23:8];",
+    "sol_motor <= sol_carpim[24:9];"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_top"
+  ],
+  "kalan_testler": {
+   "tb_top": [
+    "[KALDI]   2. ILERI butonu: sol R=379 sag R=754 (beklenen 751 = %30), far, LED4",
+    "[KALDI]   4. SAG butonu: sol R=255 sag L=511 (yerinde donus, 511/512), sag sinyal 2 kenar",
+    "[KALDI]   5. Telefon tam ileri: sol R=374 sag R=753, LED2 (bagli) ve LED3 (telefon) yanik",
+    "[KALDI]   6. Telefon tam geri: sol L=375 sag L=751 (beklenen 752), geri vites lambasi"
+   ]
+  },
+  "sure": 97.0
+ },
+ {
+  "no": "M24",
+  "aciklama": "Reset değeri: debounce resetten sonra 'basılı' başlıyor",
+  "dosya": "buton_giris.v",
+  "degisiklik": [
+   [
+    "counter <= 0;\n            kararli <= 1;",
+    "counter <= 0;\n            kararli <= 0;"
+   ]
+  ],
+  "esdeger_beklenir": false,
+  "durum": "ÖLDÜ",
+  "oldurenler": [
+   "tb_buton_giris",
+   "tb_top"
+  ],
+  "kalan_testler": {
+   "tb_buton_giris": [
+    "[KALDI]  1. Reset: tum cikislar 0, hiz kademesi 0",
+    "[KALDI]  2. Hicbir buton basili degil (30 ms): cikislar 0",
+    "[KALDI] 11. EK2 1. basis: kademe 0 -> 1 (hiz=2)",
+    "[KALDI] 12. EK2 2. basis: kademe 1 -> 2 (hiz=3)"
+   ],
+   "tb_top": [
+    "[KALDI]   2. ILERI butonu: sol R=1252 sag R=1252 (beklenen 751 = %30), far, LED4",
+    "[KALDI]   4. SAG butonu: sol R=849 sag L=849 (yerinde donus, 511/512), sag sinyal 2 kenar",
+    "[KALDI]   5. Telefon tam ileri: sol R=1252 sag R=1252, LED2 (bagli) ve LED3 (telefon) yanik",
+    "[KALDI]   6. Telefon tam geri: sol L=1248 sag L=1248 (beklenen 752), geri vites lambasi"
+   ]
+  },
+  "sure": 96.9
+ }
+]

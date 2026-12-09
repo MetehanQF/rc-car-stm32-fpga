@@ -84,4 +84,5 @@ external resistors.
 | ![Top](photos/top.jpg) upper deck: buttons, lamp board, TriPi, battery, ESP32 | ![Lower deck](photos/lower-deck.jpg) lower deck: motors, BTS7960B ×2, LM2596 |
 | ![Side](photos/side.jpg) | ![Front](photos/front.jpg) |
 
-The upper deck is 3D printed: [`mechanical/upper-deck.step`](mechanical/upper-deck.step).
+The upper deck is 3D printed: [`mechanical/upper-deck.step`](mechanical/upper-deck.step)
+(STL alongside, part layout in [`mechanical/usage-map.png`](mechanical/usage-map.png)).

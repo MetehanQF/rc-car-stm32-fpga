@@ -1,0 +1,539 @@
+Running: efx_run_map.py v2 --family Trion --device T20Q144 --project_xml C:\Efinity\2024.1\project\fpga_arac\v2\v2.xml --output_dir outflow --opt root=top --opt veri_options=verilog_mode=verilog_2k,vhdl_mode=vhdl_2008 work-dir=work_syn write_efx_verilog=on
+Running: C:/Efinity/2024.1\bin\efx_map.exe --project v2 --family Trion --device T20Q144 --output-dir outflow --project-xml C:\Efinity\2024.1\project\fpga_arac\v2\v2.xml --binary-db outflow\v2.vdb --root=top --veri_options=verilog_mode=verilog_2k,vhdl_mode=vhdl_2008 --work-dir=work_syn --write-efx-verilog=outflow\v2.map.v
+INFO     : Efinix FPGA Synthesis.
+INFO     : Version: 2024.1.163
+INFO     : Compiled: Jun 25 2024.
+INFO     : 
+INFO     : Copyright (C) 2013 - 2024 Efinix, Inc. All rights reserved.
+
+INFO     : Reading project database "C:\Efinity\2024.1\project\fpga_arac\v2\v2.xml"
+INFO     : Analyzing Verilog file 'C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v' [VERI-1482]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(8): compiling module 'EFX_IBUF' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(16): compiling module 'EFX_OBUF' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(23): compiling module 'EFX_IO_BUF' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(33): compiling module 'EFX_CLKOUT' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(41): compiling module 'EFX_IREG' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(51): compiling module 'EFX_OREG' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(60): compiling module 'EFX_IOREG' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(75): compiling module 'EFX_IDDIO' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(87): compiling module 'EFX_ODDIO' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(99): compiling module 'EFX_GPIO_V1' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(124): compiling module 'EFX_GPIO_V2' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(149): compiling module 'EFX_GPIO_V3' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(187): compiling module 'EFX_PLL_V1' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(206): compiling module 'EFX_PLL_V2' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(232): compiling module 'EFX_PLL_V3' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(267): compiling module 'EFX_OSC_V1' [VERI-1018]
+INFO     : Reading project database "C:\Efinity\2024.1\project\fpga_arac\v2\v2.xml"
+INFO     : ***** Beginning Analysis ... *****
+INFO     : default VHDL library search path is now "C:/Efinity/2024.1/sim_models/vhdl/packages/vhdl_2008" [VHDL-1504]
+INFO     : Analyzing Verilog file 'C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\uart_rx.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\cmd_parser.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\kumanda_alici.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\surus_secici.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\motor_pwm.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\lamba_kontrol.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\top.v' [VERI-1482]
+INFO     : Analysis took 0.0167196 seconds.
+INFO     : 	Analysis took 0 seconds (approximately) in total CPU time.
+INFO     : Analysis virtual memory usage: begin = 55.316 MB, end = 55.648 MB, delta = 0.332 MB
+INFO     : 	Analysis peak virtual memory usage = 55.652 MB
+INFO     : Analysis resident set memory usage: begin = 59.816 MB, end = 60.88 MB, delta = 1.064 MB
+INFO     : 	Analysis peak resident set memory usage = 60.88 MB
+INFO     : ***** Ending Analysis ... *****
+INFO     : ***** Beginning Elaboration ... *****
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\top.v(25): compiling module 'top' [VERI-1018]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v(1): compiling module 'buton_giris' [VERI-1018]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v(88): compiling module 'debounce' [VERI-1018]
+WARNING  : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v(62): expression size 3 truncated to fit in target size 2 [VERI-1209]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\kumanda_alici.v(16): compiling module 'kumanda_alici' [VERI-1018]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\uart_rx.v(3): compiling module 'uart_rx' [VERI-1018]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\cmd_parser.v(4): compiling module 'cmd_parser' [VERI-1018]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v(4): compiling module 'joystick_map' [VERI-1018]
+WARNING  : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v(21): expression size 32 truncated to fit in target size 12 [VERI-1209]
+WARNING  : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v(22): expression size 32 truncated to fit in target size 12 [VERI-1209]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\surus_secici.v(19): compiling module 'surus_secici(HIZ_SINIR=2500,BUTON_HIZ=2500,BUTON_DONUS=1700)' [VERI-1018]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v(8): compiling module 'diff_mixer(HIZ_SINIR=2500)' [VERI-1018]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\motor_pwm.v(14): compiling module 'motor_pwm' [VERI-1018]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\lamba_kontrol.v(26): compiling module 'lamba_kontrol' [VERI-1018]
+INFO     : Elaboration took 0.0385979 seconds.
+INFO     : 	Elaboration took 0.03125 seconds (approximately) in total CPU time.
+INFO     : Elaboration virtual memory usage: begin = 55.648 MB, end = 61.716 MB, delta = 6.068 MB
+INFO     : 	Elaboration peak virtual memory usage = 61.716 MB
+INFO     : Elaboration resident set memory usage: begin = 60.892 MB, end = 67.656 MB, delta = 6.764 MB
+INFO     : 	Elaboration peak resident set memory usage = 67.656 MB
+INFO     : ***** Ending Elaboration ... *****
+INFO     : ... Setting Synthesis Option: mode=speed
+INFO     : ***** Beginning Reading Mapping Library ... *****
+INFO     : Analyzing Verilog file 'C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v' [VERI-1482]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(8): compiling module 'EFX_ADD' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(21): compiling module 'EFX_FF' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(38): compiling module 'EFX_COMB4' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(48): compiling module 'EFX_GBUFCE' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(57): compiling module 'EFX_LUT4' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(65): compiling module 'EFX_MULT' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(100): compiling module 'EFX_DSP48' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(156): compiling module 'EFX_DSP24' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(209): compiling module 'EFX_DSP12' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(262): compiling module 'EFX_RAM_4K' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(322): compiling module 'EFX_RAM_5K' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(394): compiling module 'EFX_DPRAM_5K' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(499): compiling module 'RAMB5' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(561): compiling module 'EFX_RAM_10K' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(653): compiling module 'EFX_RAM10' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(754): compiling module 'EFX_DPRAM10' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(884): compiling module 'EFX_SRL8' [VERI-1018]
+INFO     : Reading Mapping Library took 0.010772 seconds.
+INFO     : 	Reading Mapping Library took 0.015625 seconds (approximately) in total CPU time.
+INFO     : Reading Mapping Library virtual memory usage: begin = 61.716 MB, end = 62.116 MB, delta = 0.4 MB
+INFO     : 	Reading Mapping Library peak virtual memory usage = 62.116 MB
+INFO     : Reading Mapping Library resident set memory usage: begin = 67.8 MB, end = 68.212 MB, delta = 0.412 MB
+INFO     : 	Reading Mapping Library peak resident set memory usage = 68.212 MB
+INFO     : ***** Ending Reading Mapping Library ... *****
+INFO     : ... Pre-synthesis checks begin
+WARNING  : Removing redundant signal : sinirla[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[12]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[11]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[10]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[9]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[8]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[7]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[6]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[5]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[4]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[3]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[2]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[1]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[0]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla.x[16]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla.x[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla.x[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla.x[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : (The above message was generated too many times, subsequent similar messages will be muted.) [EFX-0200]
+INFO     : ... Pre-synthesis checks end (Real time : 0s)
+INFO     : ... NameSpace init begin
+INFO     : ... NameSpace init end (Real time : 0s)
+INFO     : ... Mapping design "top"
+INFO     : ... Hierarchical pre-synthesis "debounce" begin
+INFO     : ... Hierarchical pre-synthesis "debounce" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "buton_giris" begin
+INFO     : ... Hierarchical pre-synthesis "buton_giris" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "uart_rx" begin
+INFO     : ... Hierarchical pre-synthesis "uart_rx" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "cmd_parser" begin
+INFO     : ... Hierarchical pre-synthesis "cmd_parser" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "joystick_map" begin
+INFO     : ... Hierarchical pre-synthesis "joystick_map" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "kumanda_alici" begin
+INFO     : ... Hierarchical pre-synthesis "kumanda_alici" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "diff_mixer(HIZ_SINIR=2500)" begin
+INFO     : ... Hierarchical pre-synthesis "diff_mixer(HIZ_SINIR=2500)" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "surus_secici(HIZ_SINIR=2500,BUTON_HIZ=2500,BUTON_DONUS=1700)" begin
+INFO     : ... Hierarchical pre-synthesis "surus_secici(HIZ_SINIR=2500,BUTON_HIZ=2500,BUTON_DONUS=1700)" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "motor_pwm" begin
+INFO     : ... Hierarchical pre-synthesis "motor_pwm" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "lamba_kontrol" begin
+INFO     : ... Hierarchical pre-synthesis "lamba_kontrol" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "top" begin
+INFO     : ... Clock Enable Synthesis Performed on 173 flops.
+INFO     : ... Hierarchical pre-synthesis "top" end (Real time : 0s)
+INFO     : ... Flat optimizations begin
+INFO     : ... Flat optimizations end (Real time : 0s)
+INFO     : ... Flat synthesis begin
+INFO     : ... Flat synthesis end (Real time : 0s)
+INFO     : ... Flat optimizations begin
+INFO     : ... Flat optimizations end (Real time : 0s)
+INFO     : ... Check and break combinational loops begin
+INFO     : ... Check and break combinational loops end (Real time : 0s)
+INFO     : ... Sequential Optimization begin
+INFO     : ... Clock Network 'clk_50' with 747 loads will be considered for sequential optimization.
+INFO     : ... Sequential Optimization deduced 245 equivalent points.
+INFO     : ... Sequential Optimization end (Real time : 3s)
+INFO     : ... Setup for logic synthesis begin
+INFO     : ... Setup for logic synthesis end (Real time : 0s)
+INFO     : ... LUT mapping begin
+INFO     : ... LS, strategy: 3, nd: 749, ed: 2397, lv: 6, pw: 1794.62
+INFO     : ... LUT mapping end (Real time : 3s)
+INFO     : ... Post-synthesis Verific netlist creation begin
+INFO     : ... Post-synthesis Verific netlist creation end (Real time : 0s)
+INFO     : ... Postmap Retiming Optimization begin
+INFO     : ... Clock Network 'clk_50' with 688 loads will be considered for retiming optimization.
+INFO     : ... Performed 1 retime moves.
+INFO     : ... Postmap Retiming Optimization end (Real time : 3s)
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[23]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[22]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[21]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[20]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[19]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[18]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[17]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[16]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[15]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[14]'.  [EFX-0201]
+WARNING  : (The above message was generated too many times, subsequent similar messages will be muted.) [EFX-0201]
+INFO     : ... Post-synthesis Verific netlist unification/params processing begin
+INFO     : ... Post-synthesis Verific netlist unification/params processing end (Real time : 1s)
+INFO     : ***** Beginning VDB Netlist Checker ... *****
+INFO     : VDB Netlist Checker took 0.0209894 seconds.
+INFO     : 	VDB Netlist Checker took 0.015625 seconds (approximately) in total CPU time.
+INFO     : VDB Netlist Checker virtual memory usage: begin = 89.148 MB, end = 89.148 MB, delta = 0 MB
+INFO     : 	VDB Netlist Checker peak virtual memory usage = 108.532 MB
+INFO     : VDB Netlist Checker resident set memory usage: begin = 96.664 MB, end = 96.724 MB, delta = 0.06 MB
+INFO     : 	VDB Netlist Checker peak resident set memory usage = 113.692 MB
+INFO     : ***** Ending VDB Netlist Checker ... *****
+INFO     : Writing netlist 'top' to Verilog file 'outflow\v2.map.v' [VDB-1030]
+INFO     : Resource Summary 
+INFO     : =============================== 
+INFO     : EFX_ADD         : 	435
+INFO     : EFX_LUT4        : 	742
+INFO     : EFX_MULT        : 	4
+INFO     : EFX_FF          : 	629
+INFO     : EFX_GBUFCE      : 	1
+INFO     : =============================== 
+Stage completed: map
+Running: efx_run_pt_unified.py v2 Trion T20Q144 --output_dir outflow --timing_model C4 --project_xml v2.xml
+Running: C:/Efinity/2024.1\python311\bin\python.exe C:\Efinity\2024.1\scripts\efx_run_pt_unified.py v2 Trion T20Q144 --output_dir outflow --timing_model C4 --project_xml v2.xml
+Load design file v2.peri.xml
+Writing out summary report file
+Writing out pinout file
+Writing out interface config file
+Writing out timing related file
+Writing out verilog template file
+Writing out option register file
+Writing out boundary scan description file
+Writing out LPF
+Stage completed: interface
+Running: efx_run_pnr.py v2 --prj --family Trion --device T20Q144 --timing_model C4 --sim --output_dir outflow --opt sdc_file=v2.sdc --opt work_dir=work_pnr seed=1 placer_effort_level=2 max_threads=-1 print_critical_path=10
+Running: C:/Efinity/2024.1\bin\efx_pnr.exe --circuit v2 --family Trion --device T20Q144 --operating_conditions C4 --vdb_file outflow\v2.vdb --use_vdb_file on --output_dir outflow --place_file outflow\v2.place --route_file outflow\v2.route --sync_file outflow\v2.interface.csv --generate_prevpr_netlist on --sdc_file=v2.sdc --work_dir=work_pnr --seed=1 --placer_effort_level=2 --max_threads=-1 --print_critical_path=10
+INFO     : --max_threads set to 14 
+           
+           Efinix FPGA Placement and Routing.
+           Version: 2024.1.163 
+           Compiled: Jun 25 2024.
+           
+           Copyright (C) 2013 - 2024 Efinix, Inc. All rights reserved.
+
+           
+           The Tool Is Based on VPR of University of Toronto,
+           a free open source code under MIT license.
+           
+           
+INFO     : Running Placement and Routing for Family "Trion", Device "T20Q144" ...
+           
+           ***** Beginning stage netlist pre-processing ... *****
+INFO     : Successfully Read in Verific binary Netlist dump file "outflow\v2.vdb".
+INFO     : ***** Beginning VDB Netlist Checker ... *****
+INFO     : VDB Netlist Checker took 0.0210939 seconds.
+INFO     : 	VDB Netlist Checker took 0.015625 seconds (approximately) in total CPU time.
+INFO     : VDB Netlist Checker virtual memory usage: begin = 15.8 MB, end = 15.8 MB, delta = 0 MB
+INFO     : 	VDB Netlist Checker peak virtual memory usage = 52.976 MB
+INFO     : VDB Netlist Checker resident set memory usage: begin = 28.592 MB, end = 28.804 MB, delta = 0.212 MB
+INFO     : 	VDB Netlist Checker peak resident set memory usage = 65.392 MB
+INFO     : ***** Ending VDB Netlist Checker ... *****
+INFO     : Writing netlist 'top' to Verilog file 'outflow\v2.prevpr.v' [VDB-1030]
+INFO     : Reading core interface constraints file "outflow\v2.interface.csv"
+INFO     : Successfully read core interface constraints file "outflow\v2.interface.csv"
+INFO     : Found 0 constant generator nets.
+INFO     : Pass 0: Swept away 0 nets with no fanout.
+INFO     : Pass 0: Swept away 0 blocks with no fanout.
+INFO     : Swept away 0 nets and 0 blocks in total.
+INFO     : Removed 0 LUT buffers
+INFO     : Successfully created VPR logical netlist from Verific binary DataBase file "outflow\v2.vdb".
+INFO     : Netlist pre-processing took 0.187998 seconds.
+INFO     : 	Netlist pre-processing took 0.125 seconds (approximately) in total CPU time.
+INFO     : Netlist pre-processing virtual memory usage: begin = 13.772 MB, end = 18.904 MB, delta = 5.132 MB
+INFO     : 	Netlist pre-processing peak virtual memory usage = 92.46 MB
+INFO     : Netlist pre-processing resident set memory usage: begin = 26.488 MB, end = 32.932 MB, delta = 6.444 MB
+INFO     : 	Netlist pre-processing peak resident set memory usage = 104.816 MB
+           ***** Ending stage netlist pre-processing *****
+           
+           ***** Beginning stage pre-packing ... *****
+           ***** Ending stage pre-packing *****
+           
+           ***** Beginning stage packing ... *****
+INFO     : Generate proto netlist for file "work_pnr\v2.net_proto" took 0.002 seconds
+INFO     : Creating IO constraints file 'work_pnr\v2.io_place'
+INFO     : Packing took 0.0115651 seconds.
+INFO     : 	Packing took 0.015625 seconds (approximately) in total CPU time.
+INFO     : Packing virtual memory usage: begin = 22.536 MB, end = 23.792 MB, delta = 1.256 MB
+INFO     : 	Packing peak virtual memory usage = 92.46 MB
+INFO     : Packing resident set memory usage: begin = 36.344 MB, end = 37.4 MB, delta = 1.056 MB
+INFO     : 	Packing peak resident set memory usage = 104.816 MB
+           ***** Ending stage packing *****
+           
+           ***** Beginning stage packed netlist loading ... *****
+INFO     : Read proto netlist file work_pnr\v2.net_proto
+INFO     : Read proto netlist for file "work_pnr\v2.net_proto" took 0.013 seconds
+INFO     : Setup net and block data structure took 0.114 seconds
+INFO     : Packed netlist loading took 0.313507 seconds.
+INFO     : 	Packed netlist loading took 0.3125 seconds (approximately) in total CPU time.
+INFO     : Packed netlist loading virtual memory usage: begin = 23.792 MB, end = 39.128 MB, delta = 15.336 MB
+INFO     : 	Packed netlist loading peak virtual memory usage = 92.46 MB
+INFO     : Packed netlist loading resident set memory usage: begin = 37.412 MB, end = 53.16 MB, delta = 15.748 MB
+INFO     : 	Packed netlist loading peak resident set memory usage = 104.816 MB
+           ***** Ending stage packed netlist loading *****
+           
+           ***** Beginning stage pre-placement ... *****
+           
+           ***** Ending stage pre-placement *****
+           
+INFO     : SDC file 'v2.sdc' parsed successfully.
+INFO     : 1 clocks (including virtual clocks), 0 inputs and 0 outputs were constrained.
+           ***** Beginning stage initial placement ... *****
+INFO     : Reading core interface constraints file "outflow\v2.interface.csv"
+INFO     : Successfully read core interface constraints file "outflow\v2.interface.csv"
+INFO     : Writing IO placement constraints to "outflow\v2.interface.io"
+INFO     : Reading placement constraints from 'outflow\v2.interface.io'.
+INFO     : Reading placement constraints from 'work_pnr\v2.io_place'.
+           ***** Ending stage initial placement *****
+           
+           ***** Beginning stage placement ... *****
+INFO     : Create outflow\v2_after_qp.qdelay
+INFO     : QPLACER STATIC DB USAGE DISABLED
+INFO     : Starting Global Placer with 14 threads ...
+            ----------     -------  --------------     -------
+             Iteration       WHPWL Worst Slack (ps) Convergence
+            ----------     -------  --------------     -------
+INFO     :           1      729959            9956        12.7%
+INFO     :           2      630038           10599        16.0%
+INFO     :           3      494547           10899        19.5%
+INFO     :           4      309029           10334        24.0%
+INFO     :           5      136959            9584        25.0%
+INFO     :           6       59543            9798        28.5%
+INFO     :           7       31237            8246        34.7%
+INFO     :           8       27556            7661        43.5%
+INFO     :           9       24550            7670        52.1%
+INFO     :          10       23845            7056        59.2%
+INFO     :          11       21910            7155        63.0%
+INFO     :          12       21463            6288        65.8%
+INFO     :          13       21033            5700        67.2%
+INFO     :          14       20640            6408        67.6%
+INFO     :          15       20302            5566        68.8%
+INFO     :          16       20952            5559        68.8%
+INFO     :          17       20673            5343        69.7%
+INFO     :          18       21135            4728        71.1%
+INFO     :          19       20421            5751        71.9%
+INFO     :          20       20112            5817        73.6%
+INFO     :          21       20002            4902        73.6%
+INFO     :          22       19712            3972        74.1%
+INFO     :          23       19390            3904        75.0%
+INFO     :          24       18614            4262        76.0%
+INFO     :          25       18573            4659        76.2%
+INFO     :          26       18150            4649        78.6%
+INFO     :          27       18346            4736        78.9%
+INFO     :          28       18676            5142        79.1%
+INFO     :          29       18588            4360        80.2%
+INFO     :          30       18854            4406        80.2%
+INFO     :          31       18740            4402        81.2%
+INFO     :          32       18870            4254        82.4%
+INFO     :          33       18755            3672        83.6%
+INFO     :          34       18713            4401        84.2%
+INFO     :          35       19141            4564        85.4%
+INFO     :          36       18984            3548        86.8%
+INFO     :          37       19177            4207        88.0%
+INFO     :          38       19162            3751        89.3%
+INFO     :          39       18505            3761        89.3%
+INFO     :          40       18393            3424        92.0%
+INFO     :          41       18628            3198        94.0%
+INFO     :          42       18545            3598        95.6%
+INFO     :          43       18654            3237        95.9%
+INFO     :          44       18564            3192        95.9%
+INFO     :          45       18476            3052        96.9%
+INFO     : Starting Annealer
+            ----------     -------  --------------     -------
+             Iteration       WHPWL  Delay Max (ps)     R Limit
+            ----------     -------  --------------     -------
+INFO     :           0       18393           16487        30.0
+INFO     :           1       15685           16293        30.0
+INFO     :           2       10062           15716        30.0
+INFO     :           3        9128           15472        30.0
+INFO     :           4        8041           14856        30.0
+INFO     :           5        6825           14669        30.0
+INFO     :           6        6382           14443        30.0
+INFO     :           7        5901           14892        30.0
+INFO     :           8        5674           14445        30.0
+INFO     :           9        5395           13786        30.0
+INFO     :          10        5243           13594        30.0
+INFO     :          11        5111           13391        30.0
+INFO     :          12        4982           13148        30.0
+INFO     :          13        4866           13443        30.0
+INFO     :          14        4732           12829        30.0
+INFO     :          15        4648           12964        30.0
+INFO     :          16        4563           12686        30.0
+INFO     :          17        4406           12805        30.0
+INFO     :          18        4267           13009        30.0
+INFO     :          19        4217           12902        30.0
+INFO     :          20        4121           12901        30.0
+INFO     :          21        4033           13170        29.4
+INFO     :          22        4026           13339        29.0
+INFO     :          23        3992           13094        28.4
+INFO     :          24        3926           12952        28.0
+INFO     :          25        3925           13330        27.1
+INFO     :          26        3861           13437        26.4
+INFO     :          27        3831           13387        25.4
+INFO     :          28        3768           13107        24.5
+INFO     :          29        3740           12866        23.4
+INFO     :          30        3693           12866        22.5
+INFO     :          31        3647           12999        20.6
+INFO     :          32        3618           13473        18.8
+INFO     : Generate outflow\v2_after_qp.qdelay
+INFO     : Placement successful: 1332 cells are placed
+INFO     : Peak congestion smeared over 1/4 of the chip is 0.0599939 at 47,25
+INFO     : Congestion-weighted HPWL per net: 1.55607
+INFO     : Reading placement constraints from 'outflow/v2.qplace'.
+INFO     : Finished Realigning Types (161 blocks needed type change)
+INFO     : Completed placement consistency check successfully.
+INFO     : Successfully created FPGA place file 'outflow\v2.place'
+INFO     : Placement took 5.97803 seconds.
+INFO     : 	Placement took 5.73438 seconds (approximately) in total CPU time.
+INFO     : Placement virtual memory usage: begin = 47.644 MB, end = 64.492 MB, delta = 16.848 MB
+INFO     : 	Placement peak virtual memory usage = 256.808 MB
+INFO     : Placement resident set memory usage: begin = 62.18 MB, end = 75.864 MB, delta = 13.684 MB
+INFO     : 	Placement peak resident set memory usage = 266.464 MB
+           ***** Ending stage placement *****
+           
+           
+           Efinix FPGA Placement and Routing.
+           Version: 2024.1.163 
+           Compiled: Jun 25 2024.
+           
+           Copyright (C) 2013 - 2024 Efinix, Inc. All rights reserved.
+
+           
+           The Tool Is Based on VPR of University of Toronto,
+           a free open source code under MIT license.
+           
+           
+INFO     : Running Placement and Routing for Family "Trion", Device "T20Q144" ...
+           
+           ***** Beginning stage routing graph generation ... *****
+INFO     : Read ipin pattern from C:/Efinity/2024.1/arch/./ipin_oph.xml
+INFO     : Finished parsing ipin pattern file 'C:/Efinity/2024.1/arch/./ipin_oph.xdb'.
+INFO     : Finished parsing switch_block file 'C:/Efinity/2024.1/arch/.\sb_connectivity_subset.xdb'.
+INFO     : BuildGraph process took 5.25437 seconds.
+INFO     : 	BuildGraph process took 5 seconds (approximately) in total CPU time.
+INFO     : BuildGraph process virtual memory usage: begin = 65.932 MB, end = 446.68 MB, delta = 380.748 MB
+INFO     : 	BuildGraph process peak virtual memory usage = 451.344 MB
+INFO     : BuildGraph process resident set memory usage: begin = 76.984 MB, end = 446.268 MB, delta = 369.284 MB
+INFO     : 	BuildGraph process peak resident set memory usage = 450.816 MB
+INFO     : check rr_graph process took 0.144927 seconds.
+INFO     : 	check rr_graph process took 0.09375 seconds (approximately) in total CPU time.
+INFO     : check rr_graph process virtual memory usage: begin = 484.668 MB, end = 484.668 MB, delta = 0 MB
+INFO     : 	check rr_graph process peak virtual memory usage = 495.068 MB
+INFO     : check rr_graph process resident set memory usage: begin = 484.192 MB, end = 484.244 MB, delta = 0.052 MB
+INFO     : 	check rr_graph process peak resident set memory usage = 494.588 MB
+INFO     : Generated 1176319 RR nodes and 4446547 RR edges
+INFO     : This design has 0 global control net(s). See outflow\v2.route.rpt for details.
+INFO     : Routing graph took 5.54334 seconds.
+INFO     : 	Routing graph took 5.21875 seconds (approximately) in total CPU time.
+INFO     : Routing graph virtual memory usage: begin = 64.492 MB, end = 444.42 MB, delta = 379.928 MB
+INFO     : 	Routing graph peak virtual memory usage = 495.068 MB
+INFO     : Routing graph resident set memory usage: begin = 75.876 MB, end = 444.248 MB, delta = 368.372 MB
+INFO     : 	Routing graph peak resident set memory usage = 494.588 MB
+           ***** Ending stage routing graph generation *****
+           
+           ***** Beginning stage routing ... *****
+INFO     : SDC file 'v2.sdc' parsed successfully.
+INFO     : 1 clocks (including virtual clocks), 0 inputs and 0 outputs were constrained.
+INFO     :  ---------      -------     --------------      -------------
+INFO     :  Iteration      Overuse     Crit Path (ns)      Calc Time (s)
+INFO     :  ---------      -------     --------------      -------------
+INFO     :          1         3795               13.5               0.86
+INFO     :          2          321              14.28              0.386
+INFO     :          3           83              14.51              0.243
+INFO     :          4            5               14.8              0.212
+INFO     :          5            0               14.8              0.152
+           
+INFO     : Successfully routed netlist after 5 routing iterations and 5178770 heapops
+INFO     : Completed net delay value cross check successfully.
+           ***** Beginning stage routing check ... *****
+           ***** Ending stage routing check *****
+           
+INFO     : Serial number (magic cookie) for the routing is: 1422249130
+INFO     : Netlist fully routed.
+INFO     : Successfully created FPGA route file 'outflow\v2.route'
+INFO     : Routing took 2.47849 seconds.
+INFO     : 	Routing took 2.26562 seconds (approximately) in total CPU time.
+INFO     : Routing virtual memory usage: begin = 444.42 MB, end = 443.644 MB, delta = -0.776 MB
+INFO     : 	Routing peak virtual memory usage = 537.36 MB
+INFO     : Routing resident set memory usage: begin = 444.248 MB, end = 446.02 MB, delta = 1.772 MB
+INFO     : 	Routing peak resident set memory usage = 517.336 MB
+           ***** Ending stage routing *****
+           
+           ***** Beginning stage final timing analysis ... *****
+INFO     : SDC file 'v2.sdc' parsed successfully.
+INFO     : 1 clocks (including virtual clocks), 0 inputs and 0 outputs were constrained.
+Maximum possible analyzed clocks frequency
+ Clock Name  Period (ns)  Frequency (MHz)     Edge
+   clk_50       14.924        67.006         (R-R)
+
+Geomean max period: 14.924
+
+Setup (Max) Clock Relationship
+  Launch Clock    Capture Clock   Constraint (ns)     Slack (ns)          Edge
+     clk_50           clk_50           20.000           5.076            (R-R)
+
+Hold (Min) Clock Relationship
+  Launch Clock    Capture Clock   Constraint (ns)     Slack (ns)          Edge
+     clk_50           clk_50           0.000            0.307            (R-R)
+
+INFO     : Write Timing Report to "outflow\v2.timing.rpt" ...
+INFO     : final timing analysis took 0.306186 seconds.
+INFO     : 	final timing analysis took 0.296875 seconds (approximately) in total CPU time.
+INFO     : final timing analysis virtual memory usage: begin = 440.236 MB, end = 441.86 MB, delta = 1.624 MB
+INFO     : 	final timing analysis peak virtual memory usage = 537.36 MB
+INFO     : final timing analysis resident set memory usage: begin = 442.696 MB, end = 444.14 MB, delta = 1.444 MB
+INFO     : 	final timing analysis peak resident set memory usage = 517.336 MB
+           ***** Ending stage final timing analysis *****
+           
+           ***** Beginning stage bitstream generation ... *****
+INFO     : Reading core interface constraints file "outflow\v2.interface.csv"
+INFO     : Successfully read core interface constraints file "outflow\v2.interface.csv"
+INFO     : Finished writing bitstream file work_pnr\v2.lbf.
+INFO     : Bitstream generation took 1.09466 seconds.
+INFO     : 	Bitstream generation took 0.953125 seconds (approximately) in total CPU time.
+INFO     : Bitstream generation virtual memory usage: begin = 441.86 MB, end = 472.268 MB, delta = 30.408 MB
+INFO     : 	Bitstream generation peak virtual memory usage = 537.36 MB
+INFO     : Bitstream generation resident set memory usage: begin = 444.164 MB, end = 474.116 MB, delta = 29.952 MB
+INFO     : 	Bitstream generation peak resident set memory usage = 517.336 MB
+           ***** Ending stage bitstream generation *****
+           
+INFO     : The entire flow of EFX_PNR took 29.3096 seconds.
+INFO     : 	The entire flow of EFX_PNR took 21.9688 seconds (approximately) in total CPU time.
+INFO     : The entire flow of EFX_PNR virtual memory usage: begin = 4.7 MB, end = 73.624 MB, delta = 68.924 MB
+INFO     : 	The entire flow of EFX_PNR peak virtual memory usage = 537.36 MB
+INFO     : The entire flow of EFX_PNR resident set memory usage: begin = 14.54 MB, end = 84.016 MB, delta = 69.476 MB
+INFO     : 	The entire flow of EFX_PNR peak resident set memory usage = 517.336 MB
+Stage completed: pnr
+Running: efx_run_pgm.py v2 --family Trion --device T20Q144 --output_dir outflow --opt mode=active width=1 enable_roms=smart spi_low_power_mode=on io_weak_pullup=on oscillator_clock_divider=DIV8 bitstream_compression=on enable_external_master_clock=off active_capture_clk_edge=posedge jtag_usercode=0xFFFFFFFF release_tri_then_reset=on
+C:/Efinity/2024.1\bin\efx_pgm.exe --interface_designer_settings outflow\v2_or.ini --periph outflow\v2.lpf --family Trion --device T20Q144 --source C:\Efinity\2024.1\project\fpga_arac\v2\work_pnr\v2.lbf --dest outflow\v2.hex --mode=active --width=1 --enable_roms=smart --spi_low_power_mode=on --io_weak_pullup=on --oscillator_clock_divider=DIV8 --bitstream_compression=on --enable_external_master_clock=off --active_capture_clk_edge=posedge --jtag_usercode=0xFFFFFFFF --release_tri_then_reset=on
+INFO     : Efinix FPGA Bitstream Generator.
+INFO     : Version: 2024.1.163 
+INFO     : Copyright (C) 2013 - 2024 Efinix, Inc. All rights reserved.
+INFO     : Compiled: Jun 25 2024.
+INFO     : Using source file "C:\Efinity\2024.1\project\fpga_arac\v2\work_pnr\v2.lbf"
+INFO     : Generating HEX programming file for device "T20Q144", family "Trion"
+INFO     : Using periphery source file "outflow\v2.lpf"
+INFO     : Generating bit file: "outflow\v2.bit"
+INFO     : HEX Generation Options Summary:
+INFO     : 	Listing options specified to bitstream generation:
+INFO     : 	spi_low_power_mode                       = on
+INFO     : 	oscillator_clock_divider                 = DIV8
+INFO     : 	io_weak_pullup                           = on
+INFO     : 	enable_remote_update                     = off
+INFO     : 	release_tri_then_reset                   = on
+INFO     : Finished generating "outflow\v2.hex"
+INFO     : Efinix Bitstream Generator took 16.0272 seconds.
+INFO     : 	Efinix Bitstream Generator took 9.71875 seconds (approximately) in total CPU time.
+INFO     : Efinix Bitstream Generator virtual memory usage: begin = 2.54 MB, end = 8.284 MB, delta = 5.744 MB
+INFO     : 	Efinix Bitstream Generator peak virtual memory usage = 62.964 MB
+INFO     : Efinix Bitstream Generator resident set memory usage: begin = 9.02 MB, end = 17.172 MB, delta = 8.152 MB
+INFO     : 	Efinix Bitstream Generator peak resident set memory usage = 68.776 MB
+Stage completed: pgm

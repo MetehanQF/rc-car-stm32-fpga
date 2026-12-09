@@ -1,0 +1,112 @@
+           
+           Efinix FPGA Placement and Routing.
+           Version: 2024.1.163 
+           Compiled: Jun 25 2024.
+           
+           Copyright (C) 2013 - 2024 Efinix, Inc. All rights reserved.
+
+           
+           The Tool Is Based on VPR of University of Toronto,
+           a free open source code under MIT license.
+           
+           
+INFO     : Running Placement and Routing for Family "Trion", Device "T20Q144" ...
+           
+           ***** Beginning stage routing graph generation ... *****
+INFO     : Read ipin pattern from C:/Efinity/2024.1/arch/./ipin_oph.xml
+INFO     : Finished parsing ipin pattern file 'C:/Efinity/2024.1/arch/./ipin_oph.xdb'.
+INFO     : Finished parsing switch_block file 'C:/Efinity/2024.1/arch/.\sb_connectivity_subset.xdb'.
+INFO     : BuildGraph process took 9.88172 seconds.
+INFO     : 	BuildGraph process took 9.34375 seconds (approximately) in total CPU time.
+INFO     : BuildGraph process virtual memory usage: begin = 65.496 MB, end = 446.264 MB, delta = 380.768 MB
+INFO     : 	BuildGraph process peak virtual memory usage = 450.916 MB
+INFO     : BuildGraph process resident set memory usage: begin = 76.924 MB, end = 445.704 MB, delta = 368.78 MB
+INFO     : 	BuildGraph process peak resident set memory usage = 450.256 MB
+INFO     : check rr_graph process took 0.177364 seconds.
+INFO     : 	check rr_graph process took 0.171875 seconds (approximately) in total CPU time.
+INFO     : check rr_graph process virtual memory usage: begin = 484.252 MB, end = 484.252 MB, delta = 0 MB
+INFO     : 	check rr_graph process peak virtual memory usage = 494.668 MB
+INFO     : check rr_graph process resident set memory usage: begin = 483.628 MB, end = 483.68 MB, delta = 0.052 MB
+INFO     : 	check rr_graph process peak resident set memory usage = 494.024 MB
+INFO     : Generated 1176333 RR nodes and 4446545 RR edges
+INFO     : This design has 0 global control net(s). See outflow\v2.route.rpt for details.
+INFO     : Routing graph took 10.2924 seconds.
+INFO     : 	Routing graph took 9.67188 seconds (approximately) in total CPU time.
+INFO     : Routing graph virtual memory usage: begin = 62.82 MB, end = 443.676 MB, delta = 380.856 MB
+INFO     : 	Routing graph peak virtual memory usage = 494.668 MB
+INFO     : Routing graph resident set memory usage: begin = 75.724 MB, end = 443.304 MB, delta = 367.58 MB
+INFO     : 	Routing graph peak resident set memory usage = 494.024 MB
+           ***** Ending stage routing graph generation *****
+           
+           ***** Beginning stage routing ... *****
+INFO     : SDC file 'v2.sdc' parsed successfully.
+INFO     : 1 clocks (including virtual clocks), 0 inputs and 0 outputs were constrained.
+INFO     :  ---------      -------     --------------      -------------
+INFO     :  Iteration      Overuse     Crit Path (ns)      Calc Time (s)
+INFO     :  ---------      -------     --------------      -------------
+INFO     :          1         3691              15.11              0.809
+INFO     :          2          341              15.14              0.545
+INFO     :          3           67              15.21              0.335
+INFO     :          4            2              15.38              0.165
+INFO     :          5            0              15.38              0.115
+           
+INFO     : Successfully routed netlist after 5 routing iterations and 4481246 heapops
+INFO     : Completed net delay value cross check successfully.
+           ***** Beginning stage routing check ... *****
+           ***** Ending stage routing check *****
+           
+INFO     : Serial number (magic cookie) for the routing is: 962171303
+INFO     : Netlist fully routed.
+INFO     : Successfully created FPGA route file 'outflow\v2.route'
+INFO     : Routing took 2.88998 seconds.
+INFO     : 	Routing took 2.75 seconds (approximately) in total CPU time.
+INFO     : Routing virtual memory usage: begin = 443.676 MB, end = 441.388 MB, delta = -2.288 MB
+INFO     : 	Routing peak virtual memory usage = 536.128 MB
+INFO     : Routing resident set memory usage: begin = 443.304 MB, end = 443.94 MB, delta = 0.636 MB
+INFO     : 	Routing peak resident set memory usage = 514.36 MB
+           ***** Ending stage routing *****
+           
+           ***** Beginning stage final timing analysis ... *****
+INFO     : SDC file 'v2.sdc' parsed successfully.
+INFO     : 1 clocks (including virtual clocks), 0 inputs and 0 outputs were constrained.
+Maximum possible analyzed clocks frequency
+ Clock Name  Period (ns)  Frequency (MHz)     Edge
+   clk_50       15.495        64.537         (R-R)
+
+Geomean max period: 15.495
+
+Setup (Max) Clock Relationship
+  Launch Clock    Capture Clock   Constraint (ns)     Slack (ns)          Edge
+     clk_50           clk_50           20.000           4.505            (R-R)
+
+Hold (Min) Clock Relationship
+  Launch Clock    Capture Clock   Constraint (ns)     Slack (ns)          Edge
+     clk_50           clk_50           0.000            0.306            (R-R)
+
+INFO     : Write Timing Report to "outflow\v2.timing.rpt" ...
+INFO     : final timing analysis took 0.578166 seconds.
+INFO     : 	final timing analysis took 0.515625 seconds (approximately) in total CPU time.
+INFO     : final timing analysis virtual memory usage: begin = 441.4 MB, end = 443.904 MB, delta = 2.504 MB
+INFO     : 	final timing analysis peak virtual memory usage = 536.128 MB
+INFO     : final timing analysis resident set memory usage: begin = 444.304 MB, end = 446.696 MB, delta = 2.392 MB
+INFO     : 	final timing analysis peak resident set memory usage = 514.36 MB
+           ***** Ending stage final timing analysis *****
+           
+           ***** Beginning stage bitstream generation ... *****
+INFO     : Reading core interface constraints file "outflow\v2.interface.csv"
+INFO     : Successfully read core interface constraints file "outflow\v2.interface.csv"
+INFO     : Finished writing bitstream file work_pnr\v2.lbf.
+INFO     : Bitstream generation took 1.12047 seconds.
+INFO     : 	Bitstream generation took 1.03125 seconds (approximately) in total CPU time.
+INFO     : Bitstream generation virtual memory usage: begin = 443.904 MB, end = 470.284 MB, delta = 26.38 MB
+INFO     : 	Bitstream generation peak virtual memory usage = 536.128 MB
+INFO     : Bitstream generation resident set memory usage: begin = 446.72 MB, end = 472.652 MB, delta = 25.932 MB
+INFO     : 	Bitstream generation peak resident set memory usage = 514.36 MB
+           ***** Ending stage bitstream generation *****
+           
+INFO     : The entire flow of EFX_PNR took 52.3328 seconds.
+INFO     : 	The entire flow of EFX_PNR took 38.9531 seconds (approximately) in total CPU time.
+INFO     : The entire flow of EFX_PNR virtual memory usage: begin = 4.7 MB, end = 75.408 MB, delta = 70.708 MB
+INFO     : 	The entire flow of EFX_PNR peak virtual memory usage = 536.128 MB
+INFO     : The entire flow of EFX_PNR resident set memory usage: begin = 15.268 MB, end = 83.964 MB, delta = 68.696 MB
+INFO     : 	The entire flow of EFX_PNR peak resident set memory usage = 514.36 MB

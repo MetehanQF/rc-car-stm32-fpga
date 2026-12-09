@@ -1,0 +1,197 @@
+INFO     : Efinix FPGA Synthesis.
+INFO     : Version: 2024.1.163
+INFO     : Compiled: Jun 25 2024.
+INFO     : 
+INFO     : Copyright (C) 2013 - 2024 Efinix, Inc. All rights reserved.
+
+INFO     : Reading project database "C:\Efinity\2024.1\project\fpga_arac\v2\v2.xml"
+INFO     : Analyzing Verilog file 'C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v' [VERI-1482]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(8): compiling module 'EFX_IBUF' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(16): compiling module 'EFX_OBUF' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(23): compiling module 'EFX_IO_BUF' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(33): compiling module 'EFX_CLKOUT' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(41): compiling module 'EFX_IREG' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(51): compiling module 'EFX_OREG' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(60): compiling module 'EFX_IOREG' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(75): compiling module 'EFX_IDDIO' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(87): compiling module 'EFX_ODDIO' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(99): compiling module 'EFX_GPIO_V1' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(124): compiling module 'EFX_GPIO_V2' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(149): compiling module 'EFX_GPIO_V3' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(187): compiling module 'EFX_PLL_V1' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(206): compiling module 'EFX_PLL_V2' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(232): compiling module 'EFX_PLL_V3' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v(267): compiling module 'EFX_OSC_V1' [VERI-1018]
+INFO     : Reading project database "C:\Efinity\2024.1\project\fpga_arac\v2\v2.xml"
+INFO     : ***** Beginning Analysis ... *****
+INFO     : default VHDL library search path is now "C:/Efinity/2024.1/sim_models/vhdl/packages/vhdl_2008" [VHDL-1504]
+INFO     : Analyzing Verilog file 'C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:/Efinity/2024.1/sim_models/maplib/efinix_peri_lib.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\uart_rx.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\cmd_parser.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\kumanda_alici.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\surus_secici.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\motor_pwm.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\lamba_kontrol.v' [VERI-1482]
+INFO     : Analyzing Verilog file 'C:\Efinity\2024.1\project\fpga_arac\v2\rtl\top.v' [VERI-1482]
+INFO     : Analysis took 0.0928699 seconds.
+INFO     : 	Analysis took 0 seconds (approximately) in total CPU time.
+INFO     : Analysis virtual memory usage: begin = 56.08 MB, end = 56.412 MB, delta = 0.332 MB
+INFO     : 	Analysis peak virtual memory usage = 56.42 MB
+INFO     : Analysis resident set memory usage: begin = 60.968 MB, end = 62.036 MB, delta = 1.068 MB
+INFO     : 	Analysis peak resident set memory usage = 62.036 MB
+INFO     : ***** Ending Analysis ... *****
+INFO     : ***** Beginning Elaboration ... *****
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\top.v(25): compiling module 'top' [VERI-1018]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v(1): compiling module 'buton_giris' [VERI-1018]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v(91): compiling module 'debounce' [VERI-1018]
+WARNING  : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v(65): expression size 3 truncated to fit in target size 2 [VERI-1209]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\kumanda_alici.v(16): compiling module 'kumanda_alici' [VERI-1018]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\uart_rx.v(3): compiling module 'uart_rx' [VERI-1018]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\cmd_parser.v(5): compiling module 'cmd_parser' [VERI-1018]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v(4): compiling module 'joystick_map' [VERI-1018]
+WARNING  : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v(21): expression size 32 truncated to fit in target size 12 [VERI-1209]
+WARNING  : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v(22): expression size 32 truncated to fit in target size 12 [VERI-1209]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\surus_secici.v(19): compiling module 'surus_secici(HIZ_SINIR=2500,BUTON_HIZ=2500,BUTON_DONUS=1700)' [VERI-1018]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v(8): compiling module 'diff_mixer(HIZ_SINIR=2500)' [VERI-1018]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\motor_pwm.v(17): compiling module 'motor_pwm' [VERI-1018]
+INFO     : C:\Efinity\2024.1\project\fpga_arac\v2\rtl\lamba_kontrol.v(26): compiling module 'lamba_kontrol' [VERI-1018]
+INFO     : Elaboration took 0.0959526 seconds.
+INFO     : 	Elaboration took 0.03125 seconds (approximately) in total CPU time.
+INFO     : Elaboration virtual memory usage: begin = 56.412 MB, end = 62.04 MB, delta = 5.628 MB
+INFO     : 	Elaboration peak virtual memory usage = 62.04 MB
+INFO     : Elaboration resident set memory usage: begin = 62.048 MB, end = 68.572 MB, delta = 6.524 MB
+INFO     : 	Elaboration peak resident set memory usage = 68.572 MB
+INFO     : ***** Ending Elaboration ... *****
+INFO     : ... Setting Synthesis Option: mode=speed
+INFO     : ***** Beginning Reading Mapping Library ... *****
+INFO     : Analyzing Verilog file 'C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v' [VERI-1482]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(8): compiling module 'EFX_ADD' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(21): compiling module 'EFX_FF' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(38): compiling module 'EFX_COMB4' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(48): compiling module 'EFX_GBUFCE' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(57): compiling module 'EFX_LUT4' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(65): compiling module 'EFX_MULT' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(100): compiling module 'EFX_DSP48' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(156): compiling module 'EFX_DSP24' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(209): compiling module 'EFX_DSP12' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(262): compiling module 'EFX_RAM_4K' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(322): compiling module 'EFX_RAM_5K' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(394): compiling module 'EFX_DPRAM_5K' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(499): compiling module 'RAMB5' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(561): compiling module 'EFX_RAM_10K' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(653): compiling module 'EFX_RAM10' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(754): compiling module 'EFX_DPRAM10' [VERI-1018]
+INFO     : C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v(884): compiling module 'EFX_SRL8' [VERI-1018]
+INFO     : Reading Mapping Library took 0.0309946 seconds.
+INFO     : 	Reading Mapping Library took 0.03125 seconds (approximately) in total CPU time.
+INFO     : Reading Mapping Library virtual memory usage: begin = 62.04 MB, end = 62.572 MB, delta = 0.532 MB
+INFO     : 	Reading Mapping Library peak virtual memory usage = 62.572 MB
+INFO     : Reading Mapping Library resident set memory usage: begin = 68.712 MB, end = 69.16 MB, delta = 0.448 MB
+INFO     : 	Reading Mapping Library peak resident set memory usage = 69.16 MB
+INFO     : ***** Ending Reading Mapping Library ... *****
+INFO     : ... Pre-synthesis checks begin
+WARNING  : Removing redundant signal : sinirla[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[12]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[11]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[10]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[9]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[8]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[7]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[6]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[5]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[4]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[3]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[2]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[1]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla[0]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla.x[16]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla.x[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla.x[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : Removing redundant signal : sinirla.x[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23) [EFX-0200]
+WARNING  : (The above message was generated too many times, subsequent similar messages will be muted.) [EFX-0200]
+INFO     : ... Pre-synthesis checks end (Real time : 0s)
+INFO     : ... NameSpace init begin
+INFO     : ... NameSpace init end (Real time : 0s)
+INFO     : ... Mapping design "top"
+INFO     : ... Hierarchical pre-synthesis "debounce" begin
+INFO     : ... Hierarchical pre-synthesis "debounce" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "buton_giris" begin
+INFO     : ... Hierarchical pre-synthesis "buton_giris" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "uart_rx" begin
+INFO     : ... Hierarchical pre-synthesis "uart_rx" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "cmd_parser" begin
+INFO     : ... Hierarchical pre-synthesis "cmd_parser" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "joystick_map" begin
+INFO     : ... Hierarchical pre-synthesis "joystick_map" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "kumanda_alici" begin
+INFO     : ... Hierarchical pre-synthesis "kumanda_alici" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "diff_mixer(HIZ_SINIR=2500)" begin
+INFO     : ... Hierarchical pre-synthesis "diff_mixer(HIZ_SINIR=2500)" end (Real time : 1s)
+INFO     : ... Hierarchical pre-synthesis "surus_secici(HIZ_SINIR=2500,BUTON_HIZ=2500,BUTON_DONUS=1700)" begin
+INFO     : ... Hierarchical pre-synthesis "surus_secici(HIZ_SINIR=2500,BUTON_HIZ=2500,BUTON_DONUS=1700)" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "motor_pwm" begin
+INFO     : ... Hierarchical pre-synthesis "motor_pwm" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "lamba_kontrol" begin
+INFO     : ... Hierarchical pre-synthesis "lamba_kontrol" end (Real time : 0s)
+INFO     : ... Hierarchical pre-synthesis "top" begin
+INFO     : ... Clock Enable Synthesis Performed on 197 flops.
+INFO     : ... Hierarchical pre-synthesis "top" end (Real time : 0s)
+INFO     : ... Flat optimizations begin
+INFO     : ... Flat optimizations end (Real time : 0s)
+INFO     : ... Flat synthesis begin
+INFO     : ... Flat synthesis end (Real time : 0s)
+INFO     : ... Flat optimizations begin
+INFO     : ... Flat optimizations end (Real time : 0s)
+INFO     : ... Check and break combinational loops begin
+INFO     : ... Check and break combinational loops end (Real time : 0s)
+INFO     : ... Sequential Optimization begin
+INFO     : ... Clock Network 'clk_50' with 748 loads will be considered for sequential optimization.
+INFO     : ... Sequential Optimization deduced 260 equivalent points.
+INFO     : ... Sequential Optimization end (Real time : 4s)
+INFO     : ... Setup for logic synthesis begin
+INFO     : ... Setup for logic synthesis end (Real time : 0s)
+INFO     : ... LUT mapping begin
+INFO     : ... LS, strategy: 3, nd: 782, ed: 2461, lv: 6, pw: 1817.37
+INFO     : ... LUT mapping end (Real time : 5s)
+INFO     : ... Post-synthesis Verific netlist creation begin
+INFO     : ... Post-synthesis Verific netlist creation end (Real time : 0s)
+INFO     : ... Postmap Retiming Optimization begin
+INFO     : ... Clock Network 'clk_50' with 696 loads will be considered for retiming optimization.
+INFO     : ... Performed 1 retime moves.
+INFO     : ... Postmap Retiming Optimization end (Real time : 3s)
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[23]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[22]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[21]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[20]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[19]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[18]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[17]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[16]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[15]'.  [EFX-0201]
+WARNING  : Re-wiring to GND non-driven net 'sag_carpim[14]'.  [EFX-0201]
+WARNING  : (The above message was generated too many times, subsequent similar messages will be muted.) [EFX-0201]
+INFO     : ... Post-synthesis Verific netlist unification/params processing begin
+INFO     : ... Post-synthesis Verific netlist unification/params processing end (Real time : 1s)
+INFO     : ***** Beginning VDB Netlist Checker ... *****
+INFO     : VDB Netlist Checker took 0.0457826 seconds.
+INFO     : 	VDB Netlist Checker took 0.03125 seconds (approximately) in total CPU time.
+INFO     : VDB Netlist Checker virtual memory usage: begin = 91.296 MB, end = 91.296 MB, delta = 0 MB
+INFO     : 	VDB Netlist Checker peak virtual memory usage = 108.112 MB
+INFO     : VDB Netlist Checker resident set memory usage: begin = 100.424 MB, end = 100.484 MB, delta = 0.06 MB
+INFO     : 	VDB Netlist Checker peak resident set memory usage = 114.18 MB
+INFO     : ***** Ending VDB Netlist Checker ... *****
+INFO     : Writing netlist 'top' to Verilog file 'outflow\v2.map.v' [VDB-1030]
+INFO     : Resource Summary 
+INFO     : =============================== 
+INFO     : EFX_ADD         : 	442
+INFO     : EFX_LUT4        : 	774
+INFO     : EFX_MULT        : 	4
+INFO     : EFX_FF          : 	637
+INFO     : EFX_GBUFCE      : 	1
+INFO     : =============================== 

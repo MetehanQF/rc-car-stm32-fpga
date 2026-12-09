@@ -1,0 +1,186 @@
+           
+           Efinix FPGA Placement and Routing.
+           Version: 2024.1.163 
+           Compiled: Jun 25 2024.
+           
+           Copyright (C) 2013 - 2024 Efinix, Inc. All rights reserved.
+
+           
+           The Tool Is Based on VPR of University of Toronto,
+           a free open source code under MIT license.
+           
+           
+INFO     : Running Placement and Routing for Family "Trion", Device "T20Q144" ...
+           
+           ***** Beginning stage netlist pre-processing ... *****
+INFO     : Successfully Read in Verific binary Netlist dump file "outflow\v2.vdb".
+INFO     : ***** Beginning VDB Netlist Checker ... *****
+INFO     : VDB Netlist Checker took 0.0210939 seconds.
+INFO     : 	VDB Netlist Checker took 0.015625 seconds (approximately) in total CPU time.
+INFO     : VDB Netlist Checker virtual memory usage: begin = 15.8 MB, end = 15.8 MB, delta = 0 MB
+INFO     : 	VDB Netlist Checker peak virtual memory usage = 52.976 MB
+INFO     : VDB Netlist Checker resident set memory usage: begin = 28.592 MB, end = 28.804 MB, delta = 0.212 MB
+INFO     : 	VDB Netlist Checker peak resident set memory usage = 65.392 MB
+INFO     : ***** Ending VDB Netlist Checker ... *****
+INFO     : Writing netlist 'top' to Verilog file 'outflow\v2.prevpr.v' [VDB-1030]
+INFO     : Reading core interface constraints file "outflow\v2.interface.csv"
+INFO     : Successfully read core interface constraints file "outflow\v2.interface.csv"
+INFO     : Found 0 constant generator nets.
+INFO     : Pass 0: Swept away 0 nets with no fanout.
+INFO     : Pass 0: Swept away 0 blocks with no fanout.
+INFO     : Swept away 0 nets and 0 blocks in total.
+INFO     : Removed 0 LUT buffers
+INFO     : Successfully created VPR logical netlist from Verific binary DataBase file "outflow\v2.vdb".
+INFO     : Netlist pre-processing took 0.187998 seconds.
+INFO     : 	Netlist pre-processing took 0.125 seconds (approximately) in total CPU time.
+INFO     : Netlist pre-processing virtual memory usage: begin = 13.772 MB, end = 18.904 MB, delta = 5.132 MB
+INFO     : 	Netlist pre-processing peak virtual memory usage = 92.46 MB
+INFO     : Netlist pre-processing resident set memory usage: begin = 26.488 MB, end = 32.932 MB, delta = 6.444 MB
+INFO     : 	Netlist pre-processing peak resident set memory usage = 104.816 MB
+           ***** Ending stage netlist pre-processing *****
+           
+           ***** Beginning stage pre-packing ... *****
+           ***** Ending stage pre-packing *****
+           
+           ***** Beginning stage packing ... *****
+INFO     : Generate proto netlist for file "work_pnr\v2.net_proto" took 0.002 seconds
+INFO     : Creating IO constraints file 'work_pnr\v2.io_place'
+INFO     : Packing took 0.0115651 seconds.
+INFO     : 	Packing took 0.015625 seconds (approximately) in total CPU time.
+INFO     : Packing virtual memory usage: begin = 22.536 MB, end = 23.792 MB, delta = 1.256 MB
+INFO     : 	Packing peak virtual memory usage = 92.46 MB
+INFO     : Packing resident set memory usage: begin = 36.344 MB, end = 37.4 MB, delta = 1.056 MB
+INFO     : 	Packing peak resident set memory usage = 104.816 MB
+           ***** Ending stage packing *****
+           
+           ***** Beginning stage packed netlist loading ... *****
+INFO     : Read proto netlist file work_pnr\v2.net_proto
+INFO     : Read proto netlist for file "work_pnr\v2.net_proto" took 0.013 seconds
+INFO     : Setup net and block data structure took 0.114 seconds
+INFO     : Packed netlist loading took 0.313507 seconds.
+INFO     : 	Packed netlist loading took 0.3125 seconds (approximately) in total CPU time.
+INFO     : Packed netlist loading virtual memory usage: begin = 23.792 MB, end = 39.128 MB, delta = 15.336 MB
+INFO     : 	Packed netlist loading peak virtual memory usage = 92.46 MB
+INFO     : Packed netlist loading resident set memory usage: begin = 37.412 MB, end = 53.16 MB, delta = 15.748 MB
+INFO     : 	Packed netlist loading peak resident set memory usage = 104.816 MB
+           ***** Ending stage packed netlist loading *****
+           
+           ***** Beginning stage pre-placement ... *****
+           
+           ***** Ending stage pre-placement *****
+           
+INFO     : SDC file 'v2.sdc' parsed successfully.
+INFO     : 1 clocks (including virtual clocks), 0 inputs and 0 outputs were constrained.
+           ***** Beginning stage initial placement ... *****
+INFO     : Reading core interface constraints file "outflow\v2.interface.csv"
+INFO     : Successfully read core interface constraints file "outflow\v2.interface.csv"
+INFO     : Writing IO placement constraints to "outflow\v2.interface.io"
+INFO     : Reading placement constraints from 'outflow\v2.interface.io'.
+INFO     : Reading placement constraints from 'work_pnr\v2.io_place'.
+           ***** Ending stage initial placement *****
+           
+           ***** Beginning stage placement ... *****
+INFO     : Create outflow\v2_after_qp.qdelay
+INFO     : QPLACER STATIC DB USAGE DISABLED
+INFO     : Starting Global Placer with 14 threads ...
+            ----------     -------  --------------     -------
+             Iteration       WHPWL Worst Slack (ps) Convergence
+            ----------     -------  --------------     -------
+INFO     :           1      729959            9956        12.7%
+INFO     :           2      630038           10599        16.0%
+INFO     :           3      494547           10899        19.5%
+INFO     :           4      309029           10334        24.0%
+INFO     :           5      136959            9584        25.0%
+INFO     :           6       59543            9798        28.5%
+INFO     :           7       31237            8246        34.7%
+INFO     :           8       27556            7661        43.5%
+INFO     :           9       24550            7670        52.1%
+INFO     :          10       23845            7056        59.2%
+INFO     :          11       21910            7155        63.0%
+INFO     :          12       21463            6288        65.8%
+INFO     :          13       21033            5700        67.2%
+INFO     :          14       20640            6408        67.6%
+INFO     :          15       20302            5566        68.8%
+INFO     :          16       20952            5559        68.8%
+INFO     :          17       20673            5343        69.7%
+INFO     :          18       21135            4728        71.1%
+INFO     :          19       20421            5751        71.9%
+INFO     :          20       20112            5817        73.6%
+INFO     :          21       20002            4902        73.6%
+INFO     :          22       19712            3972        74.1%
+INFO     :          23       19390            3904        75.0%
+INFO     :          24       18614            4262        76.0%
+INFO     :          25       18573            4659        76.2%
+INFO     :          26       18150            4649        78.6%
+INFO     :          27       18346            4736        78.9%
+INFO     :          28       18676            5142        79.1%
+INFO     :          29       18588            4360        80.2%
+INFO     :          30       18854            4406        80.2%
+INFO     :          31       18740            4402        81.2%
+INFO     :          32       18870            4254        82.4%
+INFO     :          33       18755            3672        83.6%
+INFO     :          34       18713            4401        84.2%
+INFO     :          35       19141            4564        85.4%
+INFO     :          36       18984            3548        86.8%
+INFO     :          37       19177            4207        88.0%
+INFO     :          38       19162            3751        89.3%
+INFO     :          39       18505            3761        89.3%
+INFO     :          40       18393            3424        92.0%
+INFO     :          41       18628            3198        94.0%
+INFO     :          42       18545            3598        95.6%
+INFO     :          43       18654            3237        95.9%
+INFO     :          44       18564            3192        95.9%
+INFO     :          45       18476            3052        96.9%
+INFO     : Starting Annealer
+            ----------     -------  --------------     -------
+             Iteration       WHPWL  Delay Max (ps)     R Limit
+            ----------     -------  --------------     -------
+INFO     :           0       18393           16487        30.0
+INFO     :           1       15685           16293        30.0
+INFO     :           2       10062           15716        30.0
+INFO     :           3        9128           15472        30.0
+INFO     :           4        8041           14856        30.0
+INFO     :           5        6825           14669        30.0
+INFO     :           6        6382           14443        30.0
+INFO     :           7        5901           14892        30.0
+INFO     :           8        5674           14445        30.0
+INFO     :           9        5395           13786        30.0
+INFO     :          10        5243           13594        30.0
+INFO     :          11        5111           13391        30.0
+INFO     :          12        4982           13148        30.0
+INFO     :          13        4866           13443        30.0
+INFO     :          14        4732           12829        30.0
+INFO     :          15        4648           12964        30.0
+INFO     :          16        4563           12686        30.0
+INFO     :          17        4406           12805        30.0
+INFO     :          18        4267           13009        30.0
+INFO     :          19        4217           12902        30.0
+INFO     :          20        4121           12901        30.0
+INFO     :          21        4033           13170        29.4
+INFO     :          22        4026           13339        29.0
+INFO     :          23        3992           13094        28.4
+INFO     :          24        3926           12952        28.0
+INFO     :          25        3925           13330        27.1
+INFO     :          26        3861           13437        26.4
+INFO     :          27        3831           13387        25.4
+INFO     :          28        3768           13107        24.5
+INFO     :          29        3740           12866        23.4
+INFO     :          30        3693           12866        22.5
+INFO     :          31        3647           12999        20.6
+INFO     :          32        3618           13473        18.8
+INFO     : Generate outflow\v2_after_qp.qdelay
+INFO     : Placement successful: 1332 cells are placed
+INFO     : Peak congestion smeared over 1/4 of the chip is 0.0599939 at 47,25
+INFO     : Congestion-weighted HPWL per net: 1.55607
+INFO     : Reading placement constraints from 'outflow/v2.qplace'.
+INFO     : Finished Realigning Types (161 blocks needed type change)
+INFO     : Completed placement consistency check successfully.
+INFO     : Successfully created FPGA place file 'outflow\v2.place'
+INFO     : Placement took 5.97803 seconds.
+INFO     : 	Placement took 5.73438 seconds (approximately) in total CPU time.
+INFO     : Placement virtual memory usage: begin = 47.644 MB, end = 64.492 MB, delta = 16.848 MB
+INFO     : 	Placement peak virtual memory usage = 256.808 MB
+INFO     : Placement resident set memory usage: begin = 62.18 MB, end = 75.864 MB, delta = 13.684 MB
+INFO     : 	Placement peak resident set memory usage = 266.464 MB
+           ***** Ending stage placement *****
+           

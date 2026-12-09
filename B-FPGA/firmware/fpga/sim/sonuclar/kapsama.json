@@ -1,0 +1,1027 @@
+{
+ "por": {
+  "ad": "Açılış reset'i (top)",
+  "durum_toplam": 2,
+  "durum_test": 2,
+  "durum_yuzde": 100.0,
+  "gecis_toplam": 3,
+  "gecis_test": 3,
+  "gecis_yuzde": 100.0,
+  "test_edilmeyen": [],
+  "gecersiz": [],
+  "tablo_rtl_uyumsuz": 0,
+  "cikti_hata": 0,
+  "ornek_hata": [],
+  "erisilemez_gozlenen": [],
+  "arklar": {
+   "RESET → RESET (sayıyor)": [
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "RESET → CALIS (2^POR_BIT doldu)": [
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "CALIS → CALIS": [
+    "tb_top",
+    "tb_top_50mhz"
+   ]
+  }
+ },
+ "debounce": {
+  "ad": "Buton debounce",
+  "durum_toplam": 4,
+  "durum_test": 4,
+  "durum_yuzde": 100.0,
+  "gecis_toplam": 14,
+  "gecis_test": 14,
+  "gecis_yuzde": 100.0,
+  "test_edilmeyen": [],
+  "gecersiz": [],
+  "tablo_rtl_uyumsuz": 0,
+  "cikti_hata": 0,
+  "ornek_hata": [],
+  "erisilemez_gozlenen": [],
+  "arklar": {
+   "BIRAKILI → BIRAKILI": [
+    "tb_buton_giris",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "BIRAKILI → BASILIYOR": [
+    "tb_buton_giris",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "BASILIYOR → BASILIYOR": [
+    "tb_buton_giris",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "BASILIYOR → BIRAKILI (titreşim)": [
+    "tb_buton_giris",
+    "tb_top_50mhz"
+   ],
+   "BASILIYOR → BASILI (20 ms doldu)": [
+    "tb_buton_giris",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "BASILI → BASILI": [
+    "tb_buton_giris",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "BASILI → BIRAKILIYOR": [
+    "tb_buton_giris",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "BIRAKILIYOR → BIRAKILIYOR": [
+    "tb_buton_giris",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "BIRAKILIYOR → BASILI (yarım kalan bırakış)": [
+    "tb_buton_giris"
+   ],
+   "BIRAKILIYOR → BIRAKILI (20 ms doldu)": [
+    "tb_buton_giris",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: BIRAKILI": [
+    "tb_buton_giris",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: BASILIYOR": [
+    "tb_buton_giris"
+   ],
+   "reset: BASILI": [
+    "tb_buton_giris"
+   ],
+   "reset: BIRAKILIYOR": [
+    "tb_buton_giris"
+   ]
+  }
+ },
+ "kademe": {
+  "ad": "Hız kademesi",
+  "durum_toplam": 4,
+  "durum_test": 4,
+  "durum_yuzde": 100.0,
+  "gecis_toplam": 12,
+  "gecis_test": 12,
+  "gecis_yuzde": 100.0,
+  "test_edilmeyen": [],
+  "gecersiz": [],
+  "tablo_rtl_uyumsuz": 0,
+  "cikti_hata": 0,
+  "ornek_hata": [],
+  "erisilemez_gozlenen": [],
+  "arklar": {
+   "K0 → K0": [
+    "tb_buton_giris",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "K1 → K1": [
+    "tb_buton_giris",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "K2 → K2": [
+    "tb_buton_giris",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "K3 → K3": [
+    "tb_buton_giris",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "K0 → K1 (EK2 kenarı)": [
+    "tb_buton_giris",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "K1 → K2 (EK2 kenarı)": [
+    "tb_buton_giris",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "K2 → K3 (EK2 kenarı)": [
+    "tb_buton_giris",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "K3 → K0 (EK2 kenarı)": [
+    "tb_buton_giris",
+    "tb_top"
+   ],
+   "reset: K0": [
+    "tb_buton_giris",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: K1": [
+    "tb_buton_giris"
+   ],
+   "reset: K2": [
+    "tb_buton_giris"
+   ],
+   "reset: K3": [
+    "tb_buton_giris"
+   ]
+  }
+ },
+ "uart": {
+  "ad": "UART alıcı",
+  "durum_toplam": 4,
+  "durum_test": 4,
+  "durum_yuzde": 100.0,
+  "gecis_toplam": 14,
+  "gecis_test": 14,
+  "gecis_yuzde": 100.0,
+  "test_edilmeyen": [],
+  "gecersiz": [],
+  "tablo_rtl_uyumsuz": 0,
+  "cikti_hata": 0,
+  "ornek_hata": [],
+  "erisilemez_gozlenen": [],
+  "arklar": {
+   "IDLE → IDLE": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "IDLE → START": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "START → START": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "START → IDLE (sahte başlangıç)": [
+    "tb_kumanda_alici"
+   ],
+   "START → DATA": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "DATA → DATA": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "DATA → STOP (8. bit)": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "STOP → STOP": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "STOP → IDLE (geçerli bayt, valid)": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "STOP → IDLE (çerçeve hatası, frame_err)": [
+    "tb_kumanda_alici",
+    "tb_top"
+   ],
+   "reset: IDLE": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: START": [
+    "tb_kumanda_alici"
+   ],
+   "reset: DATA": [
+    "tb_kumanda_alici"
+   ],
+   "reset: STOP": [
+    "tb_kumanda_alici"
+   ]
+  }
+ },
+ "parser": {
+  "ad": "Satır çözücü",
+  "durum_toplam": 3,
+  "durum_test": 3,
+  "durum_yuzde": 100.0,
+  "gecis_toplam": 24,
+  "gecis_test": 24,
+  "gecis_yuzde": 100.0,
+  "test_edilmeyen": [],
+  "gecersiz": [],
+  "tablo_rtl_uyumsuz": 0,
+  "cikti_hata": 0,
+  "ornek_hata": [],
+  "erisilemez_gozlenen": [],
+  "arklar": {
+   "X_OKU → X_OKU (bayt yok)": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "X_OKU → X_OKU (rakam, ndig < 4)": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "X_OKU → BOZUK (5. rakam)": [
+    "tb_kumanda_alici"
+   ],
+   "X_OKU → Y_OKU (virgül, x geçerli)": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "X_OKU → BOZUK (virgül, x boş ya da > 4095)": [
+    "tb_kumanda_alici"
+   ],
+   "X_OKU → X_OKU (\\n, y yok: red)": [
+    "tb_kumanda_alici"
+   ],
+   "X_OKU → X_OKU (\\r)": [
+    "tb_kumanda_alici"
+   ],
+   "X_OKU → BOZUK (geçersiz karakter)": [
+    "tb_kumanda_alici"
+   ],
+   "X_OKU → BOZUK (çerçeve hatası)": [
+    "tb_kumanda_alici"
+   ],
+   "Y_OKU → Y_OKU (bayt yok)": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "Y_OKU → Y_OKU (rakam, ndig < 4)": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "Y_OKU → BOZUK (5. rakam)": [
+    "tb_kumanda_alici"
+   ],
+   "Y_OKU → BOZUK (ikinci virgül)": [
+    "tb_kumanda_alici"
+   ],
+   "Y_OKU → X_OKU (\\n: KABUL, cmd_valid)": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "Y_OKU → X_OKU (\\n: y boş ya da > 4095, red)": [
+    "tb_kumanda_alici"
+   ],
+   "Y_OKU → Y_OKU (\\r)": [
+    "tb_kumanda_alici"
+   ],
+   "Y_OKU → BOZUK (geçersiz karakter)": [
+    "tb_kumanda_alici"
+   ],
+   "Y_OKU → BOZUK (çerçeve hatası)": [
+    "tb_kumanda_alici",
+    "tb_top"
+   ],
+   "BOZUK → BOZUK (bayt yok)": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "BOZUK → X_OKU (\\n)": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "BOZUK → BOZUK (diğer bayt ya da hata)": [
+    "tb_kumanda_alici",
+    "tb_top"
+   ],
+   "reset: X_OKU": [
+    "tb_kumanda_alici"
+   ],
+   "reset: Y_OKU": [
+    "tb_kumanda_alici"
+   ],
+   "reset: BOZUK": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ]
+  }
+ },
+ "bekci": {
+  "ad": "Bağlantı bekçisi",
+  "durum_toplam": 2,
+  "durum_test": 2,
+  "durum_yuzde": 100.0,
+  "gecis_toplam": 8,
+  "gecis_test": 8,
+  "gecis_yuzde": 100.0,
+  "test_edilmeyen": [],
+  "gecersiz": [],
+  "tablo_rtl_uyumsuz": 0,
+  "cikti_hata": 0,
+  "ornek_hata": [],
+  "erisilemez_gozlenen": [],
+  "arklar": {
+   "KOPUK → KOPUK": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "KOPUK → BAGLI (geçerli satır)": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "BAGLI → BAGLI (sayıyor)": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "BAGLI → BAGLI (geçerli satır, sayaç 0)": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "BAGLI → BAGLI (zaman aşımı saatinde geçerli satır: öncelikli)": [
+    "tb_kumanda_alici"
+   ],
+   "BAGLI → KOPUK (300 ms zaman aşımı)": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: KOPUK": [
+    "tb_kumanda_alici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: BAGLI": [
+    "tb_kumanda_alici"
+   ]
+  }
+ },
+ "mod": {
+  "ad": "Sürüş modu (surus_secici)",
+  "durum_toplam": 3,
+  "durum_test": 3,
+  "durum_yuzde": 100.0,
+  "gecis_toplam": 12,
+  "gecis_test": 12,
+  "gecis_yuzde": 100.0,
+  "test_edilmeyen": [],
+  "gecersiz": [],
+  "tablo_rtl_uyumsuz": 0,
+  "cikti_hata": 0,
+  "ornek_hata": [],
+  "erisilemez_gozlenen": [],
+  "arklar": {
+   "DUR → DUR": [
+    "tb_surus_secici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "DUR → BUTONLA": [
+    "tb_surus_secici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "DUR → TELEFONLA": [
+    "tb_surus_secici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "BUTONLA → DUR": [
+    "tb_surus_secici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "BUTONLA → BUTONLA": [
+    "tb_surus_secici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "BUTONLA → TELEFONLA": [
+    "tb_surus_secici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "TELEFONLA → DUR": [
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "TELEFONLA → BUTONLA": [
+    "tb_surus_secici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "TELEFONLA → TELEFONLA": [
+    "tb_surus_secici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: DUR": [
+    "tb_surus_secici",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: BUTONLA": [
+    "tb_surus_secici"
+   ],
+   "reset: TELEFONLA": [
+    "tb_surus_secici"
+   ]
+  }
+ },
+ "motor": {
+  "ad": "Motor yön denetimi",
+  "durum_toplam": 4,
+  "durum_test": 4,
+  "durum_yuzde": 100.0,
+  "gecis_toplam": 14,
+  "gecis_test": 14,
+  "gecis_yuzde": 100.0,
+  "test_edilmeyen": [],
+  "gecersiz": [],
+  "tablo_rtl_uyumsuz": 0,
+  "cikti_hata": 0,
+  "ornek_hata": [],
+  "erisilemez_gozlenen": [],
+  "arklar": {
+   "ILERI → ILERI": [
+    "tb_motor_pwm",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "ILERI → DUR_BEKLE (dur ya da ters yön)": [
+    "tb_motor_pwm",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "GERI → GERI": [
+    "tb_motor_pwm",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "GERI → DUR_BEKLE (dur ya da ters yön)": [
+    "tb_motor_pwm",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "DUR_BEKLE → DUR_BEKLE (sayıyor)": [
+    "tb_motor_pwm",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "DUR_BEKLE → DUR_HAZIR (2 ms doldu)": [
+    "tb_motor_pwm",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "DUR_HAZIR → DUR_HAZIR (hedef DUR)": [
+    "tb_motor_pwm",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "DUR_HAZIR → DUR_HAZIR (periyot sonu bekleniyor)": [
+    "tb_motor_pwm",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "DUR_HAZIR → ILERI": [
+    "tb_motor_pwm",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "DUR_HAZIR → GERI": [
+    "tb_motor_pwm",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: ILERI": [
+    "tb_motor_pwm"
+   ],
+   "reset: GERI": [
+    "tb_motor_pwm"
+   ],
+   "reset: DUR_BEKLE": [
+    "tb_motor_pwm",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: DUR_HAZIR": [
+    "tb_motor_pwm"
+   ]
+  }
+ },
+ "fren": {
+  "ad": "Fren lambası zamanlayıcısı",
+  "durum_toplam": 2,
+  "durum_test": 2,
+  "durum_yuzde": 100.0,
+  "gecis_toplam": 7,
+  "gecis_test": 7,
+  "gecis_yuzde": 100.0,
+  "test_edilmeyen": [],
+  "gecersiz": [],
+  "tablo_rtl_uyumsuz": 0,
+  "cikti_hata": 0,
+  "ornek_hata": [],
+  "erisilemez_gozlenen": [],
+  "arklar": {
+   "KAPALI → KAPALI": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "KAPALI → TUTUYOR (yavaşlama, 500 yüklendi)": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "TUTUYOR → TUTUYOR (sayıyor)": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "TUTUYOR → TUTUYOR (yeniden yavaşlama, 500'e yeniden yüklendi)": [
+    "tb_lamba_kontrol",
+    "tb_top"
+   ],
+   "TUTUYOR → KAPALI (500 ms doldu)": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: KAPALI": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: TUTUYOR": [
+    "tb_lamba_kontrol"
+   ]
+  }
+ },
+ "yanip_1hz": {
+  "ad": "Yanıp sönme 1 Hz (LED1)",
+  "durum_toplam": 2,
+  "durum_test": 2,
+  "durum_yuzde": 100.0,
+  "gecis_toplam": 6,
+  "gecis_test": 6,
+  "gecis_yuzde": 100.0,
+  "test_edilmeyen": [],
+  "gecersiz": [],
+  "tablo_rtl_uyumsuz": 0,
+  "cikti_hata": 0,
+  "ornek_hata": [],
+  "erisilemez_gozlenen": [],
+  "arklar": {
+   "0 → 0": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "0 → 1 (yarım periyot doldu)": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "1 → 1": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "1 → 0 (yarım periyot doldu)": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: 0": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: 1": [
+    "tb_lamba_kontrol"
+   ]
+  }
+ },
+ "yanip_4hz": {
+  "ad": "Yanıp sönme 4 Hz (LED2)",
+  "durum_toplam": 2,
+  "durum_test": 2,
+  "durum_yuzde": 100.0,
+  "gecis_toplam": 6,
+  "gecis_test": 6,
+  "gecis_yuzde": 100.0,
+  "test_edilmeyen": [],
+  "gecersiz": [],
+  "tablo_rtl_uyumsuz": 0,
+  "cikti_hata": 0,
+  "ornek_hata": [],
+  "erisilemez_gozlenen": [],
+  "arklar": {
+   "0 → 0": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "0 → 1 (yarım periyot doldu)": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "1 → 1": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "1 → 0 (yarım periyot doldu)": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: 0": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: 1": [
+    "tb_lamba_kontrol"
+   ]
+  }
+ },
+ "yanip_15hz": {
+  "ad": "Yanıp sönme 1,5 Hz (sinyaller)",
+  "durum_toplam": 2,
+  "durum_test": 2,
+  "durum_yuzde": 100.0,
+  "gecis_toplam": 6,
+  "gecis_test": 6,
+  "gecis_yuzde": 100.0,
+  "test_edilmeyen": [],
+  "gecersiz": [],
+  "tablo_rtl_uyumsuz": 0,
+  "cikti_hata": 0,
+  "ornek_hata": [],
+  "erisilemez_gozlenen": [],
+  "arklar": {
+   "0 → 0": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "0 → 1 (yarım periyot doldu)": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "1 → 1": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "1 → 0 (yarım periyot doldu)": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: 0": [
+    "tb_lamba_kontrol",
+    "tb_top",
+    "tb_top_50mhz"
+   ],
+   "reset: 1": [
+    "tb_lamba_kontrol"
+   ]
+  }
+ },
+ "lamba_siniflari": {
+  "toplam": 21,
+  "gozlenen": 21,
+  "liste": [
+   {
+    "sinif": [
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    "tb": [
+     "tb_lamba_kontrol",
+     "tb_top",
+     "tb_top_50mhz"
+    ]
+   },
+   {
+    "sinif": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "tb": [
+     "tb_top",
+     "tb_top_50mhz"
+    ]
+   },
+   {
+    "sinif": [
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "tb": [
+     "tb_top"
+    ]
+   },
+   {
+    "sinif": [
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    "tb": [
+     "tb_lamba_kontrol"
+    ]
+   },
+   {
+    "sinif": [
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    "tb": [
+     "tb_lamba_kontrol"
+    ]
+   },
+   {
+    "sinif": [
+     0,
+     0,
+     1,
+     0,
+     1
+    ],
+    "tb": [
+     "tb_lamba_kontrol"
+    ]
+   },
+   {
+    "sinif": [
+     0,
+     0,
+     0,
+     1,
+     1
+    ],
+    "tb": [
+     "tb_lamba_kontrol"
+    ]
+   },
+   {
+    "sinif": [
+     1,
+     1,
+     0,
+     0,
+     0
+    ],
+    "tb": [
+     "tb_top",
+     "tb_top_50mhz"
+    ]
+   },
+   {
+    "sinif": [
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "tb": [
+     "tb_lamba_kontrol",
+     "tb_top",
+     "tb_top_50mhz"
+    ]
+   },
+   {
+    "sinif": [
+     1,
+     0,
+     1,
+     0,
+     0
+    ],
+    "tb": [
+     "tb_top"
+    ]
+   },
+   {
+    "sinif": [
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    "tb": [
+     "tb_top"
+    ]
+   },
+   {
+    "sinif": [
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    "tb": [
+     "tb_top"
+    ]
+   },
+   {
+    "sinif": [
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "tb": [
+     "tb_lamba_kontrol"
+    ]
+   },
+   {
+    "sinif": [
+     1,
+     0,
+     0,
+     1,
+     1
+    ],
+    "tb": [
+     "tb_lamba_kontrol"
+    ]
+   },
+   {
+    "sinif": [
+     2,
+     1,
+     0,
+     0,
+     0
+    ],
+    "tb": [
+     "tb_lamba_kontrol",
+     "tb_top",
+     "tb_top_50mhz"
+    ]
+   },
+   {
+    "sinif": [
+     2,
+     0,
+     0,
+     0,
+     0
+    ],
+    "tb": [
+     "tb_lamba_kontrol",
+     "tb_top",
+     "tb_top_50mhz"
+    ]
+   },
+   {
+    "sinif": [
+     2,
+     0,
+     1,
+     0,
+     0
+    ],
+    "tb": [
+     "tb_lamba_kontrol",
+     "tb_top"
+    ]
+   },
+   {
+    "sinif": [
+     2,
+     0,
+     0,
+     1,
+     0
+    ],
+    "tb": [
+     "tb_lamba_kontrol"
+    ]
+   },
+   {
+    "sinif": [
+     2,
+     0,
+     0,
+     0,
+     1
+    ],
+    "tb": [
+     "tb_lamba_kontrol",
+     "tb_top",
+     "tb_top_50mhz"
+    ]
+   },
+   {
+    "sinif": [
+     2,
+     0,
+     1,
+     0,
+     1
+    ],
+    "tb": [
+     "tb_lamba_kontrol"
+    ]
+   },
+   {
+    "sinif": [
+     2,
+     0,
+     0,
+     1,
+     1
+    ],
+    "tb": [
+     "tb_lamba_kontrol"
+    ]
+   }
+  ]
+ }
+}

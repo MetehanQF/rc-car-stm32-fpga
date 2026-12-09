@@ -27,6 +27,8 @@ protocol are unchanged from version A. What changed:
 | [`tools/`](tools/) | `drive.py` — drive the car from a PC keyboard |
 | [`hardware/`](hardware/) | wiring, pin map, photos, BOM additions, 3D-printed upper deck |
 | [`docs/design.md`](docs/design.md) | architecture, algorithm, state machines, verification, comparison with A |
+| [`docs/presentation.pdf`](docs/presentation.pdf), [`docs/wiring-guide.pdf`](docs/wiring-guide.pdf) | course presentation and printable wiring guide (Turkish) |
+| [`media/vehicle-demo.mp4`](media/vehicle-demo.mp4) | the car driving |
 | [`prototype/`](prototype/) | what was built, tested and observed |
 
 ## Results

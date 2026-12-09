@@ -1,0 +1,514 @@
+
+///////////////////////////////////
+// Efinity Synthesis Started 
+// Nov 29, 2026 20:08:18
+///////////////////////////////////
+
+[EFX-0012 VERI-INFO] default VHDL library search path is now "C:/Efinity/2024.1/sim_models/vhdl/packages/vhdl_2008" (VHDL-1504) 
+[EFX-0012 VERI-INFO] compiling module 'top' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\top.v:25)
+[EFX-0012 VERI-INFO] compiling module 'buton_giris' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v:1)
+[EFX-0012 VERI-INFO] compiling module 'debounce' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v:88)
+[EFX-0011 VERI-WARNING] expression size 3 truncated to fit in target size 2 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v:62)
+[EFX-0012 VERI-INFO] compiling module 'kumanda_alici' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\kumanda_alici.v:16)
+[EFX-0012 VERI-INFO] compiling module 'uart_rx' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\uart_rx.v:3)
+[EFX-0012 VERI-INFO] compiling module 'cmd_parser' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\cmd_parser.v:4)
+[EFX-0012 VERI-INFO] compiling module 'joystick_map' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:4)
+[EFX-0011 VERI-WARNING] expression size 32 truncated to fit in target size 12 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:21)
+[EFX-0011 VERI-WARNING] expression size 32 truncated to fit in target size 12 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:22)
+[EFX-0012 VERI-INFO] compiling module 'surus_secici' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\surus_secici.v:19)
+[EFX-0012 VERI-INFO] compiling module 'diff_mixer' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:8)
+[EFX-0012 VERI-INFO] compiling module 'motor_pwm' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\motor_pwm.v:14)
+[EFX-0012 VERI-INFO] compiling module 'lamba_kontrol' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\lamba_kontrol.v:26)
+[EFX-0000 INFO] ... Setting Synthesis Option: mode=speed
+[EFX-0012 VERI-INFO] compiling module 'EFX_ADD' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:8)
+[EFX-0012 VERI-INFO] compiling module 'EFX_FF' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:21)
+[EFX-0012 VERI-INFO] compiling module 'EFX_COMB4' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:38)
+[EFX-0012 VERI-INFO] compiling module 'EFX_GBUFCE' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:48)
+[EFX-0012 VERI-INFO] compiling module 'EFX_LUT4' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:57)
+[EFX-0012 VERI-INFO] compiling module 'EFX_MULT' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:65)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DSP48' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:100)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DSP24' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:156)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DSP12' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:209)
+[EFX-0012 VERI-INFO] compiling module 'EFX_RAM_4K' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:262)
+[EFX-0012 VERI-INFO] compiling module 'EFX_RAM_5K' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:322)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DPRAM_5K' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:394)
+[EFX-0012 VERI-INFO] compiling module 'RAMB5' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:499)
+[EFX-0012 VERI-INFO] compiling module 'EFX_RAM_10K' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:561)
+[EFX-0012 VERI-INFO] compiling module 'EFX_RAM10' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:653)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DPRAM10' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:754)
+[EFX-0012 VERI-INFO] compiling module 'EFX_SRL8' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:884)
+[EFX-0000 INFO] ... Pre-synthesis checks begin
+[EFX-0200 WARNING] Removing redundant signal : sinirla[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[12]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[11]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[10]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[9]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[8]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[7]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[6]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[5]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[4]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[3]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[2]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[1]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[0]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[16]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0000 INFO] ... Pre-synthesis checks end (Real time : 0s)
+[EFX-0000 INFO] ... NameSpace init begin
+[EFX-0000 INFO] ... NameSpace init end (Real time : 0s)
+[EFX-0000 INFO] ... Mapping design "top"
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "debounce" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "debounce" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "buton_giris" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "buton_giris" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "uart_rx" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "uart_rx" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "cmd_parser" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "cmd_parser" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "joystick_map" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "joystick_map" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "kumanda_alici" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "kumanda_alici" end (Real time : 1s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "diff_mixer" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "diff_mixer" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "surus_secici" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "surus_secici" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "motor_pwm" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "motor_pwm" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "lamba_kontrol" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "lamba_kontrol" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "top" begin
+[EFX-0000 INFO] ... Clock Enable Synthesis Performed on 173 flops.
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "top" end (Real time : 0s)
+[EFX-0000 INFO] ... Flat optimizations begin
+[EFX-0000 INFO] ... Flat optimizations end (Real time : 0s)
+[EFX-0000 INFO] ... Flat synthesis begin
+[EFX-0000 INFO] ... Flat synthesis end (Real time : 0s)
+[EFX-0000 INFO] ... Flat optimizations begin
+[EFX-0000 INFO] ... Flat optimizations end (Real time : 0s)
+[EFX-0000 INFO] ... Check and break combinational loops begin
+[EFX-0000 INFO] ... Check and break combinational loops end (Real time : 0s)
+[EFX-0000 INFO] ... Sequential Optimization begin
+[EFX-0000 INFO] ... Clock Network 'clk_50' with 715 loads will be considered for sequential optimization.
+[EFX-0000 INFO] ... Sequential Optimization deduced 405 equivalent points.
+[EFX-0000 INFO] ... Sequential Optimization end (Real time : 3s)
+[EFX-0000 INFO] ... Setup for logic synthesis begin
+[EFX-0000 INFO] ... Setup for logic synthesis end (Real time : 0s)
+[EFX-0000 INFO] ... LUT mapping begin
+[EFX-0000 INFO] ... LS, strategy: 3, nd: 633, ed: 2000, lv: 6, pw: 1601.32
+[EFX-0000 INFO] ... LUT mapping end (Real time : 3s)
+[EFX-0000 INFO] ... Post-synthesis Verific netlist creation begin
+[EFX-0000 INFO] ... Post-synthesis Verific netlist creation end (Real time : 0s)
+[EFX-0000 INFO] ... Postmap Retiming Optimization begin
+[EFX-0000 INFO] ... Clock Network 'clk_50' with 645 loads will be considered for retiming optimization.
+[EFX-0000 INFO] ... Performed 1 retime moves.
+[EFX-0000 INFO] ... Postmap Retiming Optimization end (Real time : 3s)
+[EFX-0000 INFO] ... Post-synthesis Verific netlist unification/params processing begin
+[EFX-0000 INFO] ... Post-synthesis Verific netlist unification/params processing end (Real time : 0s)
+[EFX-0011 VERI-WARNING] Input/inout port btn_ek2_n is unconnected and will be removed. (VDB-8003) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\top.v:40)
+[EFX-0012 VERI-INFO] Found 1 warnings in the post-synthesis netlist. 
+[EFX-0000 INFO] Resource Summary 
+[EFX-0000 INFO] =============================== 
+[EFX-0000 INFO] EFX_ADD         : 	399
+[EFX-0000 INFO] EFX_LUT4        : 	610
+[EFX-0000 INFO] EFX_MULT        : 	2
+[EFX-0000 INFO] EFX_FF          : 	580
+[EFX-0000 INFO] EFX_GBUFCE      : 	1
+[EFX-0000 INFO] =============================== 
+
+///////////////////////////////////
+// Efinity Synthesis Started 
+// Nov 29, 2026 20:15:18
+///////////////////////////////////
+
+[EFX-0012 VERI-INFO] default VHDL library search path is now "C:/Efinity/2024.1/sim_models/vhdl/packages/vhdl_2008" (VHDL-1504) 
+[EFX-0012 VERI-INFO] compiling module 'top' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\top.v:25)
+[EFX-0012 VERI-INFO] compiling module 'buton_giris' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v:1)
+[EFX-0012 VERI-INFO] compiling module 'debounce' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v:88)
+[EFX-0011 VERI-WARNING] expression size 3 truncated to fit in target size 2 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v:62)
+[EFX-0012 VERI-INFO] compiling module 'kumanda_alici' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\kumanda_alici.v:16)
+[EFX-0012 VERI-INFO] compiling module 'uart_rx' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\uart_rx.v:3)
+[EFX-0012 VERI-INFO] compiling module 'cmd_parser' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\cmd_parser.v:4)
+[EFX-0012 VERI-INFO] compiling module 'joystick_map' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:4)
+[EFX-0011 VERI-WARNING] expression size 32 truncated to fit in target size 12 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:21)
+[EFX-0011 VERI-WARNING] expression size 32 truncated to fit in target size 12 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:22)
+[EFX-0012 VERI-INFO] compiling module 'surus_secici(HIZ_SINIR=2500,BUTON_HIZ=2500,BUTON_DONUS=1700)' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\surus_secici.v:19)
+[EFX-0012 VERI-INFO] compiling module 'diff_mixer(HIZ_SINIR=2500)' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:8)
+[EFX-0011 VERI-WARNING] expression size 18 truncated to fit in target size 16 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\top.v:176)
+[EFX-0011 VERI-WARNING] expression size 18 truncated to fit in target size 16 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\top.v:177)
+[EFX-0012 VERI-INFO] compiling module 'motor_pwm' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\motor_pwm.v:14)
+[EFX-0012 VERI-INFO] compiling module 'lamba_kontrol' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\lamba_kontrol.v:26)
+[EFX-0000 INFO] ... Setting Synthesis Option: mode=speed
+[EFX-0012 VERI-INFO] compiling module 'EFX_ADD' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:8)
+[EFX-0012 VERI-INFO] compiling module 'EFX_FF' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:21)
+[EFX-0012 VERI-INFO] compiling module 'EFX_COMB4' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:38)
+[EFX-0012 VERI-INFO] compiling module 'EFX_GBUFCE' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:48)
+[EFX-0012 VERI-INFO] compiling module 'EFX_LUT4' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:57)
+[EFX-0012 VERI-INFO] compiling module 'EFX_MULT' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:65)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DSP48' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:100)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DSP24' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:156)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DSP12' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:209)
+[EFX-0012 VERI-INFO] compiling module 'EFX_RAM_4K' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:262)
+[EFX-0012 VERI-INFO] compiling module 'EFX_RAM_5K' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:322)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DPRAM_5K' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:394)
+[EFX-0012 VERI-INFO] compiling module 'RAMB5' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:499)
+[EFX-0012 VERI-INFO] compiling module 'EFX_RAM_10K' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:561)
+[EFX-0012 VERI-INFO] compiling module 'EFX_RAM10' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:653)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DPRAM10' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:754)
+[EFX-0012 VERI-INFO] compiling module 'EFX_SRL8' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:884)
+[EFX-0000 INFO] ... Pre-synthesis checks begin
+[EFX-0200 WARNING] Removing redundant signal : sinirla[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[12]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[11]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[10]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[9]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[8]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[7]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[6]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[5]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[4]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[3]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[2]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[1]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[0]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[16]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0000 INFO] ... Pre-synthesis checks end (Real time : 0s)
+[EFX-0000 INFO] ... NameSpace init begin
+[EFX-0000 INFO] ... NameSpace init end (Real time : 0s)
+[EFX-0000 INFO] ... Mapping design "top"
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "debounce" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "debounce" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "buton_giris" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "buton_giris" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "uart_rx" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "uart_rx" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "cmd_parser" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "cmd_parser" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "joystick_map" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "joystick_map" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "kumanda_alici" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "kumanda_alici" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "diff_mixer(HIZ_SINIR=2500)" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "diff_mixer(HIZ_SINIR=2500)" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "surus_secici(HIZ_SINIR=2500,BUTON_HIZ=2500,BUTON_DONUS=1700)" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "surus_secici(HIZ_SINIR=2500,BUTON_HIZ=2500,BUTON_DONUS=1700)" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "motor_pwm" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "motor_pwm" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "lamba_kontrol" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "lamba_kontrol" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "top" begin
+[EFX-0000 INFO] ... Clock Enable Synthesis Performed on 173 flops.
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "top" end (Real time : 0s)
+[EFX-0000 INFO] ... Flat optimizations begin
+[EFX-0000 INFO] ... Flat optimizations end (Real time : 0s)
+[EFX-0000 INFO] ... Flat synthesis begin
+[EFX-0000 INFO] ... Flat synthesis end (Real time : 0s)
+[EFX-0000 INFO] ... Flat optimizations begin
+[EFX-0000 INFO] ... Flat optimizations end (Real time : 0s)
+[EFX-0000 INFO] ... Check and break combinational loops begin
+[EFX-0000 INFO] ... Check and break combinational loops end (Real time : 0s)
+[EFX-0000 INFO] ... Sequential Optimization begin
+[EFX-0000 INFO] ... Clock Network 'clk_50' with 747 loads will be considered for sequential optimization.
+[EFX-0000 INFO] ... Sequential Optimization deduced 245 equivalent points.
+[EFX-0000 INFO] ... Sequential Optimization end (Real time : 4s)
+[EFX-0000 INFO] ... Setup for logic synthesis begin
+[EFX-0000 INFO] ... Setup for logic synthesis end (Real time : 0s)
+[EFX-0000 INFO] ... LUT mapping begin
+[EFX-0000 INFO] ... LS, strategy: 3, nd: 749, ed: 2397, lv: 6, pw: 1794.62
+[EFX-0000 INFO] ... LUT mapping end (Real time : 4s)
+[EFX-0000 INFO] ... Post-synthesis Verific netlist creation begin
+[EFX-0000 INFO] ... Post-synthesis Verific netlist creation end (Real time : 0s)
+[EFX-0000 INFO] ... Postmap Retiming Optimization begin
+[EFX-0000 INFO] ... Clock Network 'clk_50' with 688 loads will be considered for retiming optimization.
+[EFX-0000 INFO] ... Performed 1 retime moves.
+[EFX-0000 INFO] ... Postmap Retiming Optimization end (Real time : 4s)
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[23]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[22]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[21]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[20]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[19]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[18]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[17]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[16]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[15]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[14]'. 
+[EFX-0000 INFO] ... Post-synthesis Verific netlist unification/params processing begin
+[EFX-0000 INFO] ... Post-synthesis Verific netlist unification/params processing end (Real time : 0s)
+[EFX-0000 INFO] Resource Summary 
+[EFX-0000 INFO] =============================== 
+[EFX-0000 INFO] EFX_ADD         : 	435
+[EFX-0000 INFO] EFX_LUT4        : 	742
+[EFX-0000 INFO] EFX_MULT        : 	4
+[EFX-0000 INFO] EFX_FF          : 	629
+[EFX-0000 INFO] EFX_GBUFCE      : 	1
+[EFX-0000 INFO] =============================== 
+
+///////////////////////////////////
+// Efinity Synthesis Started 
+// Nov 29, 2026 20:17:07
+///////////////////////////////////
+
+[EFX-0012 VERI-INFO] default VHDL library search path is now "C:/Efinity/2024.1/sim_models/vhdl/packages/vhdl_2008" (VHDL-1504) 
+[EFX-0012 VERI-INFO] compiling module 'top' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\top.v:25)
+[EFX-0012 VERI-INFO] compiling module 'buton_giris' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v:1)
+[EFX-0012 VERI-INFO] compiling module 'debounce' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v:88)
+[EFX-0011 VERI-WARNING] expression size 3 truncated to fit in target size 2 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v:62)
+[EFX-0012 VERI-INFO] compiling module 'kumanda_alici' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\kumanda_alici.v:16)
+[EFX-0012 VERI-INFO] compiling module 'uart_rx' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\uart_rx.v:3)
+[EFX-0012 VERI-INFO] compiling module 'cmd_parser' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\cmd_parser.v:4)
+[EFX-0012 VERI-INFO] compiling module 'joystick_map' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:4)
+[EFX-0011 VERI-WARNING] expression size 32 truncated to fit in target size 12 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:21)
+[EFX-0011 VERI-WARNING] expression size 32 truncated to fit in target size 12 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:22)
+[EFX-0012 VERI-INFO] compiling module 'surus_secici(HIZ_SINIR=2500,BUTON_HIZ=2500,BUTON_DONUS=1700)' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\surus_secici.v:19)
+[EFX-0012 VERI-INFO] compiling module 'diff_mixer(HIZ_SINIR=2500)' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:8)
+[EFX-0012 VERI-INFO] compiling module 'motor_pwm' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\motor_pwm.v:14)
+[EFX-0012 VERI-INFO] compiling module 'lamba_kontrol' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\lamba_kontrol.v:26)
+[EFX-0000 INFO] ... Setting Synthesis Option: mode=speed
+[EFX-0012 VERI-INFO] compiling module 'EFX_ADD' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:8)
+[EFX-0012 VERI-INFO] compiling module 'EFX_FF' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:21)
+[EFX-0012 VERI-INFO] compiling module 'EFX_COMB4' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:38)
+[EFX-0012 VERI-INFO] compiling module 'EFX_GBUFCE' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:48)
+[EFX-0012 VERI-INFO] compiling module 'EFX_LUT4' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:57)
+[EFX-0012 VERI-INFO] compiling module 'EFX_MULT' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:65)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DSP48' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:100)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DSP24' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:156)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DSP12' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:209)
+[EFX-0012 VERI-INFO] compiling module 'EFX_RAM_4K' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:262)
+[EFX-0012 VERI-INFO] compiling module 'EFX_RAM_5K' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:322)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DPRAM_5K' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:394)
+[EFX-0012 VERI-INFO] compiling module 'RAMB5' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:499)
+[EFX-0012 VERI-INFO] compiling module 'EFX_RAM_10K' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:561)
+[EFX-0012 VERI-INFO] compiling module 'EFX_RAM10' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:653)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DPRAM10' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:754)
+[EFX-0012 VERI-INFO] compiling module 'EFX_SRL8' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:884)
+[EFX-0000 INFO] ... Pre-synthesis checks begin
+[EFX-0200 WARNING] Removing redundant signal : sinirla[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[12]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[11]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[10]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[9]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[8]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[7]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[6]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[5]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[4]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[3]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[2]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[1]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[0]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[16]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0000 INFO] ... Pre-synthesis checks end (Real time : 0s)
+[EFX-0000 INFO] ... NameSpace init begin
+[EFX-0000 INFO] ... NameSpace init end (Real time : 0s)
+[EFX-0000 INFO] ... Mapping design "top"
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "debounce" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "debounce" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "buton_giris" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "buton_giris" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "uart_rx" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "uart_rx" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "cmd_parser" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "cmd_parser" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "joystick_map" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "joystick_map" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "kumanda_alici" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "kumanda_alici" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "diff_mixer(HIZ_SINIR=2500)" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "diff_mixer(HIZ_SINIR=2500)" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "surus_secici(HIZ_SINIR=2500,BUTON_HIZ=2500,BUTON_DONUS=1700)" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "surus_secici(HIZ_SINIR=2500,BUTON_HIZ=2500,BUTON_DONUS=1700)" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "motor_pwm" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "motor_pwm" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "lamba_kontrol" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "lamba_kontrol" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "top" begin
+[EFX-0000 INFO] ... Clock Enable Synthesis Performed on 173 flops.
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "top" end (Real time : 0s)
+[EFX-0000 INFO] ... Flat optimizations begin
+[EFX-0000 INFO] ... Flat optimizations end (Real time : 0s)
+[EFX-0000 INFO] ... Flat synthesis begin
+[EFX-0000 INFO] ... Flat synthesis end (Real time : 0s)
+[EFX-0000 INFO] ... Flat optimizations begin
+[EFX-0000 INFO] ... Flat optimizations end (Real time : 0s)
+[EFX-0000 INFO] ... Check and break combinational loops begin
+[EFX-0000 INFO] ... Check and break combinational loops end (Real time : 0s)
+[EFX-0000 INFO] ... Sequential Optimization begin
+[EFX-0000 INFO] ... Clock Network 'clk_50' with 747 loads will be considered for sequential optimization.
+[EFX-0000 INFO] ... Sequential Optimization deduced 245 equivalent points.
+[EFX-0000 INFO] ... Sequential Optimization end (Real time : 3s)
+[EFX-0000 INFO] ... Setup for logic synthesis begin
+[EFX-0000 INFO] ... Setup for logic synthesis end (Real time : 0s)
+[EFX-0000 INFO] ... LUT mapping begin
+[EFX-0000 INFO] ... LS, strategy: 3, nd: 749, ed: 2397, lv: 6, pw: 1794.62
+[EFX-0000 INFO] ... LUT mapping end (Real time : 3s)
+[EFX-0000 INFO] ... Post-synthesis Verific netlist creation begin
+[EFX-0000 INFO] ... Post-synthesis Verific netlist creation end (Real time : 0s)
+[EFX-0000 INFO] ... Postmap Retiming Optimization begin
+[EFX-0000 INFO] ... Clock Network 'clk_50' with 688 loads will be considered for retiming optimization.
+[EFX-0000 INFO] ... Performed 1 retime moves.
+[EFX-0000 INFO] ... Postmap Retiming Optimization end (Real time : 3s)
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[23]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[22]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[21]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[20]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[19]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[18]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[17]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[16]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[15]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[14]'. 
+[EFX-0000 INFO] ... Post-synthesis Verific netlist unification/params processing begin
+[EFX-0000 INFO] ... Post-synthesis Verific netlist unification/params processing end (Real time : 1s)
+[EFX-0000 INFO] Resource Summary 
+[EFX-0000 INFO] =============================== 
+[EFX-0000 INFO] EFX_ADD         : 	435
+[EFX-0000 INFO] EFX_LUT4        : 	742
+[EFX-0000 INFO] EFX_MULT        : 	4
+[EFX-0000 INFO] EFX_FF          : 	629
+[EFX-0000 INFO] EFX_GBUFCE      : 	1
+[EFX-0000 INFO] =============================== 
+
+///////////////////////////////////
+// Efinity Synthesis Started 
+// Dec 05, 2026 10:08:03
+///////////////////////////////////
+
+[EFX-0012 VERI-INFO] default VHDL library search path is now "C:/Efinity/2024.1/sim_models/vhdl/packages/vhdl_2008" (VHDL-1504) 
+[EFX-0012 VERI-INFO] compiling module 'top' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\top.v:25)
+[EFX-0012 VERI-INFO] compiling module 'buton_giris' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v:1)
+[EFX-0012 VERI-INFO] compiling module 'debounce' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v:91)
+[EFX-0011 VERI-WARNING] expression size 3 truncated to fit in target size 2 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v:65)
+[EFX-0012 VERI-INFO] compiling module 'kumanda_alici' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\kumanda_alici.v:16)
+[EFX-0012 VERI-INFO] compiling module 'uart_rx' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\uart_rx.v:3)
+[EFX-0012 VERI-INFO] compiling module 'cmd_parser' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\cmd_parser.v:5)
+[EFX-0012 VERI-INFO] compiling module 'joystick_map' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:4)
+[EFX-0011 VERI-WARNING] expression size 32 truncated to fit in target size 12 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:21)
+[EFX-0011 VERI-WARNING] expression size 32 truncated to fit in target size 12 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:22)
+[EFX-0012 VERI-INFO] compiling module 'surus_secici(HIZ_SINIR=2500,BUTON_HIZ=2500,BUTON_DONUS=1700)' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\surus_secici.v:19)
+[EFX-0012 VERI-INFO] compiling module 'diff_mixer(HIZ_SINIR=2500)' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:8)
+[EFX-0012 VERI-INFO] compiling module 'motor_pwm' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\motor_pwm.v:17)
+[EFX-0012 VERI-INFO] compiling module 'lamba_kontrol' (VERI-1018) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\lamba_kontrol.v:26)
+[EFX-0000 INFO] ... Setting Synthesis Option: mode=speed
+[EFX-0012 VERI-INFO] compiling module 'EFX_ADD' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:8)
+[EFX-0012 VERI-INFO] compiling module 'EFX_FF' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:21)
+[EFX-0012 VERI-INFO] compiling module 'EFX_COMB4' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:38)
+[EFX-0012 VERI-INFO] compiling module 'EFX_GBUFCE' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:48)
+[EFX-0012 VERI-INFO] compiling module 'EFX_LUT4' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:57)
+[EFX-0012 VERI-INFO] compiling module 'EFX_MULT' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:65)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DSP48' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:100)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DSP24' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:156)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DSP12' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:209)
+[EFX-0012 VERI-INFO] compiling module 'EFX_RAM_4K' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:262)
+[EFX-0012 VERI-INFO] compiling module 'EFX_RAM_5K' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:322)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DPRAM_5K' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:394)
+[EFX-0012 VERI-INFO] compiling module 'RAMB5' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:499)
+[EFX-0012 VERI-INFO] compiling module 'EFX_RAM_10K' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:561)
+[EFX-0012 VERI-INFO] compiling module 'EFX_RAM10' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:653)
+[EFX-0012 VERI-INFO] compiling module 'EFX_DPRAM10' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:754)
+[EFX-0012 VERI-INFO] compiling module 'EFX_SRL8' (VERI-1018) (C:/Efinity/2024.1/sim_models/maplib/efinix_maplib.v:884)
+[EFX-0000 INFO] ... Pre-synthesis checks begin
+[EFX-0200 WARNING] Removing redundant signal : sinirla[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[12]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[11]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[10]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[9]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[8]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[7]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[6]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[5]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[4]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[3]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[2]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[1]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[0]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[16]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0000 INFO] ... Pre-synthesis checks end (Real time : 0s)
+[EFX-0000 INFO] ... NameSpace init begin
+[EFX-0000 INFO] ... NameSpace init end (Real time : 0s)
+[EFX-0000 INFO] ... Mapping design "top"
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "debounce" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "debounce" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "buton_giris" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "buton_giris" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "uart_rx" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "uart_rx" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "cmd_parser" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "cmd_parser" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "joystick_map" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "joystick_map" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "kumanda_alici" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "kumanda_alici" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "diff_mixer(HIZ_SINIR=2500)" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "diff_mixer(HIZ_SINIR=2500)" end (Real time : 1s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "surus_secici(HIZ_SINIR=2500,BUTON_HIZ=2500,BUTON_DONUS=1700)" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "surus_secici(HIZ_SINIR=2500,BUTON_HIZ=2500,BUTON_DONUS=1700)" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "motor_pwm" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "motor_pwm" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "lamba_kontrol" begin
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "lamba_kontrol" end (Real time : 0s)
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "top" begin
+[EFX-0000 INFO] ... Clock Enable Synthesis Performed on 197 flops.
+[EFX-0000 INFO] ... Hierarchical pre-synthesis "top" end (Real time : 0s)
+[EFX-0000 INFO] ... Flat optimizations begin
+[EFX-0000 INFO] ... Flat optimizations end (Real time : 0s)
+[EFX-0000 INFO] ... Flat synthesis begin
+[EFX-0000 INFO] ... Flat synthesis end (Real time : 0s)
+[EFX-0000 INFO] ... Flat optimizations begin
+[EFX-0000 INFO] ... Flat optimizations end (Real time : 0s)
+[EFX-0000 INFO] ... Check and break combinational loops begin
+[EFX-0000 INFO] ... Check and break combinational loops end (Real time : 0s)
+[EFX-0000 INFO] ... Sequential Optimization begin
+[EFX-0000 INFO] ... Clock Network 'clk_50' with 748 loads will be considered for sequential optimization.
+[EFX-0000 INFO] ... Sequential Optimization deduced 260 equivalent points.
+[EFX-0000 INFO] ... Sequential Optimization end (Real time : 4s)
+[EFX-0000 INFO] ... Setup for logic synthesis begin
+[EFX-0000 INFO] ... Setup for logic synthesis end (Real time : 0s)
+[EFX-0000 INFO] ... LUT mapping begin
+[EFX-0000 INFO] ... LS, strategy: 3, nd: 782, ed: 2461, lv: 6, pw: 1817.37
+[EFX-0000 INFO] ... LUT mapping end (Real time : 5s)
+[EFX-0000 INFO] ... Post-synthesis Verific netlist creation begin
+[EFX-0000 INFO] ... Post-synthesis Verific netlist creation end (Real time : 0s)
+[EFX-0000 INFO] ... Postmap Retiming Optimization begin
+[EFX-0000 INFO] ... Clock Network 'clk_50' with 696 loads will be considered for retiming optimization.
+[EFX-0000 INFO] ... Performed 1 retime moves.
+[EFX-0000 INFO] ... Postmap Retiming Optimization end (Real time : 3s)
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[23]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[22]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[21]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[20]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[19]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[18]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[17]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[16]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[15]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[14]'. 
+[EFX-0000 INFO] ... Post-synthesis Verific netlist unification/params processing begin
+[EFX-0000 INFO] ... Post-synthesis Verific netlist unification/params processing end (Real time : 1s)
+[EFX-0000 INFO] Resource Summary 
+[EFX-0000 INFO] =============================== 
+[EFX-0000 INFO] EFX_ADD         : 	442
+[EFX-0000 INFO] EFX_LUT4        : 	774
+[EFX-0000 INFO] EFX_MULT        : 	4
+[EFX-0000 INFO] EFX_FF          : 	637
+[EFX-0000 INFO] EFX_GBUFCE      : 	1
+[EFX-0000 INFO] =============================== 

@@ -1,0 +1,84 @@
+
+Efinity Interface Designer Timing Report
+Version: 2024.1.163
+Date: 2026-11-29 20:17
+
+Copyright (C) 2013 - 2024 Efinix Inc. All rights reserved.
+
+Device: T20Q144
+Project: v2
+Timing Model: C4 (final)
+
+---------- 1. PLL Timing Report (begin) ----------
+
++--------------+----------+-----------------+--------------------------+----------+-------------------+---------------------------------+---------------------------------+
+| PLL Instance | Resource | Reference Clock | Core Clock Reference Pin | FB Mode  | Core Feedback Pin | PLL Compensation Delay Max (ns) | PLL Compensation Delay Min (ns) |
++--------------+----------+-----------------+--------------------------+----------+-------------------+---------------------------------+---------------------------------+
+|     pll0     | PLL_BR0  |     external    |                          | internal |                   |               N/A               |               N/A               |
++--------------+----------+-----------------+--------------------------+----------+-------------------+---------------------------------+---------------------------------+
+
++--------+-------------+-----------------------+
+| Clock  | Period (ns) | Phase Shift (degrees) |
++--------+-------------+-----------------------+
+| clk_50 |   20.0000   |           0           |
++--------+-------------+-----------------------+
+
+---------- PLL Timing Report (end) ----------
+
+---------- 2. GPIO Timing Report (begin) ----------
+
+Non-registered GPIO Configuration:
+===================================
+
++---------------+-------------+-----------+----------+----------+
+| Instance Name |   Pin Name  | Parameter | Max (ns) | Min (ns) |
++---------------+-------------+-----------+----------+----------+
+|   btn_ek1_n   |  btn_ek1_n  |  GPIO_IN  |  1.396   |  0.698   |
+|   btn_ek2_n   |  btn_ek2_n  |  GPIO_IN  |  1.396   |  0.698   |
+|   btn_geri_n  |  btn_geri_n |  GPIO_IN  |  1.696   |  0.848   |
+|  btn_ileri_n  | btn_ileri_n |  GPIO_IN  |  1.696   |  0.848   |
+|   btn_sag_n   |  btn_sag_n  |  GPIO_IN  |  1.696   |  0.848   |
+|   btn_sol_n   |  btn_sol_n  |  GPIO_IN  |  1.696   |  0.848   |
+|    clk50_in   |   clk50_in  |  GPIO_IN  |  1.396   |  0.698   |
+|    uart_rx    |   uart_rx   |  GPIO_IN  |  1.396   |  0.698   |
+|     buzzer    |    buzzer   |  GPIO_OUT |  3.829   |  1.915   |
+|     led[0]    |    led[0]   |  GPIO_OUT |  4.229   |  2.115   |
+|     led[1]    |    led[1]   |  GPIO_OUT |  3.829   |  1.915   |
+|     led[2]    |    led[2]   |  GPIO_OUT |  3.829   |  1.915   |
+|     led[3]    |    led[3]   |  GPIO_OUT |  3.829   |  1.915   |
++---------------+-------------+-----------+----------+----------+
+
+---------- GPIO Timing Report (end) ----------
+
+---------- 3. LVDS Rx Timing Report (begin) ----------
+
+Non-registered LVDS GPIO Configuration:
+========================================
+
++---------------+----------+-----------+----------+----------+
+| Instance Name | Pin Name | Parameter | Max (ns) | Min (ns) |
++---------------+----------+-----------+----------+----------+
+|    sag_lpwm   | sag_lpwm |  GPIO_OUT |  2.242   |  1.121   |
+|    sag_rpwm   | sag_rpwm |  GPIO_OUT |  2.242   |  1.121   |
+|    sol_lpwm   | sol_lpwm |  GPIO_OUT |  2.242   |  1.121   |
+|    sol_rpwm   | sol_rpwm |  GPIO_OUT |  2.242   |  1.121   |
++---------------+----------+-----------+----------+----------+
+
+---------- LVDS Rx Timing Report (end) ----------
+
+---------- 4. LVDS Tx Timing Report (begin) ----------
+
+Non-registered LVDS GPIO Configuration:
+========================================
+
++------------------+------------------+-----------+----------+----------+
+|  Instance Name   |     Pin Name     | Parameter | Max (ns) | Min (ns) |
++------------------+------------------+-----------+----------+----------+
+|    lamba_far     |    lamba_far     |  GPIO_OUT |  2.328   |  1.164   |
+|    lamba_fren    |    lamba_fren    |  GPIO_OUT |  2.328   |  1.164   |
+|    lamba_geri    |    lamba_geri    |  GPIO_OUT |  2.328   |  1.164   |
+| lamba_sag_sinyal | lamba_sag_sinyal |  GPIO_OUT |  2.328   |  1.164   |
+| lamba_sol_sinyal | lamba_sol_sinyal |  GPIO_OUT |  2.328   |  1.164   |
++------------------+------------------+-----------+----------+----------+
+
+---------- LVDS Tx Timing Report (end) ----------

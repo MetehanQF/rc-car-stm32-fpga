@@ -1,0 +1,3 @@
+# Bitstreams must reach the programmer byte for byte.
+*.bit binary
+*.hex binary

@@ -15,8 +15,14 @@ project for EEE401); the tables below give the English meaning.
 ## Layout
 
 ```
-rtl/            synthesisable design
+rtl/            synthesisable design (v2.1)
 sim/            testbenches and the scripts that run them
+  dalga/          VCD waveforms from the simulations (open in Surfer)
+  sonuclar/       coverage and mutation results, Efinity timing and placement reports
+tb/             first, shorter testbenches for four modules — superseded by sim/
+outflow/        the v2.1 build that was flashed: v2.bit / v2.hex and Efinity reports
+arsiv/v2.0/     the previous release (RTL, testbenches, build), kept for comparison
+fpga_arac_v2_tum.v  the whole v2.1 design in one file
 v2.xml          Efinity project (device, file list, flow settings)
 v2.peri.xml     Interface Designer: pin assignment, PLL, pull-ups
 v2.sdc          timing constraints
@@ -55,7 +61,8 @@ Pin numbers and wiring: [`../../hardware/`](../../hardware/).
 ## Building
 
 Open `v2.xml` in Efinity and run the full flow, or run `derle.bat`. The
-bitstream lands in `outflow/` (ignored by git).
+bitstream lands in `outflow/`. The committed `outflow/` is the v2.1 build that
+was written to the board, so it can be programmed without rebuilding.
 
 Programming, with the board on USB:
 
@@ -104,3 +111,4 @@ the testbenches catch them.
 | `tb_motor_pwm` | duty cycle, dead time, reversal at the period boundary |
 | `tb_lamba_kontrol` | signal threshold, hazards, brake hold, reverse, headlight |
 | `tb_top`, `tb_top_50mhz` | the whole design, scaled clock and real 50 MHz |
+| `tb_buton_dort` | demonstration: the four direction buttons pressed in turn with bounce |

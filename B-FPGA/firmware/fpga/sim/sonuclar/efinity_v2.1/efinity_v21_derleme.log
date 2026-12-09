@@ -1,0 +1,8 @@
+﻿Running: efx_run_map.py v2 --family Trion --device T20Q144 --project_xml C:\Efinity\2024.1\project\fpga_arac\v2\v2.xml --output_dir outflow --opt root=top --opt veri_options=verilog_mode=verilog_2k,vhdl_mode=vhdl_2008 work-dir=work_syn write_efx_verilog=on
+   map :	PASS 
+Running: efx_run_pt_unified.py v2 Trion T20Q144 --output_dir outflow --timing_model C4 --project_xml v2.xml
+   interface :	PASS 
+Running: efx_run_pnr.py v2 --prj --family Trion --device T20Q144 --timing_model C4 --sim --output_dir outflow --opt sdc_file=v2.sdc --opt work_dir=work_pnr seed=1 placer_effort_level=2 max_threads=-1 print_critical_path=10
+   pnr :	PASS 
+Running: efx_run_pgm.py v2 --family Trion --device T20Q144 --output_dir outflow --opt mode=active width=1 enable_roms=smart spi_low_power_mode=on io_weak_pullup=on oscillator_clock_divider=DIV8 bitstream_compression=on enable_external_master_clock=off active_capture_clk_edge=posedge jtag_usercode=0xFFFFFFFF release_tri_then_reset=on
+   pgm :	PASS 

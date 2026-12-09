@@ -95,7 +95,23 @@ Waveforms from the simulations, viewed in Surfer:
 | ![Dead time](images/wave-motor-dead-time.png) reversal: both bridge inputs off for 2 ms | ![Speed levels](images/wave-speed-levels.png) duty cycle at the four speed levels |
 | ![Lamps](images/wave-lamps.png) turn signals, brake hold and reverse light | ![Full system](images/wave-full-system.png) whole design: buttons, phone, both motors and lamps |
 
+Corner cases and the fixes between v2.0 and v2.1, most shown before and after:
+
+| | |
+|---|---|
+| ![Conflict](images/v2.1/k_celiski.png) phone driving forward while conflicting buttons are pressed, v2.0 vs v2.1 | ![Framing error](images/v2.1/k_cerceve.png) framing errors: v2.0 acted on the corrupted lines, v2.1 drops them and waits for a clean one |
+| ![Debounce boundary](images/v2.1/k_debounce_sinir.png) presses of 19 ms and 999 clocks are rejected, 20 ms and longer accepted | ![Stale command](images/v2.1/k_eski_komut.png) link restored: v2.0 applied the old command for one clock, v2.1 does not |
+| ![PWM alignment](images/v2.1/k_pwm_hiza.png) reversal: in v2.1 the first pulse starts exactly on a PWM period boundary | ![Brake at 50 MHz](images/v2.1/k_fren_50mhz.png) brake light held 500 ms after a slow-down line, at the real 50 MHz clock |
+| ![System at 50 MHz](images/v2.1/k_sistem_50mhz.png) whole design at 50 MHz | ![System testbench](images/v2.1/k_sistem_tb_top.png) whole design, `tb_top` |
+
+The VCD files behind these are in [`../firmware/fpga/sim/dalga/`](../firmware/fpga/sim/dalga/),
+and the coverage and mutation results in
+[`../firmware/fpga/sim/sonuclar/`](../firmware/fpga/sim/sonuclar/).
+
 Diagram and waveform labels are in Turkish, matching the RTL.
+
+The course presentation is in [`presentation.pdf`](presentation.pdf) and the
+printable wiring guide in [`wiring-guide.pdf`](wiring-guide.pdf), both in Turkish.
 
 ## Comparing the two
 

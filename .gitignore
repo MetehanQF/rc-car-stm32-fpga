@@ -29,15 +29,13 @@ Release/
 .project
 *.launch
 
-# Efinity (FPGA)
-outflow/
+# Efinity (FPGA) intermediate files. outflow/ is kept: it holds the bitstream
+# that was flashed, so the board can be programmed without rebuilding.
 work_syn/
 work_pnr/
 work_sim/
-*.bit
-B-FPGA/firmware/fpga/sim/sonuclar/
 B-FPGA/firmware/fpga/sim/kapsama/
-B-FPGA/firmware/fpga/sim/dalga/
+!B-FPGA/firmware/fpga/**/outflow/*.hex
 
 # Arduino / PlatformIO
 build/

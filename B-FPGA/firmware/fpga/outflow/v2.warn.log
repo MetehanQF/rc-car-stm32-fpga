@@ -1,0 +1,149 @@
+
+///////////////////////////////////
+// Efinity Synthesis Started 
+// Nov 29, 2026 20:08:18
+///////////////////////////////////
+
+[EFX-0011 VERI-WARNING] expression size 3 truncated to fit in target size 2 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v:62)
+[EFX-0011 VERI-WARNING] expression size 32 truncated to fit in target size 12 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:21)
+[EFX-0011 VERI-WARNING] expression size 32 truncated to fit in target size 12 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:22)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[12]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[11]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[10]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[9]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[8]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[7]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[6]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[5]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[4]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[3]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[2]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[1]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[0]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[16]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0011 VERI-WARNING] Input/inout port btn_ek2_n is unconnected and will be removed. (VDB-8003) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\top.v:40)
+
+///////////////////////////////////
+// Efinity Synthesis Started 
+// Nov 29, 2026 20:15:18
+///////////////////////////////////
+
+[EFX-0011 VERI-WARNING] expression size 3 truncated to fit in target size 2 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v:62)
+[EFX-0011 VERI-WARNING] expression size 32 truncated to fit in target size 12 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:21)
+[EFX-0011 VERI-WARNING] expression size 32 truncated to fit in target size 12 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:22)
+[EFX-0011 VERI-WARNING] expression size 18 truncated to fit in target size 16 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\top.v:176)
+[EFX-0011 VERI-WARNING] expression size 18 truncated to fit in target size 16 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\top.v:177)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[12]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[11]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[10]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[9]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[8]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[7]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[6]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[5]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[4]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[3]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[2]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[1]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[0]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[16]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[23]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[22]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[21]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[20]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[19]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[18]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[17]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[16]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[15]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[14]'. 
+
+///////////////////////////////////
+// Efinity Synthesis Started 
+// Nov 29, 2026 20:17:07
+///////////////////////////////////
+
+[EFX-0011 VERI-WARNING] expression size 3 truncated to fit in target size 2 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v:62)
+[EFX-0011 VERI-WARNING] expression size 32 truncated to fit in target size 12 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:21)
+[EFX-0011 VERI-WARNING] expression size 32 truncated to fit in target size 12 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:22)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[12]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[11]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[10]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[9]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[8]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[7]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[6]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[5]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[4]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[3]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[2]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[1]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[0]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[16]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[23]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[22]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[21]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[20]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[19]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[18]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[17]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[16]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[15]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[14]'. 
+
+///////////////////////////////////
+// Efinity Synthesis Started 
+// Dec 05, 2026 10:08:03
+///////////////////////////////////
+
+[EFX-0011 VERI-WARNING] expression size 3 truncated to fit in target size 2 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v:65)
+[EFX-0011 VERI-WARNING] expression size 32 truncated to fit in target size 12 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:21)
+[EFX-0011 VERI-WARNING] expression size 32 truncated to fit in target size 12 (VERI-1209) (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v:22)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[12]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[11]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[10]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[9]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[8]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[7]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[6]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[5]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[4]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[3]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[2]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[1]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla[0]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[16]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[15]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[14]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0200 WARNING] Removing redundant signal : sinirla.x[13]. (C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v:23)
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[23]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[22]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[21]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[20]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[19]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[18]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[17]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[16]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[15]'. 
+[EFX-0201 WARNING] Re-wiring to GND non-driven net 'sag_carpim[14]'. 

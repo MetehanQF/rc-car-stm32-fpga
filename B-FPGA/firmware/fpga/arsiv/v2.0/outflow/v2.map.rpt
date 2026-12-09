@@ -1,0 +1,185 @@
+Efinity Synthesis report for project v2
+Version: 2024.1.163
+Generated at: Nov 29, 2026 20:17:08
+Copyright (C) 2013 - 2024  All rights reserved.
+
+### ### ### ### ### ### ### ### ### ### ### ### ### ### ###
+Top-level Entity Name : top
+
+### ### File List (begin) ### ### ###
+C:\Efinity\2024.1\project\fpga_arac\v2\rtl\uart_rx.v
+C:\Efinity\2024.1\project\fpga_arac\v2\rtl\cmd_parser.v
+C:\Efinity\2024.1\project\fpga_arac\v2\rtl\joystick_map.v
+C:\Efinity\2024.1\project\fpga_arac\v2\rtl\kumanda_alici.v
+C:\Efinity\2024.1\project\fpga_arac\v2\rtl\buton_giris.v
+C:\Efinity\2024.1\project\fpga_arac\v2\rtl\surus_secici.v
+C:\Efinity\2024.1\project\fpga_arac\v2\rtl\diff_mixer.v
+C:\Efinity\2024.1\project\fpga_arac\v2\rtl\motor_pwm.v
+C:\Efinity\2024.1\project\fpga_arac\v2\rtl\lamba_kontrol.v
+C:\Efinity\2024.1\project\fpga_arac\v2\rtl\top.v
+### ### File List (end) ### ### ###
+
+
+### ### EFX_FF CE enables (begin) ### ### ###
+Total number of enable signals: 32
+Total number of FFs with enable signals: 264
+CE signal <por_say[20]>, number of controlling flip flops: 21
+CE signal <u_buton/n23>, number of controlling flip flops: 2
+CE signal <u_buton/d1/n222>, number of controlling flip flops: 1
+CE signal <u_buton/d2/n222>, number of controlling flip flops: 1
+CE signal <u_buton/d3/n222>, number of controlling flip flops: 1
+CE signal <u_buton/d4/n222>, number of controlling flip flops: 1
+CE signal <u_buton/d5/n222>, number of controlling flip flops: 1
+CE signal <u_buton/d6/n222>, number of controlling flip flops: 1
+CE signal <u_kumanda/cmd_valid>, number of controlling flip flops: 24
+CE signal <u_kumanda/n150>, number of controlling flip flops: 24
+CE signal <ceg_net33>, number of controlling flip flops: 1
+CE signal <ceg_net95>, number of controlling flip flops: 2
+CE signal <ceg_net34>, number of controlling flip flops: 9
+CE signal <u_kumanda/u_uart_rx/n536>, number of controlling flip flops: 8
+CE signal <u_kumanda/u_uart_rx/n494>, number of controlling flip flops: 8
+CE signal <ceg_net66>, number of controlling flip flops: 3
+CE signal <ceg_net69>, number of controlling flip flops: 17
+CE signal <u_kumanda/u_cmd_parser/n570>, number of controlling flip flops: 12
+CE signal <ceg_net71>, number of controlling flip flops: 1
+CE signal <ceg_net90>, number of controlling flip flops: 1
+CE signal <u_kumanda/u_cmd_parser/n572>, number of controlling flip flops: 24
+CE signal <ceg_net76>, number of controlling flip flops: 17
+CE signal <u_sol_motor/equal_13/n23>, number of controlling flip flops: 24
+CE signal <ceg_net77>, number of controlling flip flops: 2
+CE signal <ceg_net79>, number of controlling flip flops: 17
+CE signal <ceg_net80>, number of controlling flip flops: 2
+CE signal <u_lamba/equal_3/n63>, number of controlling flip flops: 27
+CE signal <u_lamba/n679>, number of controlling flip flops: 1
+CE signal <u_lamba/n680>, number of controlling flip flops: 1
+CE signal <u_lamba/n681>, number of controlling flip flops: 1
+CE signal <u_lamba/n413>, number of controlling flip flops: 3
+CE signal <ceg_net49>, number of controlling flip flops: 6
+### ### EFX_FF CE enables (end) ### ### ###
+
+### ### EFX_FF SR set/reset (begin) ### ### ###
+Total number of set/reset signals: 15
+Total number of FFs with set/reset signals: 525
+SR signal <n76>, number of controlling flip flops: 12
+SR signal <u_buton/d1/n223>, number of controlling flip flops: 32
+SR signal <por_say[20]>, number of controlling flip flops: 235
+SR signal <u_buton/d2/n223>, number of controlling flip flops: 32
+SR signal <u_buton/d3/n223>, number of controlling flip flops: 32
+SR signal <u_buton/d4/n223>, number of controlling flip flops: 32
+SR signal <u_buton/d5/n223>, number of controlling flip flops: 32
+SR signal <u_buton/d6/n223>, number of controlling flip flops: 32
+SR signal <u_kumanda/n486>, number of controlling flip flops: 24
+SR signal <u_kumanda/n323>, number of controlling flip flops: 26
+SR signal <u_kumanda/u_uart_rx/n493>, number of controlling flip flops: 1
+SR signal <u_kumanda/u_cmd_parser/n576>, number of controlling flip flops: 1
+SR signal <u_secici/n290>, number of controlling flip flops: 1
+SR signal <u_lamba/n836>, number of controlling flip flops: 3
+SR signal <u_lamba/n6>, number of controlling flip flops: 30
+### ### EFX_FF SR set/reset (end) ### ### ###
+
+### ### Sequential Elements Trimming Report (begin) ### ### ### 
+FF instance: u_buton/ses~FF(unreachable)
+FF instance: u_buton/ses_counter[2]~FF(unreachable)
+FF instance: u_buton/ses_counter[3]~FF(unreachable)
+FF instance: u_buton/ses_counter[4]~FF(unreachable)
+FF instance: u_buton/ses_counter[5]~FF(unreachable)
+FF instance: u_buton/ses_counter[6]~FF(unreachable)
+FF instance: u_buton/ses_counter[7]~FF(unreachable)
+FF instance: u_buton/ses_counter[8]~FF(unreachable)
+FF instance: u_buton/ses_counter[9]~FF(unreachable)
+FF instance: u_buton/ses_counter[10]~FF(unreachable)
+FF instance: u_buton/ses_counter[11]~FF(unreachable)
+FF instance: u_buton/ses_counter[12]~FF(unreachable)
+FF instance: u_buton/ses_counter[13]~FF(unreachable)
+FF instance: u_buton/ses_counter[14]~FF(unreachable)
+FF instance: u_buton/ses_counter[15]~FF(unreachable)
+FF instance: u_buton/ses_counter[16]~FF(unreachable)
+FF instance: u_buton/ses_counter[17]~FF(unreachable)
+FF instance: u_buton/ses_counter[18]~FF(unreachable)
+FF instance: u_buton/ses_counter[19]~FF(unreachable)
+FF instance: u_buton/ses_counter[20]~FF(unreachable)
+FF instance: u_buton/ses_counter[21]~FF(unreachable)
+FF instance: u_buton/ses_counter[22]~FF(unreachable)
+FF instance: u_buton/ses_counter[23]~FF(unreachable)
+FF instance: u_buton/ses_counter[24]~FF(unreachable)
+FF instance: u_buton/ses_counter[25]~FF(unreachable)
+FF instance: u_buton/ses_counter[26]~FF(unreachable)
+FF instance: u_buton/ses_counter[27]~FF(unreachable)
+FF instance: u_buton/ses_counter[28]~FF(unreachable)
+FF instance: u_buton/ses_counter[29]~FF(unreachable)
+FF instance: u_buton/ses_counter[30]~FF(unreachable)
+FF instance: u_buton/ses_counter[31]~FF(unreachable)
+### ### Sequential Elements Trimming Report (end) ### ### ### 
+
+### ### Module Resource Usage Distribution Estimates (begin) ### ###
+
+**Note: some resources maybe grouped under different hierarchy due to optimization and LUT mapping
+
+Module                                                               FFs        ADDs        LUTs      RAMs DSP/MULTs
+------------------------------------------------------------         ---        ----        ----      ---- ---------
+top:top                                                          629(33)     435(31)    742(162)      0(0)      4(2)
+ +u_buton:buton_giris                                             213(3)      186(0)       87(7)      0(0)      0(0)
+  +d1:debounce                                                    35(35)      31(31)      14(14)      0(0)      0(0)
+  +d2:debounce                                                    35(35)      31(31)      13(13)      0(0)      0(0)
+  +d3:debounce                                                    35(35)      31(31)      13(13)      0(0)      0(0)
+  +d4:debounce                                                    35(35)      31(31)      13(13)      0(0)      0(0)
+  +d5:debounce                                                    35(35)      31(31)      14(14)      0(0)      0(0)
+  +d6:debounce                                                    35(35)      31(31)      13(13)      0(0)      0(0)
+ +u_kumanda:kumanda_alici                                        190(75)      75(23)     196(64)      0(0)      2(0)
+  +u_uart_rx:uart_rx                                              33(33)        0(0)      40(40)      0(0)      0(0)
+  +u_cmd_parser:cmd_parser                                        56(56)      24(24)      28(28)      0(0)      0(0)
+  +u_map_x:joystick_map                                           13(13)      14(14)      32(32)      0(0)      1(1)
+  +u_map_y:joystick_map                                           13(13)      14(14)      32(32)      0(0)      1(1)
+ +u_secici:surus_secici(HIZ_SINIR=2500,BUTON_HIZ=2500,BUT...      32(32)       29(0)      70(17)      0(0)      0(0)
+  +u_mixer:diff_mixer(HIZ_SINIR=2500)                               0(0)      29(29)      53(53)      0(0)      0(0)
+ +u_sol_motor:motor_pwm                                           33(33)      16(16)      48(48)      0(0)      0(0)
+ +u_sag_motor:motor_pwm                                           33(33)      16(16)      47(47)      0(0)      0(0)
+ +u_lamba:lamba_kontrol                                           95(95)      82(82)    132(132)      0(0)      0(0)
+
+### ### Module Resource Usage Distribution Estimates (end) ### ###
+
+
+### ### Clock Load Distribution Report (begin) ### ###
+
+  Clock     Flip-Flops   Memory Ports    Multipliers
+  -----     ----------   ------------    -----------
+ clk_50            629              0              2
+
+### ### Clock Load Distribution Report (end) ### ###
+
+### ### EFX Flow Options (begin) ### ### ###
+
+family : Trion
+device : T20Q144
+project : v2
+project-xml : C:\Efinity\2024.1\project\fpga_arac\v2\v2.xml
+root : top
+output-dir : outflow
+work-dir : work_syn
+write-efx-verilog : outflow\v2.map.v
+binary-db : outflow\v2.vdb
+insert-ios : 0
+max-carry-cascade : 240
+max_mult : -1
+max_ram : -1
+mode : speed
+veri_options : verilog_mode=verilog_2k,vhdl_mode=vhdl_2008
+
+### ### EFX Flow Options (end) ### ### ###
+
+### ### Resource Summary (begin) ### ### ### 
+INPUT  PORTS    : 	8
+OUTPUT PORTS    : 	14
+
+EFX_ADD         : 	435
+EFX_LUT4        : 	742
+   1-2  Inputs  : 	221
+   3    Inputs  : 	163
+   4    Inputs  : 	358
+EFX_MULT        : 	4
+EFX_FF          : 	629
+EFX_GBUFCE      : 	1
+### ### Resource Summary (end) ### ### ###
+
+Plain synthesis (without verilog dump and post-map checks) time : 10s
+Elapsed synthesis time : 11s

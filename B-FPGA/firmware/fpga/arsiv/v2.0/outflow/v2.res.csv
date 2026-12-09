@@ -1,0 +1,25 @@
+sep=\t
+Module Resource Usage Distribution Estimates
+Generated at: Nov 29, 2026 20:17:08
+
+Note: some resources maybe grouped under different hierarchy due to optimization and LUT mapping
+
+Module	         FFs	        ADDs	        LUTs	      RAMs	 DSP/MULTs
+top:top                                                     	    629(33)	    435(31)	   742(162)	     0(0)	     4(2)	
+ +u_buton:buton_giris                                       	     213(3)	     186(0)	      87(7)	     0(0)	     0(0)	
+  +d1:debounce                                              	     35(35)	     31(31)	     14(14)	     0(0)	     0(0)	
+  +d2:debounce                                              	     35(35)	     31(31)	     13(13)	     0(0)	     0(0)	
+  +d3:debounce                                              	     35(35)	     31(31)	     13(13)	     0(0)	     0(0)	
+  +d4:debounce                                              	     35(35)	     31(31)	     13(13)	     0(0)	     0(0)	
+  +d5:debounce                                              	     35(35)	     31(31)	     14(14)	     0(0)	     0(0)	
+  +d6:debounce                                              	     35(35)	     31(31)	     13(13)	     0(0)	     0(0)	
+ +u_kumanda:kumanda_alici                                   	    190(75)	     75(23)	    196(64)	     0(0)	     2(0)	
+  +u_uart_rx:uart_rx                                        	     33(33)	       0(0)	     40(40)	     0(0)	     0(0)	
+  +u_cmd_parser:cmd_parser                                  	     56(56)	     24(24)	     28(28)	     0(0)	     0(0)	
+  +u_map_x:joystick_map                                     	     13(13)	     14(14)	     32(32)	     0(0)	     1(1)	
+  +u_map_y:joystick_map                                     	     13(13)	     14(14)	     32(32)	     0(0)	     1(1)	
+ +u_secici:surus_secici(HIZ_SINIR=2500,BUTON_HIZ=2500,BUTON_DONUS=1700)	     32(32)	      29(0)	     70(17)	     0(0)	     0(0)	
+  +u_mixer:diff_mixer(HIZ_SINIR=2500)                       	       0(0)	     29(29)	     53(53)	     0(0)	     0(0)	
+ +u_sol_motor:motor_pwm                                     	     33(33)	     16(16)	     48(48)	     0(0)	     0(0)	
+ +u_sag_motor:motor_pwm                                     	     33(33)	     16(16)	     47(47)	     0(0)	     0(0)	
+ +u_lamba:lamba_kontrol                                     	     95(95)	     82(82)	   132(132)	     0(0)	     0(0)	

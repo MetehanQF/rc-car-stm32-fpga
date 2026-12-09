@@ -1,0 +1,305 @@
+
+Efinity Interface Designer Report
+Version: 2024.1.163
+Date: 2026-12-05 10:09
+
+Copyright (C) 2013 - 2024 Efinix Inc. All rights reserved.
+
+Device: T20Q144
+Project: v2
+
+Package: 144-pin QFP (final)
+Timing Model: C4 (final)
+Configuration Mode: active (x1)
+
+---------- Table of Contents (begin) ----------
+   1. Periphery Usage Summary
+   2. Generated Output Files
+   3. I/O Banks Summary
+   4. Global Connection Summary
+   5. Clock Region Usage Summary
+   6. Dual-Function Configuration Pin Usage
+   7. GPIO Usage Summary
+   8. PLL Usage Summary
+   9. LVDS Rx Usage Summary
+   10. LVDS Tx Usage Summary
+   11. Clock Mux Usage Summary
+   12. Configuration Control Usage Summary
+   13. JTAG Usage Summary
+---------- Table of Contents (end) ------------
+
+---------- 1. Periphery Usage Summary (begin) ----------
+clkmux: 2 / 2 (100.0%)
+control: 0 / 1 (0.0%)
+gpio: 13 / 71 (18.31%)
+jtag: 0 / 2 (0.0%)
+lvds_bg: 0 / 1 (0.0%)
+lvds_rx: 2.0 / 7 (28.57%)
+	gpio: 4
+lvds_tx: 2.5 / 6 (41.67%)
+	gpio: 5
+pll: 1 / 5 (20.0%)
+---------- Periphery Usage Summary (end) ----------
+
+---------- 2. Generated Output Files (begin) ----------
+Interface Configuration: v2.interface.csv
+Peripheral Block Configuration: v2.lpf
+Pinout Report: v2.pinout.rpt
+Pinout CSV: v2.pinout.csv
+Timing Report: v2.pt_timing.rpt
+Timing SDC Template: v2.pt.sdc
+Verilog Template: v2_template.v
+Option Register File: v2_or.ini
+---------- Generated Output Files (end) ----------
+
+---------- 3. I/O Banks Summary (begin) ----------
+
++----------+-------------+
+| I/O Bank | I/O Voltage |
++----------+-------------+
+|    1A    |    3.3 V    |
+|    1B    |    3.3 V    |
+|  1C_1D   |    3.3 V    |
+|    1E    |    3.3 V    |
+|    3A    |    3.3 V    |
+|  3B_3C   |    3.3 V    |
+|    3D    |    3.3 V    |
+|    3E    |    3.3 V    |
+|    4A    |    3.3 V    |
+|    4B    |    3.3 V    |
+|    BR    |    1.2 V    |
+|    TL    |    1.2 V    |
+|    TR    |    1.2 V    |
++----------+-------------+
+
+---------- I/O Banks Summary (end) ----------
+
+---------- 4. Global Connection Summary (begin) ----------
+
++----------+-----------------+------+
+| Pin Name |     Resource    | Type |
++----------+-----------------+------+
+|  clk_50  | PLL_BR0.CLKOUT0 | GCLK |
++----------+-----------------+------+
+
+---------- Global Connection Summary (end) ----------
+
+---------- 5. Clock Region Usage Summary (begin) ----------
+
++--------------+----------------+
+| Clock Region | Used/Available |
++--------------+----------------+
+|      B       |      0/16      |
+|      L0      |      0/4       |
+|      L1      |      0/4       |
+|      L2      |      0/4       |
+|      R0      |      0/4       |
+|      R1      |      0/4       |
+|      R2      |      0/4       |
+|      T       |      0/16      |
++--------------+----------------+
+
+---------- Clock Region Usage Summary (end) ----------
+
+---------- 6. Dual-Function Configuration Pin Usage (begin) ----------
+
++---------------+----------+
+| Instance Name | Function |
++---------------+----------+
+|   btn_ek1_n   |  CDI23   |
+|   btn_ek2_n   |  CDI22   |
+|   btn_sag_n   |  CDI29   |
+|     led[0]    | NSTATUS  |
+|     led[1]    |  TEST_N  |
+|     led[2]    |  CBUS1   |
+|     led[3]    |  CBUS2   |
+|    uart_rx    |  CDI17   |
++---------------+----------+
+
+---------- Dual-Function Configuration Pin Usage (end) ----------
+
+---------- 7. GPIO Usage Summary (begin) ----------
+
+Global Unused Setting: input with weak pullup
+
++------------------+-------------+--------+----------+--------------+----------+----------------------+------------------+-------------+
+|  Instance Name   |   Resource  |  Mode  | Register | Clock Region | I/O Bank |     I/O Standard     |     Pad Name     | Package Pin |
++------------------+-------------+--------+----------+--------------+----------+----------------------+------------------+-------------+
+|    btn_ek1_n     |  GPIOR_112  | input  |          |              |  3B_3C   | 3.3 V LVTTL / LVCMOS | GPIOR_112_CDI23  |     101     |
+|    btn_ek2_n     |  GPIOR_113  | input  |          |              |  3B_3C   | 3.3 V LVTTL / LVCMOS | GPIOR_113_CDI22  |     100     |
+|    btn_geri_n    |   GPIOR_86  | input  |          |              |    3A    | 3.3 V LVTTL / LVCMOS |     GPIOR_86     |     112     |
+|   btn_ileri_n    |   GPIOR_84  | input  |          |              |    3A    | 3.3 V LVTTL / LVCMOS |     GPIOR_84     |     113     |
+|    btn_sag_n     |   GPIOR_87  | input  |          |              |    3A    | 3.3 V LVTTL / LVCMOS |  GPIOR_87_CDI29  |     110     |
+|    btn_sol_n     |   GPIOR_85  | input  |          |              |    3A    | 3.3 V LVTTL / LVCMOS |     GPIOR_85     |     111     |
+|      buzzer      |  GPIOR_138  | output |          |              |    3D    | 3.3 V LVTTL / LVCMOS |    GPIOR_138     |      82     |
+|     clk50_in     |  GPIOR_157  | input  |          |              |    3E    | 3.3 V LVTTL / LVCMOS | GPIOR_157_PLLIN  |      75     |
+|    lamba_far     | GPIOB_TXP09 | output |          |              |    4B    | 3.3 V LVTTL / LVCMOS |   GPIOB_TXP09    |      47     |
+|    lamba_fren    | GPIOB_TXN04 | output |          |              |    4B    | 3.3 V LVTTL / LVCMOS |   GPIOB_TXN04    |      43     |
+|    lamba_geri    | GPIOB_TXN02 | output |          |              |    4B    | 3.3 V LVTTL / LVCMOS |   GPIOB_TXN02    |      41     |
+| lamba_sag_sinyal | GPIOB_TXN06 | output |          |              |    4B    | 3.3 V LVTTL / LVCMOS |   GPIOB_TXN06    |      46     |
+| lamba_sol_sinyal | GPIOB_TXN09 | output |          |              |    4B    | 3.3 V LVTTL / LVCMOS |   GPIOB_TXN09    |      48     |
+|      led[0]      |   GPIOL_71  | output |          |              |    1E    | 3.3 V LVTTL / LVCMOS | GPIOL_71_NSTATUS |     136     |
+|      led[1]      |  GPIOR_158  | output |          |              |    3E    | 3.3 V LVTTL / LVCMOS | GPIOR_158_TEST_N |      74     |
+|      led[2]      |  GPIOR_150  | output |          |              |    3E    | 3.3 V LVTTL / LVCMOS | GPIOR_150_CBUS1  |      79     |
+|      led[3]      |  GPIOR_149  | output |          |              |    3E    | 3.3 V LVTTL / LVCMOS | GPIOR_149_CBUS2  |      80     |
+|     sag_lpwm     | GPIOB_RXN02 | output |          |              |    4A    | 3.3 V LVTTL / LVCMOS |   GPIOB_RXN02    |      59     |
+|     sag_rpwm     | GPIOB_RXP03 | output |          |              |    4A    | 3.3 V LVTTL / LVCMOS |   GPIOB_RXP03    |      61     |
+|     sol_lpwm     | GPIOB_RXP07 | output |          |              |    4A    | 3.3 V LVTTL / LVCMOS |   GPIOB_RXP07    |      66     |
+|     sol_rpwm     | GPIOB_RXN10 | output |          |              |    4A    | 3.3 V LVTTL / LVCMOS |   GPIOB_RXN10    |      68     |
+|     uart_rx      |  GPIOR_135  | input  |          |              |    3D    | 3.3 V LVTTL / LVCMOS | GPIOR_135_CDI17  |      84     |
++------------------+-------------+--------+----------+--------------+----------+----------------------+------------------+-------------+
+
+
+Input GPIO Configuration:
+=========================
+
++---------------+-------------+---------------------+-----------------+--------------+-----------------+------+
+| Instance Name |  Input Pin  | Alternate Input Pin | Input Clock Pin | Pull Up/Down | Schmitt Trigger | DDIO |
++---------------+-------------+---------------------+-----------------+--------------+-----------------+------+
+|   btn_ek1_n   |  btn_ek1_n  |                     |                 | weak pullup  |     Disable     | none |
+|   btn_ek2_n   |  btn_ek2_n  |                     |                 | weak pullup  |     Disable     | none |
+|   btn_geri_n  |  btn_geri_n |                     |                 | weak pullup  |     Disable     |      |
+|  btn_ileri_n  | btn_ileri_n |                     |                 | weak pullup  |     Disable     |      |
+|   btn_sag_n   |  btn_sag_n  |                     |                 | weak pullup  |     Disable     |      |
+|   btn_sol_n   |  btn_sol_n  |                     |                 | weak pullup  |     Disable     |      |
+|    clk50_in   |             |       clk50_in      |                 |     none     |     Disable     | none |
+|    uart_rx    |   uart_rx   |                     |                 | weak pullup  |     Disable     | none |
++---------------+-------------+---------------------+-----------------+--------------+-----------------+------+
+
+Output GPIO Configuration:
+==========================
+
++------------------+------------------+------------------+----------------+-----------+------+
+|  Instance Name   |    Output Pin    | Output Clock Pin | Drive Strength | Slew Rate | DDIO |
++------------------+------------------+------------------+----------------+-----------+------+
+|      buzzer      |      buzzer      |                  |       1        |  Disable  | none |
+|    lamba_far     |    lamba_far     |                  |       1        |  Disable  |      |
+|    lamba_fren    |    lamba_fren    |                  |       1        |  Disable  |      |
+|    lamba_geri    |    lamba_geri    |                  |       1        |  Disable  |      |
+| lamba_sag_sinyal | lamba_sag_sinyal |                  |       1        |  Disable  |      |
+| lamba_sol_sinyal | lamba_sol_sinyal |                  |       1        |  Disable  |      |
+|      led[0]      |      led[0]      |                  |       1        |  Disable  |      |
+|      led[1]      |      led[1]      |                  |       1        |  Disable  | none |
+|      led[2]      |      led[2]      |                  |       1        |  Disable  | none |
+|      led[3]      |      led[3]      |                  |       1        |  Disable  | none |
+|     sag_lpwm     |     sag_lpwm     |                  |       1        |  Disable  |      |
+|     sag_rpwm     |     sag_rpwm     |                  |       1        |  Disable  |      |
+|     sol_lpwm     |     sol_lpwm     |                  |       1        |  Disable  |      |
+|     sol_rpwm     |     sol_rpwm     |                  |       1        |  Disable  |      |
++------------------+------------------+------------------+----------------+-----------+------+
+
+---------- GPIO Usage Summary (end) ----------
+
+---------- 8. PLL Usage Summary (begin) ----------
+
++---------------+----------+--------------+--------------+-----------------+---------------+----------------+---------+---------+---------+
+| Instance Name | Resource | Clock Region | Clock Source | Reference Clock | Feedback Mode | Feedback Clock | Clkout0 | Clkout1 | Clkout2 |
++---------------+----------+--------------+--------------+-----------------+---------------+----------------+---------+---------+---------+
+|      pll0     | PLL_BR0  |              |   external   |     clk50_in    |    internal   |                |  clk_50 |         |         |
++---------------+----------+--------------+--------------+-----------------+---------------+----------------+---------+---------+---------+
+
+Instance Name                 : pll0
+Resource                      : PLL_BR0
+Clock Source                  : external
+Reference Clock Resource      : GPIOR_157
+Reference Clock               : clk50_in
+Feedback Mode                 : internal
+
+Reference Clock Frequency     : 50.0000 MHz
+Reference Clock Period        : 20.0000 ns
+Multiplier (M)                : 32
+Pre-Divider (N)               : 1
+VCO Frequency                 : 1600.0000 MHz
+Post-Divider (O)              : 2
+PLL Frequency                 : 800.0000 MHz
+
+Output Clock 0
+Clock Pin Name                : clk_50
+Output Divider                : 16
+Output Phase Shift            : 0
+Output Frequency              : 50.0000 MHz
+Output Period                 : 20.0000 ns
+
+Frequency calculations:
+	VCO = REFCLK * (M/N)
+	    = 50.0000 MHz * (32/1)
+	    = 1600.0000 MHz
+	PLL = VCO / O
+	    = 1600.0000 MHz / 2
+	    = 800.0000 MHz
+
+	CLKOUT0 = PLL / CLKOUT0_DIV
+	        = 800.0000 MHz / 16
+	        = 50.0000 MHz
+
+SDC Constraints:
+	create_clock -period 20.0000 clk_50
+
+---------- PLL Usage Summary (end) ----------
+
+---------- 9. LVDS Rx Usage Summary (begin) ----------
+
+No LVDS Rx was configured
+
+---------- LVDS Rx Usage Summary (end) ----------
+
+---------- 10. LVDS Tx Usage Summary (begin) ----------
+
+No LVDS Tx was configured
+
+---------- LVDS Tx Usage Summary (end) ----------
+
+---------- 11. Clock Mux Usage Summary (begin) ----------
+
++----------+-----------------+
+| Resource | Output Assigned |
++----------+-----------------+
+| CLKMUX_R |        1        |
++----------+-----------------+
+
+Resource: CLKMUX_R
+
+Clock mux assignment:
+
++-----------------+-----------+----------+---------+---------+---------+---------+---------+---------+---------+---------+
+|  Input Resource | Clock Pin |  Status  | RCLK[0] | RCLK[1] | RCLK[2] | RCLK[3] | RCLK[4] | RCLK[5] | RCLK[6] | RCLK[7] |
++-----------------+-----------+----------+---------+---------+---------+---------+---------+---------+---------+---------+
+|                 |           | Selected |  clk_50 |         |         |         |         |         |         |         |
+|   GPIOR_127.IN  |           |          |    -    |         |         |         |    O    |         |         |         |
+|   GPIOR_126.IN  |           |          |         |    O    |         |         |         |    O    |         |         |
+|   GPIOR_125.IN  |           |          |         |         |    O    |         |         |         |    O    |         |
+|   GPIOR_124.IN  |           |          |         |         |         |    O    |         |         |         |    O    |
+|   GPIOR_123.IN  |           |          |    -    |         |         |         |    O    |         |         |         |
+|   GPIOR_122.IN  |           |          |         |    O    |         |         |         |    O    |         |         |
+|   GPIOR_121.IN  |           |          |         |         |    O    |         |         |         |    O    |         |
+|   GPIOR_120.IN  |           |          |         |         |         |    O    |         |         |         |    O    |
+| PLL_TR0.CLKOUT0 |           |          |    -    |         |         |         |         |         |    O    |         |
+| PLL_TR0.CLKOUT1 |           |          |         |    O    |    O    |         |         |         |         |         |
+| PLL_TR0.CLKOUT2 |           |          |         |    O    |    O    |         |         |         |         |         |
+| PLL_TR1.CLKOUT0 |           |          |         |         |         |    O    |         |         |         |    O    |
+| PLL_TR1.CLKOUT1 |           |          |         |         |         |         |    O    |    O    |         |         |
+| PLL_TR1.CLKOUT2 |           |          |         |         |         |         |    O    |    O    |         |         |
+| PLL_BR0.CLKOUT0 |   clk_50  |  Routed  |    ^    |         |         |         |         |         |         |    O    |
+| PLL_BR0.CLKOUT1 |           |          |         |    O    |    O    |         |         |         |         |         |
+| PLL_BR0.CLKOUT2 |           |          |         |    O    |    O    |         |         |         |         |         |
++-----------------+-----------+----------+---------+---------+---------+---------+---------+---------+---------+---------+
+
+*NOTE
+ : No connection from input to mux output
+O: Available input to mux output connection
+^: Input assigned to mux output
+-: Unavailable (used) input to mux output connection
+
+---------- Clock Mux Usage Summary (end) ----------
+
+---------- 12. Configuration Control Usage Summary (begin) ----------
+
+No Configuration Control was configured
+
+---------- Configuration Control Usage Summary (end) ----------
+
+---------- 13. JTAG Usage Summary (begin) ----------
+
+No JTAG was configured
+
+---------- JTAG Usage Summary (end) ----------
