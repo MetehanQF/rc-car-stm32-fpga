@@ -1,4 +1,4 @@
-# Prototype 01 - Basic RC Rescue Car
+# A — STM32 version: prototype record
 
 This is the first prototype of the rescue robot project.
 

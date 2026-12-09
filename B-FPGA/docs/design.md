@@ -1,7 +1,7 @@
 # FPGA controller
 
 The same vehicle has been driven by two different motion controllers. The
-first is the STM32F407 described in [`architecture.md`](architecture.md). The
+first is the STM32F407 described in [`architecture.md`](../../A-STM32/docs/architecture.md). The
 second replaces it with an FPGA — a Kuantek TriPi board carrying an Efinix
 Trion T20Q144 — and was built as the EEE401 HDL course project.
 
@@ -32,7 +32,7 @@ its own, so if the phone goes quiet the FPGA's watchdog is what stops the car.
 
 ## Architecture
 
-![Module block diagram](images/fpga/architecture.svg)
+![Module block diagram](images/architecture.svg)
 
 Top row is the drive path, bottom row the phone path. Every block runs off the
 same 50 MHz clock; a power-on reset holds the whole design for 2²⁰ cycles
@@ -56,7 +56,7 @@ same 50 MHz clock; a power-on reset holds the whole design for 2²⁰ cycles
 
 ## The algorithm, as a flowchart
 
-![Algorithm flowchart](images/fpga/algorithm.svg)
+![Algorithm flowchart](images/algorithm.svg)
 
 On the FPGA none of this is sequential — all of it happens in parallel on
 every clock edge. The flowchart shows the path data takes within one cycle.
@@ -68,9 +68,9 @@ the diagrams can be checked against the RTL bit for bit.
 
 | | |
 |---|---|
-| ![Debounce](images/fpga/fsm-debounce.svg) | ![Line parser](images/fpga/fsm-line-parser.svg) |
-| ![Watchdog](images/fpga/fsm-watchdog.svg) | ![Drive selector](images/fpga/fsm-drive-select.svg) |
-| ![Motor direction](images/fpga/fsm-motor.svg) | ![Brake light](images/fpga/fsm-brake.svg) |
+| ![Debounce](images/fsm-debounce.svg) | ![Line parser](images/fsm-line-parser.svg) |
+| ![Watchdog](images/fsm-watchdog.svg) | ![Drive selector](images/fsm-drive-select.svg) |
+| ![Motor direction](images/fsm-motor.svg) | ![Brake light](images/fsm-brake.svg) |
 
 ## Verification
 
@@ -90,10 +90,10 @@ Waveforms from the simulations, viewed in Surfer:
 
 | | |
 |---|---|
-| ![Four buttons](images/fpga/wave-buttons.png) four directions pressed in turn, each with contact bounce | ![Bounce](images/fpga/wave-button-bounce.png) output changes only after 20 ms of a steady input |
-| ![UART line](images/fpga/wave-uart-line.png) one `x,y` line arriving and becoming a command | ![Watchdog](images/fpga/wave-watchdog.png) link lost: motors stop 300 ms after the last line |
-| ![Dead time](images/fpga/wave-motor-dead-time.png) reversal: both bridge inputs off for 2 ms | ![Speed levels](images/fpga/wave-speed-levels.png) duty cycle at the four speed levels |
-| ![Lamps](images/fpga/wave-lamps.png) turn signals, brake hold and reverse light | ![Full system](images/fpga/wave-full-system.png) whole design: buttons, phone, both motors and lamps |
+| ![Four buttons](images/wave-buttons.png) four directions pressed in turn, each with contact bounce | ![Bounce](images/wave-button-bounce.png) output changes only after 20 ms of a steady input |
+| ![UART line](images/wave-uart-line.png) one `x,y` line arriving and becoming a command | ![Watchdog](images/wave-watchdog.png) link lost: motors stop 300 ms after the last line |
+| ![Dead time](images/wave-motor-dead-time.png) reversal: both bridge inputs off for 2 ms | ![Speed levels](images/wave-speed-levels.png) duty cycle at the four speed levels |
+| ![Lamps](images/wave-lamps.png) turn signals, brake hold and reverse light | ![Full system](images/wave-full-system.png) whole design: buttons, phone, both motors and lamps |
 
 Diagram and waveform labels are in Turkish, matching the RTL.
 

@@ -1,10 +1,10 @@
 # FPGA version — wiring
 
-Wiring for the FPGA controller ([`../../firmware/fpga/`](../../firmware/fpga/)).
+Wiring for the FPGA controller ([`../../firmware/fpga/`](../firmware/fpga/)).
 Power stage, motors and battery are the same as in prototype 01; see
-[`../README.md`](../README.md).
+[`../../A-STM32/hardware/`](../../A-STM32/hardware/).
 
-![Wiring overview](../../docs/images/fpga/wiring.svg)
+![Wiring overview](../docs/images/wiring.svg)
 
 ![Board wiring](board-wiring.png)
 
@@ -84,4 +84,4 @@ external resistors.
 | ![Top](photos/top.jpg) upper deck: buttons, lamp board, TriPi, battery, ESP32 | ![Lower deck](photos/lower-deck.jpg) lower deck: motors, BTS7960B ×2, LM2596 |
 | ![Side](photos/side.jpg) | ![Front](photos/front.jpg) |
 
-The upper deck is 3D printed: [`../mechanical/upper-deck.step`](../mechanical/upper-deck.step).
+The upper deck is 3D printed: [`mechanical/upper-deck.step`](mechanical/upper-deck.step).

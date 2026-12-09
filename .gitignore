@@ -4,8 +4,8 @@
 #    physical board. Copy config.example.h and keep yours out of git.
 # ─────────────────────────────────────────────
 config.h
-firmware/esp32/**/config.h
-!firmware/esp32/config.example.h
+**/firmware/esp32/**/config.h
+!**/firmware/esp32/config.example.h
 *.local.h
 secrets.h
 
@@ -35,9 +35,9 @@ work_syn/
 work_pnr/
 work_sim/
 *.bit
-firmware/fpga/sim/sonuclar/
-firmware/fpga/sim/kapsama/
-firmware/fpga/sim/dalga/
+B-FPGA/firmware/fpga/sim/sonuclar/
+B-FPGA/firmware/fpga/sim/kapsama/
+B-FPGA/firmware/fpga/sim/dalga/
 
 # Arduino / PlatformIO
 build/

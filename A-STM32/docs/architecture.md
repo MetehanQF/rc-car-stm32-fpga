@@ -1,7 +1,7 @@
 # Architecture
 
 This page describes the STM32 controller. The FPGA controller that replaces it
-in prototype 01b is described in [`fpga-controller.md`](fpga-controller.md).
+in version B is described in [`fpga-controller.md`](../../B-FPGA/docs/design.md).
 
 ## The split
 
@@ -109,7 +109,7 @@ In `firmware/stm32/`:
   lives between `USER CODE BEGIN` / `USER CODE END` markers, which regeneration
   preserves.
 - **`Drivers/`** — entirely vendored: ST's HAL and ARM's CMSIS. Not written
-  here, not modified here. See [`../NOTICE`](../NOTICE).
+  here, not modified here. See [`../NOTICE`](../../NOTICE).
 
 Change pins or peripherals in the `.ioc` and regenerate. Editing generated
 sections by hand works until the next regeneration overwrites it.

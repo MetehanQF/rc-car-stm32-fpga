@@ -3,7 +3,7 @@
 Written down rather than kept as empty directories, so the repository shows
 what exists instead of implying capabilities that do not.
 
-## Prototype 01 — basic RC car ✅
+## Prototype 01, version A — STM32 controller ✅
 
 Answered: can it move, be driven wirelessly, and power itself under motor load?
 
@@ -11,16 +11,16 @@ Delivered: differential drive over Bluetooth, STM32 PWM motor control, a
 hand-built 3S2P pack with BMS, a working 5 V logic rail.
 
 Surfaced four problems, which became the requirements below. See
-[`problems-and-solutions.md`](problems-and-solutions.md).
+[`A-STM32/docs/problems-and-solutions.md`](A-STM32/docs/problems-and-solutions.md).
 
-## Prototype 01b — FPGA controller ✅
+## Prototype 01, version B — FPGA controller ✅
 
 Answered: can the same car be driven by hardware logic instead of firmware?
 
 Delivered: the STM32 replaced by an Efinix Trion T20 FPGA running a Verilog
 design — phone control over Wi-Fi, on-vehicle buttons, lamps, a 300 ms link
 watchdog, and a fully simulated and mutation-tested design. See
-[`fpga-controller.md`](fpga-controller.md).
+[`B-FPGA/docs/design.md`](B-FPGA/docs/design.md).
 
 ## Prototype 02 — a serviceable platform (planned)
 

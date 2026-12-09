@@ -12,9 +12,9 @@ upstream terms apply. Nothing here relicenses them.
 
 1. STMicroelectronics STM32Cube HAL / LL drivers
 ------------------------------------------------
-Path:      firmware/stm32/Drivers/STM32F4xx_HAL_Driver/
+Path:      A-STM32/firmware/stm32/Drivers/STM32F4xx_HAL_Driver/
 Copyright: STMicroelectronics
-Licence:   see firmware/stm32/Drivers/STM32F4xx_HAL_Driver/LICENSE.txt
+Licence:   see A-STM32/firmware/stm32/Drivers/STM32F4xx_HAL_Driver/LICENSE.txt
 Source:    https://github.com/STMicroelectronics/STM32CubeF4
 
 Redistributed unmodified as generated into the project by STM32CubeMX.
@@ -22,24 +22,24 @@ Redistributed unmodified as generated into the project by STM32CubeMX.
 
 2. ARM CMSIS Core
 ------------------
-Path:      firmware/stm32/Drivers/CMSIS/Include/
+Path:      A-STM32/firmware/stm32/Drivers/CMSIS/Include/
 Copyright: ARM Limited
-Licence:   Apache License 2.0 — see firmware/stm32/Drivers/CMSIS/LICENSE.txt
+Licence:   Apache License 2.0 — see A-STM32/firmware/stm32/Drivers/CMSIS/LICENSE.txt
 Source:    https://github.com/ARM-software/CMSIS_5
 
 
 3. STMicroelectronics CMSIS device files for STM32F4xx
 -------------------------------------------------------
-Path:      firmware/stm32/Drivers/CMSIS/Device/ST/STM32F4xx/
+Path:      A-STM32/firmware/stm32/Drivers/CMSIS/Device/ST/STM32F4xx/
 Copyright: STMicroelectronics
-Licence:   see firmware/stm32/Drivers/CMSIS/Device/ST/STM32F4xx/LICENSE.txt
+Licence:   see A-STM32/firmware/stm32/Drivers/CMSIS/Device/ST/STM32F4xx/LICENSE.txt
 
 
 4. STM32CubeMX generated application scaffolding
 -------------------------------------------------
-Path:      firmware/stm32/Core/          (partially)
-           firmware/stm32/Core/Startup/startup_stm32f407vgtx.s
-           firmware/stm32/Controller_Motor.ioc
+Path:      A-STM32/firmware/stm32/Core/          (partially)
+           A-STM32/firmware/stm32/Core/Startup/startup_stm32f407vgtx.s
+           A-STM32/firmware/stm32/Controller_Motor.ioc
 Copyright: STMicroelectronics, for the generated portions
 
 These files are a mixture. The peripheral initialisation functions, the

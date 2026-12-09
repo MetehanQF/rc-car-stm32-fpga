@@ -7,7 +7,7 @@ Verilog-2001, one 50 MHz clock, built with **Efinity 2024.1**.
 The command protocol is unchanged — the FPGA receives the same `x,y\n` lines at
 115200 baud that the STM32 did — so the radio side and the power stage are the
 same. What the FPGA adds is direct button control, vehicle lamps and a status
-panel. Design notes: [`../../docs/fpga-controller.md`](../../docs/fpga-controller.md).
+panel. Design notes: [`../../docs/design.md`](../../docs/design.md).
 
 Identifiers and comments in the RTL are in Turkish (it was written as a course
 project for EEE401); the tables below give the English meaning.
@@ -50,7 +50,7 @@ v2.sdc          timing constraints
 | `lamba_*` | left / right signal, brake, reverse, headlight |
 | `led[3:0]` | board LEDs: heartbeat, link (fast blink when lost), phone mode, moving |
 
-Pin numbers and wiring: [`../../hardware/fpga/`](../../hardware/fpga/).
+Pin numbers and wiring: [`../../hardware/`](../../hardware/).
 
 ## Building
 

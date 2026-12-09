@@ -1,4 +1,4 @@
-# Prototype 01b — FPGA controller
+# B — FPGA version: prototype record
 
 The prototype 01 vehicle with its STM32 replaced by an FPGA. Built as the
 EEE401 HDL course project, as a group of five.
@@ -28,7 +28,7 @@ Power stage, motors, drivers and battery are unchanged.
 - Turning Wi-Fi off: motors stop within 300 ms, hazards on, link LED blinks fast
 - Speed level 30 → 100 %
 - The full design in simulation: 226 checks, every state-machine transition,
-  and mutation testing — see [`../../docs/fpga-controller.md`](../../docs/fpga-controller.md)
+  and mutation testing — see [`../docs/design.md`](../docs/design.md)
 
 ## Problems observed
 
@@ -40,4 +40,4 @@ Power stage, motors, drivers and battery are unchanged.
 - Wiring between the decks is still point to point.
 - The horn output exists in the design but no buzzer was fitted.
 
-Details: [`../../firmware/fpga/`](../../firmware/fpga/), [`../../hardware/fpga/`](../../hardware/fpga/).
+Details: [`../firmware/fpga/`](../firmware/fpga/), [`../hardware/`](../hardware/).
