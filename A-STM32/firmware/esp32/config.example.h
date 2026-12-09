@@ -19,8 +19,8 @@
  * config.h next to the sketch you are building (or symlink it).
  */
 
-#ifndef RESCUE_ROBOT_CONFIG_H
-#define RESCUE_ROBOT_CONFIG_H
+#ifndef RC_CAR_CONFIG_H
+#define RC_CAR_CONFIG_H
 
 /* Bluetooth MAC of the handheld controller, which the vehicle connects to.
  * Replace every byte with your own controller's address. */
@@ -38,4 +38,4 @@
 /* USB serial console baud rate. */
 #define CONSOLE_BAUD 115200
 
-#endif /* RESCUE_ROBOT_CONFIG_H */
+#endif /* RC_CAR_CONFIG_H */

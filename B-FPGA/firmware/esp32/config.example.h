@@ -9,12 +9,12 @@
  * config.h is gitignored so the password never ends up in the repository.
  */
 
-#ifndef RESCUE_ROBOT_CONFIG_H
-#define RESCUE_ROBOT_CONFIG_H
+#ifndef RC_CAR_CONFIG_H
+#define RC_CAR_CONFIG_H
 
 /* Wi-Fi access point opened by the vehicle. The phone joins this network and
  * opens http://192.168.4.1. The password must be at least 8 characters. */
-#define WIFI_AP_SSID "rescue-car"
+#define WIFI_AP_SSID "rc-car"
 #define WIFI_AP_PASSWORD "change-me"
 
-#endif /* RESCUE_ROBOT_CONFIG_H */
+#endif /* RC_CAR_CONFIG_H */

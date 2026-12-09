@@ -42,13 +42,13 @@ Deliberately vague, because prototype 02 will change the answers.
 - **Compute:** a Raspberry Pi class board alongside the STM32 for anything
   heavier than motor control
 - **Autonomy:** obstacle avoidance first, then mapping
-- **Payload:** the actual rescue function — two-way audio, environmental
+- **Payload:** two-way audio, environmental
   sensing, a light
 
 ## Not planned
 
 - A steered axle. Differential drive is simpler and turns in place, which
-  matters more in rubble than top speed.
+  matters more in tight spaces than top speed.
 - Moving motor control onto the radio chip. Splitting radio from real-time
   control is the design, not an accident — whether the real-time side is the
   STM32 or the FPGA.

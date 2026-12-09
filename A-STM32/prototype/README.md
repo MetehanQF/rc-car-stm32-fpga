@@ -1,6 +1,6 @@
 # A — STM32 version: prototype record
 
-This is the first prototype of the rescue robot project.
+This is the first prototype of the project, built with the STM32 controller.
 
 ## Purpose
 The purpose of this prototype was to test basic wireless control, motor control, power distribution and mechanical structure.

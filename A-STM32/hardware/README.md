@@ -1,6 +1,6 @@
 # Hardware
 
-Electronics and power for the rescue robot.
+Electronics and power for the car.
 
 ## Contents
 

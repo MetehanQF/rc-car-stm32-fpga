@@ -1,19 +1,18 @@
-# Rescue Robot Car
+# RC Car — STM32 and FPGA
 
-A remote-operated rescue robot built from the ground up — mechanics, power,
-firmware and radio link — developed one prototype at a time, with each
-prototype's failures written down and carried into the next.
+A remote-controlled car built from the ground up — mechanics, power, motor
+control and radio link — and then built a second time with a different kind
+of controller.
 
-**Current status: prototype 01 complete.** A working remote-controlled vehicle
-with differential drive, a Bluetooth link and a hand-built battery pack. It
-drives; it is not yet autonomous, and it is not yet a rescue robot. What it is
-is a validated base — power, motor control and communication all work under
-load, and the problems that surfaced are documented rather than patched over.
+**The same vehicle exists in two versions:** one controlled by an STM32
+microcontroller, one by an FPGA. Same chassis, motor drivers, battery and
+command protocol; only the controller differs. Each version has its own folder
+with everything that belongs to it.
 
-**The same vehicle has been built two ways** — with an STM32 microcontroller
-and with an FPGA. Same chassis, drivers, battery and command protocol; only the
-controller differs. Each version has its own folder with everything that
-belongs to it.
+**Current status: prototype 01 complete, in both versions.** A working
+differential-drive car with a hand-built battery pack. Power, motor control and
+communication all work under load, and the problems that surfaced are
+documented rather than patched over.
 
 ---
 
@@ -44,14 +43,10 @@ a BMS feeds the motor drivers directly and a 5 V logic rail through an LM2596
 
 ---
 
-## Project goal
+## Approach
 
-A robot that can be driven into a place a person should not go — rubble, smoke,
-a collapsed structure — carry a camera and sensors, and eventually navigate on
-its own.
-
-That is a long way off. The approach is to build it in prototypes where each
-one answers a specific question, and to keep the answers.
+The car is built in prototypes, each answering a specific question, and the
+answers are kept — including what went wrong.
 
 | Prototype | Question it answers | Status |
 |---|---|---|

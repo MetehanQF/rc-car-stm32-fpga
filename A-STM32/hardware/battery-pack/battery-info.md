@@ -1,4 +1,4 @@
-# Rescue Robot Battery Pack
+# Battery Pack
 
 Battery Type: 18650 Li-ion
 
