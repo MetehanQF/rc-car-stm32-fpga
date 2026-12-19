@@ -19,7 +19,7 @@ COLORS = [  # first matching prefix wins
     ("_batarya_fisi", "#E8B400"), ("_batarya", "#B83A2E"), ("_surucu", "#2E6DB4"), ("_regulator", "#2E6DB4"),
     ("_pi_regulator", "#2E6DB4"), ("_stm32", "#2F7D55"),
     ("_pi", "#2F7D55"), ("_lidar", "#2A2A2A"), ("_kamera", "#111111"),
-    ("imu_tutucu", "#22252A"), ("_imu", "#2E6DB4"), ("_tof", "#2F7D55"), ("_qtr", "#A0302A"),
+    ("imu_tutucu", "#22252A"), ("_imu", "#2E6DB4"), ("_tof", "#2F7D55"), ("_qtr", "#A0302A"), ("_lamba", "#F2EEDC"),
     ("tabla", "#22252A"), ("yuva", "#22252A"), ("_anahtar", "#111111"), ("_sigorta", "#111111"), ("_acil_stop", "#C8302A"),
 ]
 
@@ -31,6 +31,7 @@ EXPLODE = {  # printed parts move away from the body in the exploded view
     "kapak_on": (40, 0, 60), "kapak_arka": (-60, 0, 60),
     "govde_on": (40, 0, 0), "govde_arka": (-60, 0, 0),
     "tampon_on": (110, 0, 0), "tampon_arka": (-110, 0, 0), "_tof": (110, 0, 0),
+    "_lamba_on": (110, 0, 0), "_lamba_arka": (-110, 0, 0),
     "imu_tutucu": (40, 0, 60), "_imu": (40, 0, 60), "yuva_": (40, 0, 60), "_qtr": (90, 0, -40),
     "camurluk_on_sol": (40, 70, 40), "camurluk_on_sag": (40, -70, 40),
     "camurluk_arka_sol": (-40, 70, 40), "camurluk_arka_sag": (-40, -70, 40),
@@ -145,7 +146,7 @@ if __name__ == "__main__":
     render("7_on_tampon_sensorler", actors(keep=("tampon_on", "cizgi", "govde_on", "_tof", "_qtr", "camurluk_on", "jant_on",
                                               "lastik_tpu_on", "kilit_halkasi_on")),
            (460, 170, 150), focal=(150, 0, 60), zoom=2.2)
-    render("7_on_tampon_ici", actors(keep=("tampon_on", "cizgi", "_tof", "_qtr")), (40, 60, 200), focal=(165, 0, 55),
+    render("7_on_tampon_ici", actors(keep=("tampon_on", "cizgi", "_tof", "_qtr", "_lamba_on")), (40, 60, 200), focal=(165, 0, 55),
            zoom=2.4, ground=False)
     render("8_arka_guc_paneli", actors(), (-520, 160, 160), focal=(-150, 0, 100), zoom=2.4)
     hull = ("govde", "alt_kapak")

@@ -92,7 +92,12 @@ SWITCH = (19.2, 13.2)                         # KCD2: 21 x 15 bezel, 21.7 deep -
 SWITCH_PANEL = 1.5                            # wall thinned around it so the snap clips catch
 SWITCH_Y, FUSE_Y = 25.0, -20.0                # rear face; the fuse stays clear of the e-stop under the deck
 FUSE_D = 13.0
-LIGHT = (22.0, 8.0)                           # headlight / tail light slot
+# lamps: 5 mm LEDs pushed in from inside the bumper; the flange stops on the wall and the dome stands out.
+# Four per corner, outermost first -- front: amber signal, white, white, 850 nm IR; rear: amber signal, red,
+# red, white reverse. Wired in prototype 03 (docs/prototip-03-plani.md); the holes are printed now.
+LAMP_D, LAMP_FLANGE = 5.2, (5.8, 1.0)         # hole (snug on a 5 mm LED), LED flange diameter and thickness
+LAMP_Y = (82.0, 74.0, 66.0, 58.0)             # |y| of the LEDs at each corner, between the bumper screws
+LAMP_Z = BUMP_Z0 + 36                         # 83 above the ground, clear of the bumper screws at 70
 ESTOP_D, ESTOP_POS = 22.5, (-122.0, -55.0)        # Gwest A5-01ZS: 22 mm panel hole, 40 mm mushroom, twist release
 DECK_SCREW_X = (125.0, SPLIT_X + 18, SPLIT_X - 14, -125.0)   # deck lid screws, two per piece edge
 DECK_SCREW_Y = 81.0
@@ -421,18 +426,40 @@ def bumper(front=True):
             b = b.union(tof_place(seat, a, y).intersect(outer)).cut(tof_place(cone, a, y))
             b = b.union(tof_place(bosses, a, y)).cut(tof_place(pilots, a, y))
         b = b.cut(box(8, 20, 10, x0 + 10, 0, BUMP_Z0 - 2))                # line sensor cable up into the bumper
-        for y in (-70, 70):
-            b = b.cut(box(30, LIGHT[0], LIGHT[1], x0 + 20, y, BUMP_Z0 + 32))
     else:
-        for y in (-70, 70):
-            b = b.cut(box(30, LIGHT[0], LIGHT[1], x0 - 20, y, BUMP_Z0 + 28))
         b = b.cut(box(30, 40, 22, x0 - 10, 0, BUMP_Z0 + 6))           # XT60 / charge access
+    for sy in (1, -1):
+        for y in LAMP_Y:
+            b = b.cut(cyl(LAMP_D / 2, 30, (x0, sy * y, LAMP_Z), (s, 0, 0)))
     if front:
         for y in (-30, 30):                                            # line sensor bracket screws
             b = b.cut(cyl(1.7, 10, (x0 + 11, y, BUMP_Z0 - 2), (0, 0, 1)))
     for y in BUMP_SCREW_Y:
         b = b.cut(cyl(1.7, 30, (x0 - s * 5, y, BUMP_Z0 + 23), (s, 0, 0)))
     return b
+
+
+def bump_face(y, inner=False):
+    """How far the bumper's outer (or inner) face stands in front of the hull end at |y| = 55..91,
+    where the face slopes back towards the corner."""
+    if inner:
+        return BUMP_D * 0.85 - 4 - (abs(y) - 52) * (BUMP_D * 0.85 - 10) / 39
+    return BUMP_D * 0.85 - (abs(y) - 55) * (BUMP_D * 0.85 - 10) / 40
+
+
+def lamps(front=True):
+    """5 mm LED stand-ins: flange just off the sloped inner wall, body and dome through the hole."""
+    s = 1 if front else -1
+    x0 = s * HULL_L / 2
+    out = None
+    for sy in (1, -1):
+        for y in LAMP_Y:
+            xi = x0 + s * (bump_face(y, inner=True) - 0.8)           # the flat flange clears the sloped wall
+            led = cyl(LAMP_FLANGE[0] / 2, LAMP_FLANGE[1], (xi - s * LAMP_FLANGE[1], sy * y, LAMP_Z), (s, 0, 0))
+            led = led.union(cyl(2.5, 5.1, (xi, sy * y, LAMP_Z), (s, 0, 0)))
+            led = led.union(cq.Workplane("XY").sphere(2.5).translate((xi + s * 5.1, sy * y, LAMP_Z)))
+            out = led if out is None else out.union(led)
+    return out
 
 
 def tof_place(wp, a, y):
@@ -781,6 +808,7 @@ def electronics():
         "kamera": cam_place(camera_standin()),
         "imu": box(IMU[0], IMU[1], 3, IMU_POS[0], IMU_POS[1], HULL_Z1 + DECK_T + 2),
         "qtr8rc": box(QTR[1], QTR[0], QTR[2] + 1.5, HULL_L / 2 + 12, 0, 8 - QTR[2] - 1.5),
+        "lamba_on": lamps(True), "lamba_arka": lamps(False),
     }
     for (a, y), n in zip(TOF, ("sag", "orta", "sol")):
         parts[f"tof_{n}"] = tof_place(tof_board(), a, y)
@@ -881,7 +909,7 @@ COLORS = [  # first matching prefix wins; also used by render.py
     ("pi_regulator", "#2E6DB4"), ("stm32", "#2F7D55"),
     ("pi", "#2F7D55"), ("lidar", "#2A2A2A"), ("kamera", "#111111"),
     ("imu_tutucu", "#22252A"), ("imu", "#2E6DB4"), ("tof", "#2F7D55"), ("qtr", "#A0302A"),
-    ("tabla", "#22252A"), ("yuva", "#22252A"), ("anahtar", "#111111"), ("sigorta", "#111111"), ("acil_stop", "#C8302A"),
+    ("lamba", "#F2EEDC"), ("tabla", "#22252A"), ("yuva", "#22252A"), ("anahtar", "#111111"), ("sigorta", "#111111"), ("acil_stop", "#C8302A"),
 ]
 
 

@@ -38,6 +38,16 @@ printed, parts being bought.
 - Room and mounting for sensors not yet fitted
 - Battery placement chosen for weight distribution
 
+## Prototype 03 — payload modules (planned, on paper only)
+
+Answers: can the rover carry, power and use task modules without its hull
+being redesigned? The deliverable is a common payload port on the roof rack
+(mount, fused 12 V and 5 V, I²C and USB to the Pi); the first modules are
+lights, environmental sensing and two-way audio, in that order. Starts once
+prototype 02 has its Pi running. See
+[`C-Rover/docs/prototip-03-plani.md`](C-Rover/docs/prototip-03-plani.md)
+(in Turkish).
+
 ## Later — perception and autonomy
 
 Deliberately vague, because prototype 02 will change the answers.
@@ -46,8 +56,6 @@ Deliberately vague, because prototype 02 will change the answers.
 - **Compute:** a Raspberry Pi class board alongside the STM32 for anything
   heavier than motor control
 - **Autonomy:** obstacle avoidance first, then mapping
-- **Payload:** two-way audio, environmental
-  sensing, a light
 
 ## Not planned
 

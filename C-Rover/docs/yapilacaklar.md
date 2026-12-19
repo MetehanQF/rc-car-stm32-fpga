@@ -35,6 +35,7 @@ düzeltilecek ya da kontrol edilecek.
 - [x] Acil stop Gwest A5-01ZS oldu (22 mm, 40 mm mantar, kalıcı, çevirerek açılır, 1NC): kapakta 22,5 mm delik, x = -122
 - [ ] Gwest gelince kontak bloğunun ölçüsünü kontrol et (modelde Ø30 × 45 mm ayrıldı)
 - [x] Ön tampon: 3 VL53L1X yuvası (-30°, 0°, 30°), 2 × M2 vida, 6° yukarı eğik, konik pencere; boş ±60° delikleri kaldırıldı
+- [x] Lamba yuvaları (prototip 03 için şimdiden): tamponlardaki 22 × 8 mm'lik boş yarıklar yerine her köşede 4 × Ø5,2 mm LED deliği (y = 58, 66, 74, 82; yerden 83 mm). 5 mm LED içeriden itilir, flanşı duvarda durur, kubbesi ~2 mm dışarı çıkar; gevşekse bir damla sıcak tutkal. Dıştan içe ön: sarı sinyal, beyaz, beyaz, 850 nm IR; arka: sarı sinyal, kırmızı, kırmızı, beyaz geri vites. Bağlantıları prototip 03'te ([prototip-03-plani.md](prototip-03-plani.md))
 - [x] Ön tampon vidaları 4 tane oldu (y = ±60, ±85); ortadaki vida orta sensörün içinden geçiyordu. Arkadaki orta vida da XT60 deliğine denk geliyordu, o da kaldırıldı
 - [x] Gövdenin ön duvarında sensör kabloları için delik (tamponun arkasında, görünmez)
 - [x] Çizgi sensörü tutucusu QTR-8RC'ye göre yeniden yapıldı: 2 × M2 delik (69,85 mm arayla), pin/kablo yarığı, tampona kablo deliği

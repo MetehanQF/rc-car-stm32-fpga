@@ -18,8 +18,8 @@ sira,parca,malzeme,x_mm,y_mm,z_mm,dolu_agirlik_g
 04_camurluk_tampon,camurluk_on_sag,PETG,128,63,40,58
 04_camurluk_tampon,camurluk_arka_sol,PETG,128,63,40,58
 04_camurluk_tampon,camurluk_arka_sag,PETG,128,63,40,58
-04_camurluk_tampon,tampon_on,PETG,24,190,46,74
-04_camurluk_tampon,tampon_arka,PETG,24,190,46,66
+04_camurluk_tampon,tampon_on,PETG,24,190,46,75
+04_camurluk_tampon,tampon_arka,PETG,24,190,46,67
 04_camurluk_tampon,cizgi_sensoru_tutucu,PETG,39,84,14,17
 05_kapak,kapak_on,PETG,187,190,7,140
 05_kapak,kapak_arka,PETG,97,190,7,69

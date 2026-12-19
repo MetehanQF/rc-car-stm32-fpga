@@ -56,7 +56,7 @@ answers are kept — including what went wrong.
 |---|---|---|
 | **01 — basic RC car** | Can it move, be controlled wirelessly, and power itself under motor load? | ✅ complete — versions A and B |
 | **02 — autonomous rover** | A serviceable chassis, then autonomy in stages: obstacles, heading, lines, mapping | 🛠 in design — [`C-Rover/`](C-Rover/) |
-| 03+ | Payload | planned |
+| **03 — payload modules** | Can it carry, power and use task modules — lights, environmental sensing, two-way audio — through one common port? | 📝 planned on paper — [`prototip-03-plani.md`](C-Rover/docs/prototip-03-plani.md) |
 
 See [`ROADMAP.md`](ROADMAP.md).
 

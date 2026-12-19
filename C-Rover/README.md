@@ -59,7 +59,7 @@ mechanical/      parametric CAD (CadQuery) and its outputs
   gorseller/       rendered views
   jant_v1.step     the rim of prototype 01, kept for its hub pattern
 hardware/        BOM.xlsx and bom.py, which writes it
-docs/            requirements and the build checklist (in Turkish)
+docs/            requirements, the build checklist and the prototype 03 plan (in Turkish)
 ```
 
 ## Regenerating
