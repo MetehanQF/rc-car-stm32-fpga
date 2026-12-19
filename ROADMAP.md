@@ -22,10 +22,14 @@ design — phone control over Wi-Fi, on-vehicle buttons, lamps, a 300 ms link
 watchdog, and a fully simulated and mutation-tested design. See
 [`B-FPGA/docs/design.md`](B-FPGA/docs/design.md).
 
-## Prototype 02 — a serviceable platform (planned)
+## Prototype 02 — a serviceable platform (in design)
 
 Everything later depends on a platform that is electrically quiet and can be
 opened without disassembly, so that comes before any new capability.
+
+Being built as the rover in [`C-Rover/`](C-Rover/): a new printed four-wheel
+chassis with room for the sensors of the later stages, designed and test
+printed, parts being bought.
 
 - Modular chassis — electronics reachable without partial teardown
 - Separated power and signal routing; twisted motor pairs; decoupling at the

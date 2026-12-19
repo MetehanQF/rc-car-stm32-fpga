@@ -1,0 +1,40 @@
+sira,parca,malzeme,x_mm,y_mm,z_mm,dolu_agirlik_g
+01_deneme_tekerlegi,jant_on_sol,PETG,80,80,43,96
+01_deneme_tekerlegi,lastik_tpu_on_sol,TPU 95A,100,100,40,169
+01_deneme_tekerlegi,kilit_halkasi_on_sol,PETG,80,80,3,9
+02_govde,govde_on,PETG,195,190,92,382
+02_govde,govde_arka,PETG,115,190,92,295
+02_govde,alt_kapak,PETG,105,75,36,66
+03_tekerlekler,jant_on_sag,PETG,80,80,43,96
+03_tekerlekler,jant_arka_sol,PETG,80,80,43,96
+03_tekerlekler,jant_arka_sag,PETG,80,80,43,96
+03_tekerlekler,lastik_tpu_on_sag,TPU 95A,100,100,40,169
+03_tekerlekler,lastik_tpu_arka_sol,TPU 95A,100,100,40,169
+03_tekerlekler,lastik_tpu_arka_sag,TPU 95A,100,100,40,169
+03_tekerlekler,kilit_halkasi_on_sag,PETG,80,80,3,9
+03_tekerlekler,kilit_halkasi_arka_sol,PETG,80,80,3,9
+03_tekerlekler,kilit_halkasi_arka_sag,PETG,80,80,3,9
+04_camurluk_tampon,camurluk_on_sol,PETG,128,63,40,58
+04_camurluk_tampon,camurluk_on_sag,PETG,128,63,40,58
+04_camurluk_tampon,camurluk_arka_sol,PETG,128,63,40,58
+04_camurluk_tampon,camurluk_arka_sag,PETG,128,63,40,58
+04_camurluk_tampon,tampon_on,PETG,24,190,46,74
+04_camurluk_tampon,tampon_arka,PETG,24,190,46,66
+04_camurluk_tampon,cizgi_sensoru_tutucu,PETG,16,84,39,18
+05_kapak,kapak_on,PETG,187,190,7,140
+05_kapak,kapak_arka,PETG,97,190,7,69
+05_kapak,imu_tutucu,PETG,50,25,4,3
+05_kapak,yuva_stm32,PETG,87,103,15,26
+05_kapak,yuva_pi_kiti,PETG,99,145,8,23
+06_kabin,kabin,PETG,220,156,58,192
+06_kabin,cam_on,PETG (koyu),20,104,29,4
+06_kabin,cam_yan_buyuk_sol,PETG (koyu),89,21,1,2
+06_kabin,cam_yan_buyuk_sag,PETG (koyu),89,21,1,2
+06_kabin,cam_yan_kucuk_sol,PETG (koyu),34,13,1,1
+06_kabin,cam_yan_kucuk_sag,PETG (koyu),34,13,1,1
+07_ust,tavan_rafi,PETG,170,110,19,30
+07_ust,lidar_diregi,PETG,66,66,45,66
+07_ust,kamera_tabani,PETG,30,40,15,5
+07_ust,kamera_plakasi,PETG,9,27,37,4
+08_regulator_tablalari,tabla_lm2596,PETG,45,39,7,7
+08_regulator_tablalari,tabla_xl4016,PETG,50,83,7,17

@@ -1,3 +1,8 @@
 # Bitstreams must reach the programmer byte for byte.
 *.bit binary
 *.hex binary
+
+# CAD exports: no line-ending conversion, no text diffs.
+*.stl binary
+*.step binary
+*.xlsx binary

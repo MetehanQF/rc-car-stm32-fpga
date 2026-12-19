@@ -14,6 +14,10 @@ differential-drive car with a hand-built battery pack. Power, motor control and
 communication all work under load, and the problems that surfaced are
 documented rather than patched over.
 
+**Next: prototype 02, an autonomous rover** — a new four-wheel vehicle that
+keeps the STM32 and adds a Raspberry Pi 5, a camera and a LiDAR. It is in
+design; see [`C-Rover/`](C-Rover/).
+
 ---
 
 ## Two versions
@@ -51,8 +55,8 @@ answers are kept — including what went wrong.
 | Prototype | Question it answers | Status |
 |---|---|---|
 | **01 — basic RC car** | Can it move, be controlled wirelessly, and power itself under motor load? | ✅ complete — versions A and B |
-| 02 | Can the chassis be modular and the wiring survive motor noise? | planned |
-| 03+ | Perception, autonomy, payload | planned |
+| **02 — autonomous rover** | A serviceable chassis, then autonomy in stages: obstacles, heading, lines, mapping | 🛠 in design — [`C-Rover/`](C-Rover/) |
+| 03+ | Payload | planned |
 
 See [`ROADMAP.md`](ROADMAP.md).
 
@@ -72,6 +76,10 @@ B-FPGA/        version B: FPGA design, ESP32 Wi-Fi sketch, wiring, docs
   docs/          design notes, state machines, verification
   prototype/     build record
   tools/         drive.py for bench tests
+C-Rover/       prototype 02: the autonomous rover
+  mechanical/    parametric CAD (CadQuery), print-ready STLs, renders
+  hardware/      bill of materials
+  docs/          requirements, build checklist
 ROADMAP.md     what comes next
 ```
 

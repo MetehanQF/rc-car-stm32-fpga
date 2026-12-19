@@ -37,6 +37,9 @@ work_sim/
 B-FPGA/firmware/fpga/sim/kapsama/
 !B-FPGA/firmware/fpga/**/outflow/*.hex
 
+# Python
+__pycache__/
+
 # Arduino / PlatformIO
 build/
 .pio/
@@ -53,6 +56,18 @@ build/
 *.blend[0-9]
 *.bak
 *.autosave
+# CadQuery working output: C-Rover/mechanical/rover.py regenerates it. Kept: the
+# print-ready STLs in mechanical/baski/ and the full assembly STEP.
+C-Rover/mechanical/cikti/*
+!C-Rover/mechanical/cikti/rover_montaj.step
+
+# ─────────────────────────────────────────────
+# 5. PRICES
+#    Kept on this computer only: C-Rover/hardware/bom.py writes the priced
+#    BOM from fiyatlar.csv; the BOM.xlsx in git has no prices.
+# ─────────────────────────────────────────────
+C-Rover/hardware/fiyatlar.csv
+C-Rover/hardware/BOM_fiyatli.xlsx
 
 # ─────────────────────────────────────────────
 # 4. EDITOR / OS
