@@ -53,6 +53,42 @@ düzeltilecek ya da kontrol edilecek.
 - [x] Kabin büyütüldü: 190 × 150'den 220 × 156 mm'ye (öne 30 mm uzadı, 6 mm genişledi). Alt gövde değişmedi. Kit ile STM32 arasında artık 42 mm var, düz USB fişleri sığıyor; kitin yanlarında 10,6 mm boşluk. STM32, IMU ve kamera 30 mm öne kaydı, kamera görüşü yine açık
 - [ ] Deneme baskısında çıkan diğer hatalar
 
+## Son kontrol (19.12.2026)
+
+Modelin tamamı tarandı:
+
+- Çakışma: 65 parçanın (basılanlar ve elektronik) hiçbiri birbirine girmiyor
+- Vidalar: 126 vidanın hepsinin deliği hizalı; plastiğe diş açanlarda pilot deliğin etrafında yeterli malzeme var
+- Ağırlık: yaklaşık 4,05 kg (basılı parçalar ~2,2 kg). Ağırlık merkezi ortada (x −2, y −1 mm), yerden 83 mm. Aks yükü ön %49 / arka %51, sol-sağ %50. Devrilme açıları yana 57°, öne 54°, arkaya 53°
+- Dönüş: dingil mesafesi / iz genişliği = 220 / 260 = 0,85, yerinde dönüşe uygun. Yerinde dönüş için tekerlek başına ~2,1 kg·cm (kaygan zemin) ile ~3,4 kg·cm (tutucu zemin) tork gerekiyor; motorun katalogdaki nominal torkuyla karşılaştır. Hız 66 rpm'de 0,35 m/s
+
+Bu kontrolde düzeltilenler:
+
+- [x] Kamera plakası yanlış noktanın etrafında dönüyordu; 20°'de eksen deliği çatal deliğinden 1,7 mm kayıyordu. Artık eksen vidasının etrafında dönüyor, eksen 3 mm yükseldi, 0–35° arası serbest
+- [x] Kabin artık dışarıdan sökülüyor: duvarların dışındaki 4 tırnak, yukarıdan M3 × 8, somunlar kapağın üstündeki altıgen ceplerde. Eskiden vida başları kabinin içinde kalıyordu
+- [x] Batarya dolgusu 1,5 mm inceltildi: bantlı paket için 2 mm pay
+- [x] Jantın dış yüzünün altına 45° koni: göbek tarafı altta, namlunun içine destek gerekmeden basılıyor
+- [x] Tavan rafının çubukları raylarla aynı seviyede: düz basılıyor, köprü yok
+- [x] Çizgi sensörü tutucusu arka duvarı tablada basılıyor; alt plakası duvarla aynı hizaya alındı
+
+Bilinen sınırlar:
+
+- Batarya değişimi: kapak altta, araç ters çevrilemez (LiDAR ve kamera üstte). Yan yatırıp çamurlukların üstüne koy. Şarj için bataryayı sökmemek adına arka erişim deliğine bir şarj kablosu (XT60 ya da DC jak) bırak
+- Çizgi sensörü yerden 5 mm yüksekte (QTR-8RC için 3–9,5 mm). Eşik ve kapı pervazı gibi 5 mm'den yüksek engellere takılır; çizgi takibi düz pistte yapılmalı
+- Acil stopun kontak bloğu için Ø30 × 45 mm yer ayrıldı, arka duvara 0,8 mm kalıyor; gelince ölç
+- STM32'nin üstündeki jumperlar için 22 mm yükseklik ayrıldı, kabinin ön eğimine 0,5 mm kalıyor; jumperları dik değil yatık tak
+
+## Baskı planı
+
+Ayarlar: 3 duvar, %15 gyroid. Destek gereken parçalar: arka gövde (taban bindirme plakasının altı), ön ve arka tampon (üst plakanın altı, tamponun içinde; arkadan çıkar), kabin (dışarıdaki 4 tırnağın altı). Geri kalanların hepsi desteksiz basılır.
+
+1. Alt gövde: govde_on, govde_arka (son hali), alt_kapak (yeni dolgulu)
+2. Deneme tekerleği: bir jant, bir TPU lastik, bir kilit halkası; PL-1999'a ve mile oturuşunu dene
+3. Kalan üç tekerlek
+4. Tamponlar, çamurluklar, çizgi sensörü tutucusu
+5. Kapak (ön ve arka), STM32 yuvası, Pi kiti tepsisi, IMU tutucusu, regülatör tablaları (XL4016 tablası modül gelince)
+6. Kabin, camlar (koyu filament), tavan rafı, LiDAR direği, kamera tabanı ve plakası
+
 ## Alınacaklar
 
 Elde var: TPU, KCD2 anahtar, dişi-dişi jumper, M2 ve M3 vidalar, kablolu XT60, 16 AWG kablo, Pi 5 kamera kablosu, 10 kΩ direnç.

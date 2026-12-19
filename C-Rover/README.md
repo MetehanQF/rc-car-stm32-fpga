@@ -76,5 +76,7 @@ python C-Rover/mechanical/baski.py     # print-ready STLs
 Needs Python with `cadquery` and `vtk`. `rover.py` stops with a list if a part
 no longer fits the bed, and prints `CAKISMA` for any two parts that overlap.
 
-Print settings used: 3 walls, 15 % gyroid, tree supports. The rear hull piece
-needs supports under the floor splice plate.
+Print settings used: 3 walls, 15 % gyroid, tree supports where needed. Only
+three parts need supports: the rear hull piece (under the floor splice plate),
+the bumpers (under the top plate, inside) and the cabin (under its four outer
+tabs). The print order is in [`docs/yapilacaklar.md`](docs/yapilacaklar.md).

@@ -48,6 +48,8 @@ def orient(name, wp):
         wp = wp.rotate((0, 0, 0), x, 180)                        # lip / roof / top face on the bed
     elif name == "kamera_plakasi":                                # back upright, barrel flat on the bed
         wp = wp.rotate((0, 0, 0), (0, 1, 0), -CAM_TILT)
+    elif name == "cizgi_sensoru_tutucu":                          # back wall on the bed, both plates upright
+        wp = wp.rotate((0, 0, 0), (0, 1, 0), 90)
     elif name.startswith("cam_yan"):
         wp = wp.rotate((0, 0, 0), x, 90)                         # thin panel flat
     bb = wp.val().BoundingBox()

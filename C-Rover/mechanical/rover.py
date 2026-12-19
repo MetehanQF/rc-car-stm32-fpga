@@ -52,7 +52,9 @@ CAN_X0, CAN_X1 = -100.0, 120.0                # canopy footprint along x (room f
 CAN_W = 156.0                                 # deck screws at y = 81 stay just outside it
 CAN_H = 58.0
 CAN_WALL = 2.4
-CAN_TAB_Y = CAN_W / 2 - CAN_WALL - 3.6        # cabin screw tabs, kept narrow so the Pi kit fits beside them
+# the cabin bolts down through tabs outside its walls: the screws go in from above, the nuts sit in hex
+# pockets in the deck's top face under the tabs, so the cabin comes off with four screws from outside
+CAN_TAB_X, CAN_TAB_Y = (CAN_X0 + 20, CAN_X1 - 25), CAN_W / 2 + 7.5
 MAST_X, MAST_H = -45.0, 32.0                  # LiDAR mast on the canopy roof
 LIDAR = (55.6, 55.6, 41.3)                    # RPLIDAR C1 (datasheet fig. 4-1): 4 x M2.5 on 43 x 43, max 4 deep
 LIDAR_HOLES, LIDAR_SCAN_Z = 43.0, 29.8        # hole square; laser plane above the LiDAR's base
@@ -61,7 +63,7 @@ LIDAR_PLATE = 6.5                             # mast top plate: an M2.5 x 10 fro
 # one hole pair and centred across, 66 x 41 deg field of view. Mounted upside down (flip the image in
 # software) so the ribbon leaves downwards straight into the roof. The plate tilts on an M3 pivot.
 CAM_TILT = 20.0                               # down from horizontal; 0..35 by loosening the pivot screw
-CAM_PIVOT = (74.0, 9.0)                       # pivot x, height above the roof
+CAM_PIVOT = (74.0, 12.0)                      # pivot x, height above the roof
 CAM_LENS_Z = 18.0                             # lens above the pivot
 CAM_PLATE_W, CAM_EAR_T = 27.0, 3.5            # pivot grip 35 mm + lock nut: an M3 x 40 is long enough
 FENDER_T = 3.0
@@ -279,7 +281,7 @@ def battery_hatch():
     for hx, hy in hatch_screws():
         h = h.cut(cyl(1.7, 20, (hx, hy, HULL_Z0 - 10), (0, 0, 1)))
     h = h.cut(box(24, 8, 2, BATTERY_X, -(oy / 2 + HATCH_RIM), HULL_Z0 - HATCH_T - 1))    # finger pull
-    sp = ox - 0.6 - BATTERY_FIT[0] - 0.6                                                  # spacer behind the pack
+    sp = ox - 0.6 - BATTERY_FIT[0] - 2.1                     # spacer behind the pack; 2 mm play for the taped pack
     h = h.union(box(sp, oy - 4, 30, BATTERY_X - (ox - 0.6) / 2 + sp / 2, 0, HULL_Z0 + FLOOR))
     return h
 
@@ -309,9 +311,11 @@ def deck():
     for x in DECK_SCREW_X:
         for y in (-DECK_SCREW_Y, DECK_SCREW_Y):
             d = d.cut(cyl(1.7, 20, (x, y, HULL_Z1 - 5), (0, 0, 1)))
-    for x in (CAN_X0 + 15, CAN_X1 - 15):                        # canopy tabs, M3 bolt + nut under the lid
+    nut = cq.Workplane("XY").polygon(6, 5.7 / math.cos(math.pi / 6)).extrude(2.5)
+    for x in CAN_TAB_X:                                          # cabin tabs: M3 x 8 from above, nut in a pocket
         for sy in (1, -1):
             d = d.cut(cyl(1.7, 20, (x, sy * CAN_TAB_Y, HULL_Z1 - 5), (0, 0, 1)))
+            d = d.cut(nut.translate((x, sy * CAN_TAB_Y, HULL_Z1 + DECK_T - 2.5)))
     for x, y in holder_screws() + kit_tray_screws():             # holders, M3 bolt + nut under the lid
         d = d.cut(cyl(1.7, 20, (x, y, HULL_Z1 - 5), (0, 0, 1)))
     for dx in (-14, 14):                                         # IMU holder, M3 bolt + nut under the lid
@@ -345,10 +349,10 @@ def canopy():
     c = c.cut(box(4, 20, 10, CAM_PIVOT[0] - 2, 0, z1 - 6))        # camera ribbon down into the cabin
     for x, y in ((-12, 13), (-12, -13), (10, 0)):                  # camera base, M3 + nut inside
         c = c.cut(cyl(1.7, 10, (CAM_PIVOT[0] + x, y, z1 - 6), (0, 0, 1)))
-    # mounting tabs that screw down to the deck
-    for x in (CAN_X0 + 15, CAN_X1 - 15):
+    # tabs outside the walls that screw down to the deck
+    for x in CAN_TAB_X:
         for sy in (1, -1):
-            c = c.union(box(12, 6, 3, x, sy * (CAN_TAB_Y + 1), z0))
+            c = c.union(box(12, 12.5, 3, x, sy * (CAN_W / 2 + 5.75), z0))
             c = c.cut(cyl(1.7, 10, (x, sy * CAN_TAB_Y, z0 - 1), (0, 0, 1)))
     return c
 
@@ -382,7 +386,7 @@ def roof_rack():
         for x in (-75, 0, 75):
             parts.append(box(6, 6, 8, x, sy * 52, z))
     for x in (-75, 5, 40):                   # front crossbar kept behind the camera
-        parts.append(box(6, 104, 5, x, 0, z + 14))
+        parts.append(box(6, 104, 6, x, 0, z + 8))                # flush with the rails: prints flat, no bridges
     r = parts[0]
     for p in parts[1:]:
         r = r.union(p)
@@ -493,7 +497,7 @@ def line_sensor_bracket():
     """Hangs from the front bumper's floor; holds a QTR-8 style array 8 mm above the ground."""
     x0 = HULL_L / 2 + 4
     b = box(14, 84, 3, x0 + 7, 0, BUMP_Z0 - 3)
-    b = b.union(box(3, 84, BUMP_Z0 - 3 - 8, x0 + 12.5, 0, 8)).union(box(16, 84, 3, x0 + 8, 0, 8))
+    b = b.union(box(3, 84, BUMP_Z0 - 3 - 8, x0 + 12.5, 0, 8)).union(box(14, 84, 3, x0 + 7, 0, 8))  # flush at the back: prints on it
     # QTR-8RC under the plate, sensors forwards and down; M2 screws from below into the plate,
     # wires soldered on the back go up through the slot and the cable hole into the bumper
     xh = x0 + 8 - QTR[1] / 2 + 2.54                                  # header / hole line
@@ -626,7 +630,7 @@ def imu_holder():
 def cam_place(wp, tilt=True):
     """Camera parts are drawn with the pivot at the origin, lens looking along +x."""
     if tilt:
-        wp = wp.rotate((0, 0, 0), (0, 1, 0), CAM_TILT)
+        wp = wp.rotate((5, 0, 0), (5, 1, 0), CAM_TILT)                  # about the pivot screw
     return wp.translate((CAM_PIVOT[0], 0, HULL_Z1 + DECK_T + CAN_H + CAM_PIVOT[1]))
 
 
@@ -684,9 +688,12 @@ def wheel_local():
     rim = rim.union(cq.Workplane("XY").circle(TYRE_ID / 2).circle(r_in).extrude(w))
     rim = rim.union(cq.Workplane("XY").circle(r_in + 0.5).extrude(6).translate((0, 0, -3)))
     face = cq.Workplane("XY").circle(r_in + 0.5).circle(15).extrude(4).translate((0, 0, w - 4))
+    # 45 deg cone under the face so it prints hub side down without supports inside the barrel
+    face = face.union(cq.Workplane("XZ").polyline([(r_in + 0.5, w - 4 - (r_in + 0.5 - 15)), (r_in + 0.5, w - 4), (15, w - 4)])
+                      .close().revolve(360, (0, 0, 0), (0, 1, 0)))
     for k in range(5):
         a = 2 * math.pi * k / 5 + math.pi / 10
-        face = face.cut(cq.Workplane("XY").center(23 * math.cos(a), 23 * math.sin(a)).circle(5.5).extrude(10).translate((0, 0, w - 6)))
+        face = face.cut(cq.Workplane("XY").center(23 * math.cos(a), 23 * math.sin(a)).circle(5.5).extrude(30).translate((0, 0, w - 26)))
     rim = rim.union(face)
     for k in range(6):
         a = 2 * math.pi * k / 6
