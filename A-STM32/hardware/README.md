@@ -8,6 +8,8 @@ Electronics and power for the car.
 |---|---|
 | [`bom.md`](bom.md) | bill of materials for the current prototype |
 | [`battery-pack/`](battery-pack/) | the hand-built 3S2P 18650 pack: specification, wiring diagram and build photos |
+| [`photos/`](photos/) | the car: side, top, driving, and the lower deck during the build |
+| [`mechanical/`](mechanical/) | printed parts from Fusion 360: chassis, wheel rim, controller box (STEP, STL, renders, `render.py`) |
 
 ## Power architecture
 
@@ -26,5 +28,5 @@ prototype 01. See [`../docs/problems-and-solutions.md`](../docs/problems-and-sol
 ## Not here yet
 
 No schematic capture or PCB design exists: prototype 01 was wired point to
-point on the chassis. A proper schematic is planned for prototype 02, together
-with the noise and cable-routing fixes.
+point on the chassis. Prototype 02 ([`../../C-Rover/`](../../C-Rover/)) carries
+the noise and cable-routing fixes; its schematic is still to be drawn.

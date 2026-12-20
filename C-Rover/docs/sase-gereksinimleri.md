@@ -1,7 +1,8 @@
 # Yeni şase — gereksinimler ve ölçüler
 
-Durum: taslak. Çizime başlamadan önce "Açık sorular" ve "Ölçülecek" diye
-işaretli satırlar netleşmeli.
+Durum: kapandı. Tasarım bu gereksinimlerle çizildi ve bitti; açık soruların
+cevapları en altta, "Verilen kararlar"da. Aşağıdaki metin çizimden önceki
+haliyle duruyor; ölçülerin son hali `mechanical/rover.py`'de.
 
 ## Amaç
 
@@ -88,3 +89,21 @@ aşamaları için uygun; yavaş araç sensörlere tepki süresi bırakır.
    ölçüm), 4 motorlu (güçlü ama 2 motor daha), ya da şimdiki düzen.
 5. **Lambalar:** FPGA sürümündeki gibi sinyal, fren ve far lambaları
    olacak mı?
+
+## Verilen kararlar
+
+1. **Boyut:** büyüdü. Tamponlar ve çamurluklarla 348 × 316 mm, LiDAR'ın
+   üstüne kadar ~265 mm. Gövde tablaya sığsın diye iki parça (ön, arka).
+2. **Tarz:** kapalı gövde, üstte kabin ve camlar, çamurluklu tekerlekler,
+   kamera ve LiDAR için tavan rafı.
+3. **Yazıcı:** Bambu Lab P2S, 256 mm tabla. Gövde ve jantlar PETG, lastikler
+   TPU 95A.
+4. **Tekerlek düzeni:** dört motorlu, kızaklı dönüş (skid steer); her tarafa
+   bir BTS7960. Sarhoş teker yok, yerinde dönerken sürtünen serbest teker de yok.
+5. **Lambalar:** evet. Tamponların her köşesinde 4 × 5 mm LED deliği (sinyal,
+   far/stop, IR / geri vites); bağlantıları prototip 03'te
+   ([prototip-03-plani.md](prototip-03-plani.md)).
+
+Gereksinimden ayrılan yerler: ön tamponda 5 değil 3 VL53L1X yuvası var
+(−30°, 0°, 30°); IMU olarak GY-87 (MPU6050 + HMC5883L) seçildi; Pi 5 tek kart
+değil, Waveshare Pi5 Module BOX-C'nin kartlarıyla birlikte kabine giriyor.

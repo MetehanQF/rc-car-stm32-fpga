@@ -16,13 +16,15 @@ wheels, bumpers and the upper body are not printed yet.
 
 Autonomy is added one stage at a time, each on a working car.
 
-| Stage | Adds | Sensors |
-|---|---|---|
-| 1 — chassis | four-wheel skid steer, power, emergency stop | — |
-| 2 — obstacle avoidance | stops and steers around obstacles ahead | 3 × VL53L1X time-of-flight |
-| 3 — heading | holds a heading without wheel encoders | GY-87 (MPU6050 + HMC5883L) |
-| 4 — line and lane following | follows a line close up, a lane further ahead | QTR-8RC, Camera Module 3 NoIR |
-| 5 — mapping | 2D map and navigation | RPLIDAR C1 |
+| Stage | Adds | Sensors | Status |
+|---|---|---|---|
+| 1 — chassis | four-wheel skid steer, power, emergency stop | — | 🛠 hull test-printed, parts arriving |
+| 2 — obstacle avoidance | stops and steers around obstacles ahead | 3 × VL53L1X time-of-flight | 📐 mounts drawn |
+| 3 — heading | holds a heading without wheel encoders | GY-87 (MPU6050 + HMC5883L) | 📐 mount drawn |
+| 4 — line and lane following | follows a line close up, a lane further ahead | QTR-8RC, Camera Module 3 NoIR | 📐 mounts drawn, camera and Pi on hand |
+| 5 — mapping | 2D map and navigation | RPLIDAR C1 | 📐 mast drawn, LiDAR ordered |
+
+What is done and left in each stage: [`../ROADMAP.md`](../ROADMAP.md).
 
 ---
 
@@ -36,6 +38,7 @@ Autonomy is added one stage at a time, each on a working car.
 | Power | 3S2P 18650 pack with BMS → 10 A fuse → switch; LM2596 5 V for the logic, XL4016 5.1 V for the Pi |
 | Controllers | STM32F407 Discovery (motors, sensors, safety), Raspberry Pi 5 in Waveshare Pi5 Module BOX-C boards (camera, LiDAR, mapping) |
 | Emergency stop | latching mushroom button in series with both drivers' enable lines: pressing it stops the motors in hardware while the Pi keeps running |
+| Controller | printed RC-transmitter style handheld over ESP-NOW: two JH-D202X joysticks, 2.8" TFT telemetry, guarded stop, vibration; the rover stops 300 ms after the link drops ([`docs/kumanda.md`](docs/kumanda.md)) |
 
 The hull is printed in two pieces that fit a 256 mm bed (Bambu Lab P2S). Splice
 plates on the rear piece reach into the front piece and every joint screw goes
@@ -58,8 +61,10 @@ mechanical/      parametric CAD (CadQuery) and its outputs
   cikti/           rover_montaj.step: the full assembly, opens in Fusion 360
   gorseller/       rendered views
   jant_v1.step     the rim of prototype 01, kept for its hub pattern
-hardware/        BOM.xlsx and bom.py, which writes it
-docs/            requirements, the build checklist and the prototype 03 plan (in Turkish)
+kumanda/         the handheld controller: kumanda.py (parametric CAD, clash and bed checks, renders),
+                 baski/ print-ready STLs, gorseller/ views, cikti/kumanda_montaj.step
+hardware/        BOM.xlsx and bom.py, which writes it (rover and controller)
+docs/            requirements, the build checklist, the prototype 03 plan and the controller (in Turkish)
 ```
 
 ## Regenerating

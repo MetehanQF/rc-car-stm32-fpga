@@ -6,11 +6,13 @@ motor drivers, commanded by a handheld ESP32 joystick over Bluetooth.
 This is prototype 01 as originally built. The same vehicle was later driven by
 an FPGA instead — see [`../B-FPGA/`](../B-FPGA/).
 
+![Prototype 01](hardware/photos/side.jpg)
+
 | Path | What it is |
 |---|---|
 | [`firmware/stm32/`](firmware/stm32/) | STM32CubeIDE project (`Core/` is ours, `Drivers/` is ST's) |
 | [`firmware/esp32/`](firmware/esp32/) | handheld controller and vehicle bridge sketches, `config.example.h` |
-| [`hardware/`](hardware/) | bill of materials and the battery pack build |
+| [`hardware/`](hardware/) | bill of materials, battery pack build, photos, printed parts (STEP, STL, renders) |
 | [`docs/`](docs/) | architecture notes and the prototype 01 post-mortem |
 | [`prototype/`](prototype/) | what was built, tested and observed |
 
@@ -86,6 +88,18 @@ Full parts list: [`hardware/bom.md`](hardware/bom.md).
 | Regulation | LM2596 buck converter | pack voltage → 5 V logic rail |
 | Connector | XT60 | main battery connection |
 
+### Mechanics and photos
+
+The chassis is 3D printed in two decks, drawn in Fusion 360: motors, drivers
+and the LM2596 on the lower deck, the battery tray, STM32, ESP32 and HC-SR04 on
+the upper deck. STEP and STL files: [`hardware/mechanical/`](hardware/mechanical/).
+
+| | |
+|---|---|
+| ![Chassis](hardware/mechanical/chassis.png) upper and lower deck | ![Controller](hardware/mechanical/controller.png) handheld controller box: window over the ESP32, joystick hole |
+| ![Top](hardware/photos/top.jpg) upper deck: STM32F407 Discovery, ESP32, battery | ![Driving](hardware/photos/driving.jpg) driving with the handheld controller |
+| ![Lower deck](hardware/photos/lower-deck-build.jpg) lower deck during the build: motors, BTS7960B ×2, LM2596 at 5.01 V | ![Wheel rim](hardware/mechanical/wheel-rim.png) printed wheel rim |
+
 ### Battery system
 
 A hand-assembled **3S2P pack of six Samsung 25R 18650 cells** — 11.1 V nominal,
@@ -147,16 +161,17 @@ code is overwritten on the next generation. Keep your own code inside the
 ## Known problems and solutions
 
 Prototype 01 worked, and taught four things. Full write-up with causes and
-planned fixes: [`docs/problems-and-solutions.md`](docs/problems-and-solutions.md).
+fixes: [`docs/problems-and-solutions.md`](docs/problems-and-solutions.md).
+Prototype 02, the rover in [`../C-Rover/`](../C-Rover/), is designed around them.
 
 1. **Motor electrical noise destabilised the system.** Motor power cables ran
-   close to signal cables and the common ground was not clean enough. Planned
-   fixes: twist the motor pairs, separate power from signal routing, add
-   decoupling near the drivers, improve the ground.
+   close to signal cables and the common ground was not clean enough. The
+   rover routes power and signal through separate channels and keeps the
+   motors and drivers in the hull, the logic on the lid.
 2. **Cable management was inadequate** — hard to trace, hard to service.
 3. **The chassis was not modular.** Two levels, but reaching any electronics
-   meant partial disassembly, and there was no room for future sensors.
-4. **Power distribution needed rework.** Battery placement affected weight
-   distribution as well as cable length.
-
-These are the requirements for prototype 02.
+   meant partial disassembly, and there was no room for future sensors. The
+   rover reserves a place for every later sensor and opens without teardown.
+4. **Power distribution needed rework.** The battery sat high on the upper
+   deck, which hurt weight distribution as well as cable length. In the rover
+   it drops in low, from below, between the wheels, behind a fuse and switch.

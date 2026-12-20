@@ -1,7 +1,7 @@
 # Architecture
 
 This page describes the STM32 controller. The FPGA controller that replaces it
-in version B is described in [`fpga-controller.md`](../../B-FPGA/docs/design.md).
+in version B is described in [`B-FPGA/docs/design.md`](../../B-FPGA/docs/design.md).
 
 ## The split
 

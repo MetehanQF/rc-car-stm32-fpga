@@ -14,9 +14,15 @@ differential-drive car with a hand-built battery pack. Power, motor control and
 communication all work under load, and the problems that surfaced are
 documented rather than patched over.
 
-**Next: prototype 02, an autonomous rover** — a new four-wheel vehicle that
-keeps the STM32 and adds a Raspberry Pi 5, a camera and a LiDAR. It is in
-design; see [`C-Rover/`](C-Rover/).
+**Now: prototype 02, an autonomous rover** — a new four-wheel vehicle that
+keeps the STM32 and adds a Raspberry Pi 5, a camera and a LiDAR. Its design is
+finished and the first hull is test-printed; parts are arriving. See
+[`C-Rover/`](C-Rover/).
+
+| A — STM32 | B — FPGA | C — Rover |
+|---|---|---|
+| ![STM32 car](A-STM32/hardware/photos/side.jpg) | ![FPGA car](B-FPGA/hardware/photos/top.jpg) | ![Rover](C-Rover/mechanical/gorseller/1_on_sol.png) |
+| built | built | designed, being built |
 
 ---
 
@@ -55,10 +61,10 @@ answers are kept — including what went wrong.
 | Prototype | Question it answers | Status |
 |---|---|---|
 | **01 — basic RC car** | Can it move, be controlled wirelessly, and power itself under motor load? | ✅ complete — versions A and B |
-| **02 — autonomous rover** | A serviceable chassis, then autonomy in stages: obstacles, heading, lines, mapping | 🛠 in design — [`C-Rover/`](C-Rover/) |
+| **02 — autonomous rover** | A serviceable chassis, then autonomy in stages: obstacles, heading, lines, mapping | 🛠 stage 1 being built, stages 2–5 drawn — [`C-Rover/`](C-Rover/) |
 | **03 — payload modules** | Can it carry, power and use task modules — lights, environmental sensing, two-way audio — through one common port? | 📝 planned on paper — [`prototip-03-plani.md`](C-Rover/docs/prototip-03-plani.md) |
 
-See [`ROADMAP.md`](ROADMAP.md).
+Stage by stage, with what is done and what is left: [`ROADMAP.md`](ROADMAP.md).
 
 ---
 
@@ -67,7 +73,7 @@ See [`ROADMAP.md`](ROADMAP.md).
 ```
 A-STM32/       version A: STM32 firmware, ESP32 Bluetooth sketches, battery pack, docs
   firmware/      stm32/ (STM32CubeIDE project), esp32/ (controller and vehicle)
-  hardware/      bill of materials, battery pack build
+  hardware/      bill of materials, battery pack build, photos, printed parts (STEP, STL)
   docs/          architecture, problems and solutions
   prototype/     build record
 B-FPGA/        version B: FPGA design, ESP32 Wi-Fi sketch, wiring, docs
@@ -78,9 +84,10 @@ B-FPGA/        version B: FPGA design, ESP32 Wi-Fi sketch, wiring, docs
   tools/         drive.py for bench tests
 C-Rover/       prototype 02: the autonomous rover
   mechanical/    parametric CAD (CadQuery), print-ready STLs, renders
+  kumanda/       the handheld controller: CAD, STLs, renders
   hardware/      bill of materials
-  docs/          requirements, build checklist
-ROADMAP.md     what comes next
+  docs/          requirements, build checklist, controller, prototype 03 plan
+ROADMAP.md     stage-by-stage plan and status
 ```
 
 Build and flashing instructions are in each version's README.

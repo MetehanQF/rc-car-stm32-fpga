@@ -16,6 +16,13 @@ protocol are unchanged from version A. What changed:
 - **Shoot-through by construction:** one direction register per motor, 2 ms
   dead time on every reversal
 
+![The FPGA car](hardware/photos/top.jpg)
+
+The upper deck is new and 3D printed; the lower deck, motors and wheels are
+version A's. Photos and the part files: [`hardware/`](hardware/).
+
+![Upper deck, rendered from upper-deck.stl](hardware/mechanical/upper-deck.png)
+
 ![Module block diagram](docs/images/architecture.svg)
 
 ## Contents
