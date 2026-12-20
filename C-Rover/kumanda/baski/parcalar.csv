@@ -1,0 +1,10 @@
+sira,parca,malzeme,x_mm,y_mm,z_mm,dolu_agirlik_g
+01_on_kabuk,on_kabuk,PETG,211,204,43,247
+02_arka_kapak,arka_kapak,PETG,209,203,9,96
+03_tutamaklar,tutamak_sol,PETG,62,116,32,23
+03_tutamaklar,tutamak_sag,PETG,61,115,32,23
+04_kucuk_parcalar,stop_koruma,PETG,40,40,11,7
+04_kucuk_parcalar,gimbal_cercevesi_sol,PETG,54,54,2,4
+04_kucuk_parcalar,gimbal_cercevesi_sag,PETG,54,54,2,4
+04_kucuk_parcalar,enkoder_dugmesi,PETG,24,24,14,7
+04_kucuk_parcalar,isik_difuzoru,PETG (dogal / seffaf),80,12,4,3

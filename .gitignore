@@ -60,6 +60,8 @@ build/
 # print-ready STLs in mechanical/baski/ and the full assembly STEP.
 C-Rover/mechanical/cikti/*
 !C-Rover/mechanical/cikti/rover_montaj.step
+C-Rover/kumanda/cikti/*
+!C-Rover/kumanda/cikti/kumanda_montaj.step
 
 # ─────────────────────────────────────────────
 # 5. PRICES
