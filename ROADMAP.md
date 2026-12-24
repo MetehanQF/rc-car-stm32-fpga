@@ -64,6 +64,9 @@ emergency stop that cuts both drivers in hardware.
   priority. Version A kept the last command when the link dropped; that has
   to change before the rover is first driven. Written and tested on a PC and in
   QEMU ([`C-Rover/firmware/stm32`](C-Rover/firmware/stm32/)), not yet on the board
+- [ ] ESP32 bridge and phone page for the new firmware. Written and tested on a
+  PC against the STM32 logic and in a browser
+  ([`C-Rover/firmware/esp32`](C-Rover/firmware/esp32/)), not yet on the board
 - [ ] Wire it, then measure the motor torque against what turning in place needs
 
 ### Stage 2 — obstacle avoidance 📐

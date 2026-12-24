@@ -582,7 +582,7 @@ static void test_phone(void)
     run(3000);
     phone.p.throttle = 1000;
     run(1000);
-    CHECK(still() && out.state == STATE_NO_LINK);
+    CHECK(still() && out.state == STATE_STOPPED);
 
     ready("phone while the controller is on");
     phone.on = true;
