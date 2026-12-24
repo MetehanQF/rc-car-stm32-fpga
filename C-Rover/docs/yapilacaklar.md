@@ -35,6 +35,9 @@ düzeltilecek ya da kontrol edilecek.
 - [x] Acil stop Gwest A5-01ZS oldu (22 mm, 40 mm mantar, kalıcı, çevirerek açılır, 1NC): kapakta 22,5 mm delik, x = -122
 - [ ] Gwest gelince kontak bloğunun ölçüsünü kontrol et (modelde Ø30 × 45 mm ayrıldı)
 - [x] Ön tampon: 3 VL53L1X yuvası (-30°, 0°, 30°), 2 × M2 vida, 6° yukarı eğik, konik pencere; boş ±60° delikleri kaldırıldı
+- [x] Ön tampon: köşelere 2 VL53L1X yuvası daha (±45°, yerden 66 mm). LiDAR 256 mm'den alçak engelleri, öndeki üç sensör de burnun yanını görmüyor; araç dönerken köşesini alçak bir engele sürtebiliyordu. Simülasyonda bu durumda 60 denemenin 14'ünde temas vardı, köşe sensörleriyle 0. Yuvalar y = 60 ve 85 vidalarının arasında, lambaların altında; tamponun dış ölçüsü, vidaları ve gövde değişmedi. Açı ±60° değil, çünkü orada koni çamurluğa çarpıyor; ±50°'de de ucuna değiyor
+- [x] rover.py artık her mesafe sensörünün görüş konisini araçla karşılaştırıyor; kapanan varsa GORUS KAPALI yazar
+- [ ] Köşe yuvası: baskıdan sonra kartı dene (kartla tavan arasında yaklaşık 1 mm var); vidalara arkadan, 45° açıyla ince tornavidayla ulaşılır
 - [x] Lamba yuvaları (prototip 03 için şimdiden): tamponlardaki 22 × 8 mm'lik boş yarıklar yerine her köşede 4 × Ø5,2 mm LED deliği (y = 58, 66, 74, 82; yerden 83 mm). 5 mm LED içeriden itilir, flanşı duvarda durur, kubbesi ~2 mm dışarı çıkar; gevşekse bir damla sıcak tutkal. Dıştan içe ön: sarı sinyal, beyaz, beyaz, 850 nm IR; arka: sarı sinyal, kırmızı, kırmızı, beyaz geri vites. Bağlantıları prototip 03'te ([prototip-03-plani.md](prototip-03-plani.md))
 - [x] Ön tampon vidaları 4 tane oldu (y = ±60, ±85); ortadaki vida orta sensörün içinden geçiyordu. Arkadaki orta vida da XT60 deliğine denk geliyordu, o da kaldırıldı
 - [x] Gövdenin ön duvarında sensör kabloları için delik (tamponun arkasında, görünmez)
@@ -93,7 +96,7 @@ Ayarlar: 3 duvar, %15 gyroid. Destek gereken parçalar: arka gövde (taban bindi
 ## Alınacaklar
 
 Elde var: TPU, KCD2 anahtar, dişi-dişi jumper, M2 ve M3 vidalar, kablolu XT60, 16 AWG kablo, Pi 5 kamera kablosu, 10 kΩ direnç.
-Sepette: 2 motor, PL-1999, 3 × VL53L1X, GY-87, QTR-8RC, XL4016.
+Sepette: 2 motor, PL-1999, 3 × VL53L1X (köşe yuvaları için 2 tane daha eklenecek), GY-87, QTR-8RC, XL4016.
 
 Fiyatlar repoda tutulmuyor: hardware/fiyatlar.csv'de, sadece bu bilgisayarda (BOM_fiyatli.xlsx ondan yazılır).
 
