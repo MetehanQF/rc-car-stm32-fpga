@@ -67,11 +67,11 @@ emergency stop that cuts both drivers in hardware.
 
 ### Stage 2 — obstacle avoidance 📐
 
-Stops and steers around obstacles ahead with 3 × VL53L1X time-of-flight
-sensors in the front bumper (−30°, 0°, 30°).
+Stops and steers around obstacles ahead with 5 × VL53L1X time-of-flight
+sensors in the front bumper (−45°, −30°, 0°, 30°, 45°).
 
 - [x] Sensor slots in the bumper, cable path into the hull
-- [ ] Sensors (in the basket), avoidance logic on the STM32
+- [ ] Sensors (three in the basket, two more needed), avoidance logic on the STM32
 
 ### Stage 3 — heading 📐
 

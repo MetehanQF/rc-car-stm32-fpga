@@ -19,7 +19,7 @@ Autonomy is added one stage at a time, each on a working car.
 | Stage | Adds | Sensors | Status |
 |---|---|---|---|
 | 1 — chassis | four-wheel skid steer, power, emergency stop | — | 🛠 hull test-printed, parts arriving |
-| 2 — obstacle avoidance | stops and steers around obstacles ahead | 3 × VL53L1X time-of-flight | 📐 mounts drawn |
+| 2 — obstacle avoidance | stops and steers around obstacles ahead | 5 × VL53L1X time-of-flight | 📐 mounts drawn |
 | 3 — heading | holds a heading without wheel encoders | GY-87 (MPU6050 + HMC5883L) | 📐 mount drawn |
 | 4 — line and lane following | follows a line close up, a lane further ahead | QTR-8RC, Camera Module 3 NoIR | 📐 mounts drawn, camera and Pi on hand |
 | 5 — mapping | 2D map and navigation | RPLIDAR C1 | 📐 mast drawn, LiDAR ordered |

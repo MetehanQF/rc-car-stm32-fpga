@@ -104,6 +104,6 @@ aşamaları için uygun; yavaş araç sensörlere tepki süresi bırakır.
    far/stop, IR / geri vites); bağlantıları prototip 03'te
    ([prototip-03-plani.md](prototip-03-plani.md)).
 
-Gereksinimden ayrılan yerler: ön tamponda 5 değil 3 VL53L1X yuvası var
-(−30°, 0°, 30°); IMU olarak GY-87 (MPU6050 + HMC5883L) seçildi; Pi 5 tek kart
+Gereksinimden ayrılan yerler: ön tamponda 5 VL53L1X yuvası var ama
+dıştakiler ±60° değil ±45° (±60°'de sensör kendi çamurluğunu görüyor); IMU olarak GY-87 (MPU6050 + HMC5883L) seçildi; Pi 5 tek kart
 değil, Waveshare Pi5 Module BOX-C'nin kartlarıyla birlikte kabine giriyor.
