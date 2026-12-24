@@ -161,8 +161,8 @@ static void wanted_speed(const drive_t *d, const sensors_t *s, int32_t *left, in
 static state_t current_state(const drive_t *d, bool emergency)
 {
     if (emergency) return STATE_EMERGENCY;
+    if (d->stop_latched) return STATE_STOPPED;          /* also with the controller gone: the phone cannot drive then */
     if (d->remote_source.alive) {
-        if (d->stop_latched) return STATE_STOPPED;
         if (d->locked) return STATE_WAITING;
         if (d->autonomous) return STATE_AUTONOMOUS;
         return d->remote.mode == MODE_ASSIST ? STATE_ASSISTED : STATE_MANUAL;

@@ -64,6 +64,7 @@ mechanical/      parametric CAD (CadQuery) and its outputs
 kumanda/         the handheld controller: kumanda.py (parametric CAD, clash and bed checks, renders),
                  baski/ print-ready STLs, gorseller/ views, cikti/kumanda_montaj.step
 hardware/        BOM.xlsx and bom.py, which writes it (rover and controller)
+firmware/esp32/  radio bridge and phone page; tested on a PC with the STM32 logic, not yet on the board
 firmware/stm32/  motor control, command priority and link watchdog; tested on a PC and in QEMU, not yet on the board
 docs/            requirements, the build checklist, the prototype 03 plan and the controller (in Turkish)
 ```

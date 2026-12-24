@@ -137,7 +137,8 @@ Yazarken netleştirilen kurallar (yukarıda açık kalan yerlerde güvenli taraf
 - **HIZ anahtarı otonomide üst sınırdır:** Pi'nin komutu sınırı aşarsa iki taraf aynı oranda küçülür.
 - **YARDIMLI modda mesafe sensörü yoksa** araç ileri gitmez; olmayan korumayı varmış gibi göstermez.
 - **Telefon,** kumanda hiç açılmamışken de kullanılabilir, ama önce onun da 0,5 saniye bırakılması gerekir.
-  Kumandadan STOP'a basılıp kumanda kapatıldıysa telefon sürmez.
+  Kumandadan STOP'a basılıp kumanda kapatıldıysa telefon sürmez; durum 6 değil 5 (DURDU) olur ki telefon nedenini
+  gösterebilsin.
 
 ## Ekran, ışık, titreşim, ses
 
