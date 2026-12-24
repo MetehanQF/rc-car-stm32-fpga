@@ -611,10 +611,15 @@ static void test_status(void)
     run(1000);
     char text[48], expected[48];
     d.status_sequence = 65535;
+    d.out.pi_alive = true;                                          /* the longest line there is */
     unsigned n = drive_status(&d, text);
-    snprintf(expected, sizeof expected, "S,65535,1,-1000,-1000,0*%04X\n", crc16("S,65535,1,-1000,-1000,0", 23));
+    snprintf(expected, sizeof expected, "S,65535,1,-1000,-1000,1,1000*%04X\n", crc16("S,65535,1,-1000,-1000,1,1000", 28));
     CHECK(n == strlen(expected) && !memcmp(text, expected, n) && d.status_sequence == 0);
     CHECK(n < 48);
+    key.p.speed = 0;
+    run(1000);
+    drive_status(&d, text);
+    CHECK(!strncmp(text, "S,0,1,-300,-300,0,300*", 22));
 }
 
 static void test_clock_wrap(void)

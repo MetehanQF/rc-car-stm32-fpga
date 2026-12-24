@@ -215,7 +215,8 @@ static char *put_number(char *p, int32_t v)
 
 unsigned drive_status(drive_t *d, char *text)
 {
-    const int32_t field[] = { d->status_sequence++, d->out.state, d->out.left, d->out.right, d->out.pi_alive };
+    const int32_t field[] = { d->status_sequence++, d->out.state, d->out.left, d->out.right, d->out.pi_alive,
+                              speed_limit(d->remote.speed) };     /* so the Pi can plan with it instead of being cut */
     char *p = text;
     *p++ = 'S';
     for (unsigned i = 0; i < sizeof field / sizeof *field; i++) {

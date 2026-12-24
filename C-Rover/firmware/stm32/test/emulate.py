@@ -112,7 +112,7 @@ def main():
             rover.run(1.2, pi=(400, -200))
             rover.run(0.3, pi=(400, -200), mode=2, speed=2)
             s = rover.run(1, pi=(400, -200), mode=2, speed=2, auto=True)
-            check('hands over to the Pi', s == dict(state=AUTONOMOUS, left=400, right=-200, pi=1), s)
+            check('hands over to the Pi', s == dict(state=AUTONOMOUS, left=400, right=-200, pi=1, limit=1000), s)
             check('Pi drives the timer', rover.compare_registers() == [1680, 0, 0, 840], rover.compare_registers())
             s = rover.run(1, mode=2, speed=2, auto=True)
             check('stops when the Pi goes quiet', s['state'] == MANUAL and s['left'] == s['right'] == 0, s)
