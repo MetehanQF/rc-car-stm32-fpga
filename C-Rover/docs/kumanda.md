@@ -100,11 +100,44 @@ araç için kabul edilemez. FPGA sürümündeki gibi davranılacak, birkaç ekle
   satır olarak iletir:
   `K,<sıra>,<sol_x>,<sol_y>,<sağ_x>,<sağ_y>,<anahtarlar>,<tuşlar>*<crc>\n`.
   Karışım (araba / tank) ve hız sınırı STM32'de yapılır, FPGA sürümündeki
-  `diff_mixer` gibi.
+  `diff_mixer` gibi. Satırların tam biçimi aşağıda.
 - **Rover → kumanda (10 Hz):** batarya gerilimi, durum (MANUEL / YARDIMLI /
   OTONOM / DURDU / BAĞLANTI YOK / ACİL STOP), üç ToF mesafesi, yön (IMU), Pi
   bağlı mı, sinyal gücü.
-- Eski `x,y` satırı yeni STM32 yazılımında kaldırılacak.
+- Eski `x,y` satırı yeni STM32 yazılımında yok.
+
+### STM32'nin seri satırları
+
+Yazılım: [`firmware/stm32`](../firmware/stm32/). Bütün satırlar `<harf>,<sayılar>*<crc>\n` biçiminde, 115200
+baud. CRC-16/CCITT-FALSE, `*`'dan önceki her karakter üzerinden, dört büyük onaltılık hane. Bir alanı eksik,
+fazla ya da sınır dışı olan satır tümüyle atılır.
+
+| Satır | Yön | Alanlar |
+|---|---|---|
+| `K` | kumanda (ESP32) → STM32 | sıra, sol_x, sol_y, sağ_x, sağ_y (−1000…1000; sağ ve yukarı artı), anahtarlar, tuşlar |
+| `T` | telefon sayfası (ESP32) → STM32 | sıra, gaz, direksiyon (−1000…1000), hız (0–2) |
+| `P` | Raspberry Pi → STM32 | sıra, sol, sağ (−1000…1000, tam hızın binde biri) |
+| `S` | STM32 → ESP32 ve Pi, 10 Hz | sıra, durum, sol, sağ, Pi bağlı mı (0/1) |
+
+- **Anahtarlar:** bit 0–1 HIZ (0 yavaş, 1 orta, 2 hızlı), 2 FAR, 3–4 MOD (0 MANUEL, 1 YARDIMLI, 2 OTONOM),
+  5 TANK, 6 OTONOM anahtarı, 7 STOP.
+- **Tuşlar:** bit 0 sol sinyal, 1 dörtlü, 2 korna, 3 sağ sinyal. (Lambalar gelene kadar kullanılmıyor.)
+- **Durum:** 0 bekliyor (çubukları bırak), 1 MANUEL, 2 YARDIMLI, 3 OTONOM, 4 telefon, 5 DURDU,
+  6 BAĞLANTI YOK, 7 ACİL STOP.
+- **Köprü bir satırı yalnızca bir kez iletir.** Aynı sıra numarası ikinci kez gelirse sayılmaz.
+
+Yazarken netleştirilen kurallar (yukarıda açık kalan yerlerde güvenli taraf seçildi):
+
+- **Kumanda kapanıp açılırsa** sıra numarası sıfırdan başlar. Bağlantı kopuk sayıldıktan sonra yeni numara
+  kabul edilir, ama ilk paket sadece başlangıcı belirler; ikincisi ondan ileri olmalıdır.
+- **STOP ve acil stop bırakılınca** da çubuklar 0,5 saniye ortada durmalı. "Ortada" ±60 demek (binde).
+- **Otonomi, OTONOM anahtarı açıldığı anda** her şey hazırsa başlar: MOD = OTONOM, kilit yok, Pi komut
+  gönderiyor. Biri eksikse anahtar kapatılıp yeniden açılmalı.
+- **Pi susarsa** (300 ms) araç durur ve otonomi bırakılır. Pi geri gelse de kendiliğinden sürmez.
+- **HIZ anahtarı otonomide üst sınırdır:** Pi'nin komutu sınırı aşarsa iki taraf aynı oranda küçülür.
+- **YARDIMLI modda mesafe sensörü yoksa** araç ileri gitmez; olmayan korumayı varmış gibi göstermez.
+- **Telefon,** kumanda hiç açılmamışken de kullanılabilir, ama önce onun da 0,5 saniye bırakılması gerekir.
+  Kumandadan STOP'a basılıp kumanda kapatıldıysa telefon sürmez.
 
 ## Ekran, ışık, titreşim, ses
 
