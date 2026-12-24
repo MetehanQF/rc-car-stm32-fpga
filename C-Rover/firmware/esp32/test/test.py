@@ -70,7 +70,7 @@ def rules(library):
     check('drives', car.wheels == (1000, 1000), car.wheels)
     told = [m for m in car.messages() if m[1][0] == 'S']
     check('the phone sees the state and the wheels, without a checksum',
-          told[-1][0] == 1 and told[-1][1].split(',')[2:] == ['4', '1000', '1000', '0'], told[-1])
+          told[-1][0] == 1 and told[-1][1].split(',')[2:] == ['4', '1000', '1000', '0', '300'], told[-1])
     check('ten reports a second', 13 <= len(told) <= 15, len(told))
     run(1, lambda: None)
     lines(car)
@@ -137,8 +137,8 @@ def rules(library):
     run(1000, rest)
 
     car.messages()
-    good = packet('S,7,4,12,-12,1').decode()
-    for bad in (good.replace('12', '13'), good[:-6] + '0000\n', 'S\n', '\n', '*0000\n', packet('X,7,4,12,-12,1').decode(),
+    good = packet('S,7,4,12,-12,1,300').decode()
+    for bad in (good.replace('12', '13'), good[:-6] + '0000\n', 'S\n', '\n', '*0000\n', packet('X,7,4,12,-12,1,300').decode(),
                 'S' * 500 + '\n'):
         car.c.host_stm32(False)
         car.c.host_from_stm32(bad.encode())
@@ -146,11 +146,11 @@ def rules(library):
         check(f'a damaged report is dropped {bad[:24]!r}', car.messages() == [], bad)
     car.c.host_from_stm32(good.encode())
     run(5, rest)
-    check('a good one is not', car.messages() == [(1, 'S,7,4,12,-12,1')])
-    longest = packet('S,65535,4,-1000,-1000,1').decode()
+    check('a good one is not', car.messages() == [(1, 'S,7,4,12,-12,1,300')])
+    longest = packet('S,65535,4,-1000,-1000,1,1000').decode()
     car.c.host_from_stm32(longest.encode())
     run(5, rest)
-    check('nor the longest one', car.messages() == [(1, 'S,65535,4,-1000,-1000,1')])
+    check('nor the longest one', car.messages() == [(1, 'S,65535,4,-1000,-1000,1,1000')])
     run(490, rest)
     check('no alarm yet', car.messages() == [])
     run(2010, rest)

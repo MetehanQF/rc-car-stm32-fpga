@@ -3,6 +3,7 @@ of the handheld controller. For the first tests on the bench, wheels off the gro
 
     python3 tools/send.py /dev/ttyUSB0 --throttle 300 --seconds 3
     python3 tools/send.py /dev/ttyUSB0 --throttle 300 --seconds 3 --drop      # stop sending while driving
+    python3 tools/send.py /dev/ttyUSB0 --auto --seconds 10                    # let the Raspberry Pi drive
 
 It lets the sticks rest for a second, drives, lets go again, and prints what the rover reports."""
 import argparse
@@ -34,12 +35,11 @@ def controller(sequence, throttle=0, steering=0, speed=0, mode=0, auto=False, st
 
 
 def status(line):
-    """{state, left, right, pi} from an S line, or None."""
+    """{state, left, right, pi, limit} from an S line, or None."""
     body, star, crc = line.strip().partition(b'*')
     if not star or not body.startswith(b'S,') or crc != b'%04X' % crc16(body):
         return None
-    _, _, state, left, right, pi = body.split(b',')
-    return dict(state=int(state), left=int(left), right=int(right), pi=int(pi))
+    return dict(zip(('state', 'left', 'right', 'pi', 'limit'), map(int, body.split(b',')[2:])))
 
 
 def main():
@@ -50,6 +50,7 @@ def main():
     p.add_argument('--speed', type=int, default=0, choices=(0, 1, 2), help='0 slow (30%%), 1 medium, 2 fast')
     p.add_argument('--seconds', type=float, default=2)
     p.add_argument('--drop', action='store_true', help='go silent instead of letting go of the sticks')
+    p.add_argument('--auto', action='store_true', help='mode AUTO and the autonomy switch on, sticks in the middle')
     a = p.parse_args()
 
     port = os.open(a.port, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
@@ -62,7 +63,8 @@ def main():
     while (t := time.monotonic() - began) < a.seconds + 2.5:
         driving = 1 <= t < 1 + a.seconds
         if not (a.drop and t >= 1 + a.seconds):
-            os.write(port, controller(sequence, a.throttle * driving, a.steering * driving, a.speed))
+            handed = a.auto and driving
+            os.write(port, controller(sequence, a.throttle * driving, a.steering * driving, a.speed, 2 * handed, handed))
             sequence += 1
         try:
             received += os.read(port, 1000)

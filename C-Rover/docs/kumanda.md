@@ -117,7 +117,7 @@ fazla ya da sınır dışı olan satır tümüyle atılır.
 | `K` | kumanda (ESP32) → STM32 | sıra, sol_x, sol_y, sağ_x, sağ_y (−1000…1000; sağ ve yukarı artı), anahtarlar, tuşlar |
 | `T` | telefon sayfası (ESP32) → STM32 | sıra, gaz, direksiyon (−1000…1000), hız (0–2) |
 | `P` | Raspberry Pi → STM32 | sıra, sol, sağ (−1000…1000, tam hızın binde biri) |
-| `S` | STM32 → ESP32 ve Pi, 10 Hz | sıra, durum, sol, sağ, Pi bağlı mı (0/1) |
+| `S` | STM32 → ESP32 ve Pi, 10 Hz | sıra, durum, sol, sağ, Pi bağlı mı (0/1), kumandanın hız sınırı (300, 600, 1000) |
 
 - **Anahtarlar:** bit 0–1 HIZ (0 yavaş, 1 orta, 2 hızlı), 2 FAR, 3–4 MOD (0 MANUEL, 1 YARDIMLI, 2 OTONOM),
   5 TANK, 6 OTONOM anahtarı, 7 STOP.

@@ -35,7 +35,7 @@ make flash      # karta yazar (st-flash)
 | PC6 / PB5 | sol BTS7960 RPWM / LPWM (ileri / geri), 20 kHz |
 | PB0 / PB1 | sağ BTS7960 RPWM / LPWM |
 | PA2 / PA3 | ESP32 radyo köprüsü, TX / RX, 115200 |
-| PD8 / PD9 | Raspberry Pi, TX / RX, 115200, 3,3 V |
+| PD8 / PD9 | Raspberry Pi 5, TX → GPIO15 (pin 10) / RX ← GPIO14 (pin 8), 115200, 3,3 V; GND ortak |
 | PD1 | sürücülerin EN hattı (acil stopun arkasından okunur) |
 | PD12–15 | karttaki LED'ler: yeşil bağlantı, turuncu otonom, kırmızı durdu, mavi Pi |
 
@@ -56,6 +56,15 @@ Motor ve radyo pinleri prototip 01 ile aynı.
 4. `--drop` ekle: gönderme kesilince tekerlekler yarım saniye içinde durmalı.
 5. Dönerken acil stopa bas: tekerlekler hemen durmalı ve bıraktıktan sonra kendiliğinden dönmemeli.
 6. Kartın reset düğmesine sürerken bas: motorlar durmalı, çubuklar bırakılmadan geri gelmemeli.
+
+### Raspberry Pi bağlantısı (yukarıdakiler bittikten sonra, yine tekerlekler havada)
+
+1. Pi'de `/boot/firmware/config.txt`'ye `dtparam=uart0=on` ekle ve yeniden başlat; `/dev/ttyAMA0` görünmeli.
+2. Pi'de otonomi klasöründe `python3 -m rover.stm32 /dev/ttyAMA0`: STM32'nin durumunu yazmalı, mavi LED yanmalı.
+3. Aynı komuta `--left 0.2 --right 0.2` ekle. Tekerlekler **dönmemeli**: otonomi anahtarı açık değil.
+4. İkinci pencerede kumandanın yerine `python3 tools/send.py /dev/ttyUSB0 --auto --seconds 10`: şimdi dönmeli.
+5. Dönerken ilk programı Ctrl-C ile kapat: tekerlekler yarım saniye içinde durmalı, program yeniden açılınca
+   kendiliğinden dönmemeli.
 
 ## Emülatörün göstermedikleri
 

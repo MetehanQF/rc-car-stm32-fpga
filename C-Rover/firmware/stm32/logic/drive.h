@@ -70,7 +70,7 @@ void drive_radio_byte(drive_t *d, uint8_t byte, uint32_t now);
 void drive_pi_byte(drive_t *d, uint8_t byte, uint32_t now);
 output_t drive_step(drive_t *d, const sensors_t *sensors, uint32_t now);    /* every 2..20 ms */
 
-/* S,<sequence>,<state>,<left>,<right>,<pi alive>*<crc>\n ; returns the length. `text` holds 48 bytes. */
+/* S,<sequence>,<state>,<left>,<right>,<pi alive>,<speed limit>*<crc>\n ; returns the length. `text` holds 48 bytes. */
 unsigned drive_status(drive_t *d, char *text);
 
 #endif
