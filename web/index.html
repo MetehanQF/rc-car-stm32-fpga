@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rover simülatörü</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <section class="stage">
+    <canvas id="view" aria-label="Oda haritası. Hedef vermek için tıkla."></canvas>
+    <p id="hint" class="hint">Rover'ın gitmesini istediğin yere tıkla.</p>
+    <p id="offline" class="hint offline" hidden>Simülatörle bağlantı koptu. Yeniden bağlanılıyor…</p>
+  </section>
+
+  <aside>
+    <header>
+      <h1>Rover simülatörü</h1>
+      <p id="state" class="state" role="status">Bağlanıyor</p>
+      <p id="detail" class="detail"></p>
+    </header>
+
+    <div class="group" role="group" aria-label="Tıklayınca ne olsun">
+      <span class="label">Tıklayınca</span>
+      <div class="segments" id="tools">
+        <button data-tool="goal" aria-pressed="true">Hedef ver</button>
+        <button data-tool="tall" aria-pressed="false">Kutu koy</button>
+        <button data-tool="low" aria-pressed="false">Alçak kutu koy</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="stop">Dur</button>
+      <button id="room">Yeni oda</button>
+    </div>
+
+    <dl>
+      <div><dt>Hedefe kalan yol</dt><dd id="left">–</dd></div>
+      <div><dt>Hız</dt><dd id="speed">–</dd></div>
+      <div><dt>Gidilen yol</dt><dd id="driven">–</dd></div>
+      <div><dt>Konum hatası</dt><dd id="error">–</dd></div>
+      <div><dt>Harita eşleşmesi</dt><dd id="quality">–</dd></div>
+      <div><dt>Çarpma</dt><dd id="collisions">–</dd></div>
+      <div><dt>Ön sensörler (sol, orta, sağ)</dt><dd id="tof">–</dd></div>
+    </dl>
+
+    <div class="group">
+      <span class="label">Görünüm</span>
+      <label><input type="checkbox" id="showRoom" checked> Gerçek oda</label>
+      <label><input type="checkbox" id="showScan" checked> LiDAR noktaları</label>
+    </div>
+
+    <div class="group">
+      <span class="label">Simülasyon hızı</span>
+      <div class="segments" id="speeds">
+        <button data-speed="1" aria-pressed="true">1×</button>
+        <button data-speed="2" aria-pressed="false">2×</button>
+      </div>
+    </div>
+
+    <ul class="legend">
+      <li><i class="k-wall"></i>LiDAR'ın gördüğü yüzey</li>
+      <li><i class="k-low"></i>Alçak engel (yalnızca ön sensörler görür)</li>
+      <li><i class="k-room"></i>Gerçek oda (rover bunu bilmez)</li>
+      <li><i class="k-path"></i>Seçilen yol</li>
+    </ul>
+    <p class="foot" id="foot"></p>
+  </aside>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
