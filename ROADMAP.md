@@ -62,7 +62,8 @@ emergency stop that cuts both drivers in hardware.
 - [ ] Print the second hull, wheels, bumpers, fenders, lid and cabin
 - [ ] STM32 firmware for the rover: a 300 ms link watchdog and command
   priority. Version A kept the last command when the link dropped; that has
-  to change before the rover is first driven
+  to change before the rover is first driven. Written and tested on a PC and in
+  QEMU ([`C-Rover/firmware/stm32`](C-Rover/firmware/stm32/)), not yet on the board
 - [ ] Wire it, then measure the motor torque against what turning in place needs
 
 ### Stage 2 — obstacle avoidance 📐

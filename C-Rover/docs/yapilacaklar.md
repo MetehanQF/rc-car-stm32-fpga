@@ -110,7 +110,10 @@ Fiyatlar repoda tutulmuyor: hardware/fiyatlar.csv'de, sadece bu bilgisayarda (BO
 - [ ] Pi kitini tepsiye bağla: boştaki M3 deliklerinden tepsinin taban çerçevesine işaretle, 2,5 mm del, M3 vidala. Delik çerçeveye denk gelmezse kablo bağı ya da cırt bant uçlardaki halkalardan geçer
 - [ ] Pi kiti gücü: XL4016'yı 5,1 V'a ayarla, iki teli kapakta kitin hemen arkasındaki delikten çıkarıp kitin arka kenarındaki vidalı klemense bağla (USB-C kablosu gerekmez; tepsinin arka duvarı orada açık). Güç kaynağı USB-PD konuşmadığı için /boot/firmware/config.txt'ye usb_max_current_enable=1 ekle, yoksa Pi USB portlarının akımını kısar (LiDAR USB'den beslenir)
 - [ ] Acil stop bağlantısı: küçük buton motor akımını taşıyamaz. NC kontağı iki BTS7960'ın R_EN ve L_EN hattına seri bağla (5 V → buton → EN'ler, EN'lerden GND'ye 10 kΩ). Basınca iki sürücü de anında durur; STM32 aynı hattı bir girişten okur
-- [ ] STM32 yazılımı: [kumanda.md](kumanda.md)'deki öncelik sırası ve bağlantı bekçisi (300 ms'de dur, dörtlüler, çubuklar ortaya gelmeden kalkma yok). Eski sürüm bağlantı kopunca son komutu uyguluyordu; rover'ı ilk sürmeden önce bu yapılmalı
+- [ ] STM32 yazılımı: yazıldı ([`firmware/stm32`](../firmware/stm32/)), kartta denenmedi. [kumanda.md](kumanda.md)'deki öncelik sırası ve bağlantı bekçisi (300 ms'de dur, çubuklar ortaya gelmeden kalkma yok); dörtlüler lambalarla gelecek. İlk deneme adımları README'sinde. Eski sürüm bağlantı kopunca son komutu uyguluyordu; rover'ı ilk sürmeden önce bu yapılmalı
+- [ ] ESP32 radyo köprüsü: yeni STM32 yazılımı eski `x,y` satırını anlamaz. Köprü `K` ve `T` satırlarını göndermeli; o yazılana kadar araç yalnız `tools/send.py` ile sürülebilir
+- [ ] STM32 ile sürücüler arasındaki dört PWM hattına GND'ye 10 kΩ koy: STM32 açılırken ve sıfırlanırken pinleri boşta kalıyor
+- [ ] EN hattını STM32'nin PD1 pinine bağla (acil stop okuması)
 - [ ] Kumanda: ekran ve S3 ölçüleri çizimlerden alındı. Joystick gelince panelin altındaki derinliğini ölç (36 mm'yi geçmemeli) ve vida karesinin 32,5 mm olduğunu doğrula; sonra ön kabuğu bas
 - [ ] Sensörlerin pinlerini lehimle: VL53L1X ve QTR-8RC başlıksız gelir; tamponun içinde yer dar, kabloları doğrudan karta lehimle
 - [ ] Enkoderli JGB37 60 rpm için Direnc.net stok takibi (3. aşama)
