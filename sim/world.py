@@ -1,0 +1,117 @@
+"""Rooms: line segments, each tall (the LiDAR sees it) or low (only the ToF sensors and the bumper do)."""
+import numpy as np
+from scipy.ndimage import distance_transform_edt, label
+
+
+def box(cx, cy, w, h, angle=0.0):
+    c, s = np.cos(angle), np.sin(angle)
+    p = np.array([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)])
+    return p @ np.array([[c, s], [-s, c]]) + (cx, cy)
+
+
+class World:
+    def __init__(self, width, height):
+        self.width, self.height = width, height
+        self.shapes = []                                   # (polygon, is_low)
+        self.add(np.array([(0, 0), (width, 0), (width, height), (0, height)], float))
+
+    def add(self, polygon, low=False):
+        self.shapes.append((np.asarray(polygon, float), low))
+        a = np.concatenate([p for p, _ in self.shapes])
+        b = np.concatenate([np.roll(p, -1, 0) for p, _ in self.shapes])
+        self.a, self.d = a, b - a
+        self.low = np.concatenate([np.full(len(p), l) for p, l in self.shapes])
+        self._tall = (self.a[~self.low], self.d[~self.low])
+
+    def cast(self, origins, angles, low=False):
+        """Distance along each ray to the nearest segment; low=True also sees low obstacles."""
+        a, d = (self.a, self.d) if low else self._tall
+        ux, uy = np.cos(angles)[:, None], np.sin(angles)[:, None]
+        ox, oy = a[:, 0] - origins[:, :1], a[:, 1] - origins[:, 1:]
+        den = ux * d[:, 1] - uy * d[:, 0]
+        with np.errstate(divide='ignore', invalid='ignore'):
+            r = (ox * d[:, 1] - oy * d[:, 0]) / den
+            s = (ox * uy - oy * ux) / den
+        r = np.where((r >= 0) & (s >= -1e-9) & (s <= 1 + 1e-9), r, np.inf)
+        return r.min(1)
+
+    def hits_box(self, pose, half_l, half_w):
+        """Does any segment cut the vehicle's rectangle? (Liang-Barsky, exact)"""
+        c, s = np.cos(pose[2]), np.sin(pose[2])
+        p = self.a - pose[:2]
+        ax, ay = c * p[:, 0] + s * p[:, 1], -s * p[:, 0] + c * p[:, 1]
+        dx, dy = c * self.d[:, 0] + s * self.d[:, 1], -s * self.d[:, 0] + c * self.d[:, 1]
+        t0, t1 = np.zeros(len(ax)), np.ones(len(ax))
+        for start, delta, half in ((ax, dx, half_l), (ay, dy, half_w)):
+            flat = np.abs(delta) < 1e-12
+            safe = np.where(flat, 1, delta)
+            u, v = (-half - start) / safe, (half - start) / safe
+            t0 = np.maximum(t0, np.where(flat, np.where(np.abs(start) < half, 0, 2), np.minimum(u, v)))
+            t1 = np.minimum(t1, np.where(flat, 1, np.maximum(u, v)))
+        return bool((t0 < t1).any())
+
+    def clearance_map(self, res=0.05):
+        """True distance to the nearest obstacle on a grid over the room (0 inside obstacles)."""
+        x, y = np.meshgrid(np.arange(res / 2, self.width, res), np.arange(res / 2, self.height, res))
+        pts = np.stack([x, y], -1).reshape(-1, 2)
+        best = np.full(len(pts), np.inf)
+        for a, d in zip(self.a, self.d):
+            t = np.clip(((pts - a) @ d) / (d @ d), 0, 1)
+            best = np.minimum(best, np.hypot(*(pts - a - t[:, None] * d).T))
+        for poly, _ in self.shapes[1:]:
+            e = np.roll(poly, -1, 0) - poly
+            rel = pts[:, None] - poly
+            side = e[:, 0] * rel[..., 1] - e[:, 1] * rel[..., 0]
+            best[(side > 0).all(1) | (side < 0).all(1)] = 0
+        return best.reshape(x.shape)
+
+
+def random_room(seed):
+    """A room with furniture, a start pose and a goal. The goal is certain to be reachable: a gap of at
+    least 60 cm leads to it, checked on the true room, which the rover never sees."""
+    rng = np.random.default_rng(seed)
+    while True:
+        w, h = rng.uniform(5, 8.5), rng.uniform(4, 6.5)
+        world = World(w, h)
+        if rng.random() < 0.65:                                          # inner wall with a doorway
+            x, door = rng.uniform(0.35, 0.65) * w, rng.uniform(0.8, 1.1)
+            y = rng.uniform(0.3, h - door - 0.3)
+            world.add(box(x, y / 2, 0.1, y))
+            world.add(box(x, (y + door + h) / 2, 0.1, h - y - door))
+        for _ in range(rng.integers(3, 7)):                              # cupboards, sofas, boxes
+            world.add(box(rng.uniform(0, w), rng.uniform(0, h), rng.uniform(0.3, 1.4), rng.uniform(0.3, 0.7),
+                          rng.choice([0, np.pi / 2, rng.uniform(0, np.pi)])))
+        for _ in range(rng.integers(0, 3)):                              # tables: four thin legs
+            cx, cy, a = rng.uniform(0.8, w - 0.8), rng.uniform(0.8, h - 0.8), rng.uniform(0, np.pi)
+            for leg in box(cx, cy, rng.uniform(0.9, 1.4), rng.uniform(0.75, 0.9), a):
+                world.add(box(*leg, 0.04, 0.04, a))
+        for _ in range(rng.integers(1, 4)):                              # low things on the floor
+            world.add(box(rng.uniform(0.3, w - 0.3), rng.uniform(0.3, h - 0.3), rng.uniform(0.15, 0.5),
+                          rng.uniform(0.12, 0.35), rng.uniform(0, np.pi)), low=True)
+        clear = world.clearance_map()
+        zones, _ = label(clear > 0.30)
+        spots = np.argwhere(clear > 0.36)
+        if len(spots) < 50:
+            continue
+        for _ in range(40):
+            s, g = spots[rng.integers(len(spots), size=2)]
+            if zones[s[0], s[1]] == zones[g[0], g[1]] and np.hypot(*(s - g)) * 0.05 > min(3.0, 0.45 * w):
+                start = np.array([(s[1] + .5) * .05, (s[0] + .5) * .05, rng.uniform(-np.pi, np.pi)])
+                return world, start, np.array([(g[1] + .5) * .05, (g[0] + .5) * .05])
+
+
+def drop_in_the_way(world, pose, goal, route, low, rng):
+    """Puts a box on or right beside the route ahead of the rover, if a 60 cm wide way to the goal is left. True if it did."""
+    ahead = [p for p in route if np.hypot(*(p - pose[:2])) > 0.65 and np.hypot(*(p - goal)) > 0.6]
+    for _ in range(20 if len(ahead) else 0):
+        at = ahead[rng.integers(len(ahead))] + rng.uniform(-0.25, 0.25, 2)
+        world.add(box(*at, rng.uniform(0.15, 0.45), rng.uniform(0.12, 0.35), rng.uniform(0, np.pi)), low)
+        zones, _ = label(world.clearance_map() > 0.30)
+        cell = lambda p: zones[int(p[1] / 0.05), int(p[0] / 0.05)]
+        if cell(pose) and cell(pose) == cell(goal):
+            return True
+        shapes = world.shapes[1:-1]
+        World.__init__(world, world.width, world.height)
+        for polygon, was_low in shapes:
+            world.add(polygon, was_low)
+    return False
