@@ -1,45 +1,77 @@
-# Rover simülatörü
+# Rover: otonomi, kontrol paneli ve simülatör
 
-Prototip 02'nin (`rc-car-stm32-fpga/C-Rover`) otonom sürüş yazılımı ve onu araç bitmeden deneyebileceğin
-sanal bir oda. Rover bilmediği bir odada haritayı kendisi çıkarır, konumunu bulur ve tıkladığın yere gider.
+Prototip 02'nin (`rc-car-stm32-fpga/C-Rover`) Raspberry Pi'sinde çalışacak yazılım ve onu araç bitmeden deneyen sanal
+araç. Rover bilmediği bir odada haritayı kendisi çıkarır, konumunu bulur ve panelde gösterdiğin yere gider.
 
-## Çalıştırma
+Durum: simülasyonda denendi, **araçta denenmedi.**
+
+## Bilgisayarda dene
 
 ```bash
-python3 run.py
+python3 virtual.py
 ```
 
-Sonra tarayıcıda <http://127.0.0.1:8090> adresini aç. `numpy` ve `scipy` gerekir (bu Pi'de kurulu).
-Başka cihazdan açmak için `--host` ile Pi'nin adresini ver. Sayfada parola yoktur; o ağdaki herkes açabilir.
+İki adres yazar:
 
-Hedef vermek için haritaya tıkla. Yol üstüne kutu koyarsan rover yolunu yeniden hesaplar.
+- <http://127.0.0.1:8091>: **kontrol paneli**, araçtakinin aynısı. Harita, kamera, sensörler, hedef verme, DUR.
+- <http://127.0.0.1:8092>: **sanal oda ve kumanda.** Aracın gerçek yeri, kumandanın anahtarları, önüne kutu bırakma,
+  sensör ve kablo bozma.
+
+Araçta çalışacak program (`drive.py`) burada **olduğu gibi** çalışır. Karşısında gerçek seri portlar gibi davranan sanal
+bir araç vardır: STM32'nin gerçek programı, LiDAR'ın kendi protokolünü konuşan sahtesi, sahte sensörler ve kamera.
+
+Yalnız otonomiyi izlemek için eski sade ekran da duruyor: `python3 run.py`, sonra <http://127.0.0.1:8090>.
+
+Gerekenler: `numpy`, `scipy`; sanal araç için ayrıca `gcc`, `Pillow` ve `~/rc-car-stm32-fpga` (yeri başkaysa
+`STM32_FIRMWARE`). STM32 kodu orada açık olan daldan derlenir; sensörleri olan bir dal gerekir (`rover-sensors` ya da
+sonrası).
+
+## Araçta çalıştır
+
+1. Seri hattı aç ve STM32'yi dene: `C-Rover/firmware/stm32/README.md`.
+2. LiDAR'ı tek başına dene. Dört yöndeki en yakın mesafeleri yazar; önüne geçince `front` küçülmeli:
+   `python3 -m rover.lidar /dev/ttyUSB0`
+3. Panele parola ver: `python3 -m panel.access`. Parola yoksa program açılmaz.
+4. `python3 drive.py --stm32 /dev/ttyAMA0 --lidar /dev/ttyUSB0`
+5. Kendiliğinden açılması için `deploy/rover.service`.
+
+Panel yalnız Pi'nin kendisini dinler (`127.0.0.1:8091`). Dışarıdan Cloudflare tüneliyle açılır.
+
+### Panel neyi yapar, neyi yapamaz
+
+- **Tek başına aracı süremez.** Hedef verilse de STM32, otonomiye ancak kumanda açık, MOD = OTONOM ve OTONOM anahtarı
+  açıkken izin verir. Kumandayı tutan kişi her an çubukla ya da STOP'la araya girer.
+- **DUR** hedefi iptal eder. Acil stopun yerini tutmaz: internet kesilirse çalışmaz.
+- Beş dakika boyunca sürme izni verilmeyen hedef silinir; anahtar saatler sonra açılınca araç eski hedefe gitmez.
+- İnternetten çubukla sürüş yoktur. Gecikme ve kopma yüzünden güvenli değil; elle sürüş kumandada ve telefon sayfasında.
+- Kamera yalnız biri bakarken çalışır.
+- Beş yanlış paroladan sonra o adres bir dakika bekler. Oturum yedi gün ya da program yeniden başlayana kadar sürer.
 
 ## Klasörler
 
 | Klasör | İçinde ne var | Araca gider mi |
 |---|---|---|
-| `rover/` | haritalama, konum bulma, rota, direksiyon | evet, olduğu gibi |
-| `sim/` | oda, araç fiziği, sahte sensörler | hayır |
-| `web/` | tarayıcı ekranı | hayır |
+| `rover/` | haritalama, konum bulma, rota, direksiyon; STM32, LiDAR ve kamera bağlantıları | evet |
+| `panel/` | kontrol paneli ve girişi | evet |
+| `drive.py`, `deploy/` | araçtaki program ve servisi | evet |
+| `sim/`, `virtual.py` | oda, araç fiziği, sahte sensörler, sanal araç | hayır |
+| `web/`, `run.py` | sade simülatör ekranı | hayır |
 
-`rover/` simülatörden hiçbir şey kullanmaz; bunu bir test denetler. STM32 bağlantısı hazır (`rover/stm32.py`).
-Gerçek araçta geriye, LiDAR, jiroskop ve ToF ölçümlerini `rover/interface.py`'deki fonksiyonlara veren sürücü kalıyor.
+`rover/` simülatörden hiçbir şey kullanmaz; bunu bir test denetler.
 
 ## STM32 bağlantısı
 
-Pi, saniyede 50 kez sol ve sağ hızı seri hattan gönderir; STM32 durumunu 10 kez geri bildirir. **Son söz
-STM32'nindir:** otonomi yalnız kumanda açık, MOD = OTONOM ve otonomi anahtarı açılmışken sürer.
+Pi, saniyede 50 kez sol ve sağ hızı seri hattan gönderir. STM32 durumunu, jiroskopu ve beş mesafeyi geri gönderir. **Son
+söz STM32'nindir:** otonomi yalnız kumanda açık, MOD = OTONOM ve otonomi anahtarı açılmışken sürer.
 
 - **Başkası sürerken** otonomi "dur" gönderir, hedefi saklar ve nerede olduğunu izlemeyi sürdürür. Sıra yine ona
   gelince (anahtar kapatılıp açılınca) kaldığı yerden devam eder.
 - **Hız anahtarı** otonomiye bildirilir; rota baştan o hıza göre çizilir.
 - **Pi programı takılırsa** hatta hiçbir şey gitmez, STM32 300 ms sonra durdurur.
-- **LiDAR, jiroskop ya da ToF 0,3 saniye susarsa** otonomi durur, ölçümler gelince kendiliğinden sürdürür.
+- **LiDAR, jiroskop ya da bir mesafe sensörü 0,3 saniye susarsa** otonomi durur, ölçümler gelince kendiliğinden sürdürür.
+- **Kablo ya da USB çıkarsa** port saniyede bir yeniden açılmaya çalışılır.
 
-Bu bilgisayarda STM32'nin gerçek sürüş koduyla denenir. Kod `~/rc-car-stm32-fpga`'dan derlenir (`gcc` gerekir; yeri
-başkaysa `STM32_LOGIC`). Durum satırında hız sınırı olmayan eski STM32 sürümüyle çalışmaz.
-
-Kabloyla ilk deneme adımları orada, `C-Rover/firmware/stm32/README.md` içinde.
+Kabloyla ilk deneme adımları `C-Rover/firmware/stm32/README.md` içinde.
 
 ## Nasıl çalışıyor
 
@@ -62,6 +94,8 @@ Kabloyla ilk deneme adımları orada, `C-Rover/firmware/stm32/README.md` içinde
 ```bash
 python3 test.py
 ```
+
+Panel gerçek bir tarayıcıda da sınanır (`browser.py`, `node` ve `playwright-core` gerekir).
 
 ```bash
 python3 bench.py 60
@@ -112,14 +146,14 @@ görmez. Rover dönerken köşesini oradaki alçak bir engele sürtebilir. `corn
 | ±45° çifti eklenince, düz sürüş | 0 / 60 |
 | ±50° çifti eklenince, düz sürüş | 2 / 60 |
 
-±45° yuvaları `~/rc-car-stm32-fpga` kopyasındaki tampona çizildi. ±60° olmuyor: CAD'e göre sensör orada kendi
-çamurluğunu görüyor. `rover/params.py` hâlâ üç sensöre göre; iki sensör daha takılınca `TOF` listesine
-(±45°, x 0,163, y ±0,074) ve `autonomy.py`'deki `TOF_STOP`'a eklenmeli.
+±60° olmuyor: CAD'e göre sensör orada kendi çamurluğunu görüyor. ±45° yuvaları tampona çizildi, `rover/params.py` beş
+sensöre göre. Köşedekiler takılana kadar oradaki `FITTED = (1, 2, 3)` yapılmalı; yoksa otonomi eksik sensör yüzünden sürmez.
 
 ## Simülasyonun göstermediği şeyler
 
 - Oda iki boyutlu. Eşik, halı, kablo ve masa tablası gibi şeyler yok.
 - İnsan gibi kendi hareket eden engel yok; engeller sonradan eklenebilir ama yerinde durur.
 - Cam, ayna ve LiDAR'ı yutan siyah yüzeyler yok.
-- Kamera, çizgi takibi, pusula ve kumanda (elle müdahale, ölü adam anahtarı) yok.
+- Gerçek seri hat gürültüsü, USB kopmaları, kameranın gerçek görüntüsü ve internet gecikmesi yok.
+- Çizgi takibi ve pusula yok.
 - Alçak engeller yalnızca önden görülür. Rover bu yüzden yalnızca sıkışınca ve az önce geçtiği yerden geri gider.

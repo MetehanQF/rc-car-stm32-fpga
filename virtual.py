@@ -1,0 +1,43 @@
+"""A virtual car and the car's real program: python3 virtual.py, then open the two addresses it prints.
+
+drive.py runs unchanged; the STM32's program, the LiDAR, the sensors and the camera at the other end of its serial
+ports are models in a made-up room."""
+import argparse
+import os
+import shlex
+import signal
+import subprocess
+import sys
+import tempfile
+
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
+from sim.virtual import VirtualCar, serve
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--port', type=int, default=8091, help='the control panel')
+    p.add_argument('--remote-port', type=int, default=8092, help='the page with the controller and the true room')
+    p.add_argument('--room', type=int, default=7)
+    p.add_argument('--password', action='store_true', help='ask for the password in the panel, as on the car')
+    a = p.parse_args()
+    signal.signal(signal.SIGTERM, lambda *_: exit(0))
+    with tempfile.TemporaryDirectory() as folder:
+        car = VirtualCar(folder, a.room)
+        serve(car, a.remote_port)
+        program = subprocess.Popen([sys.executable, 'drive.py', '--stm32', f'{folder}/stm32', '--lidar', f'{folder}/lidar',
+                                    '--camera', shlex.join([sys.executable, '-m', 'sim.watch', f'{folder}/camera']),
+                                    '--port', str(a.port), *([] if a.password else ['--no-password'])],
+                                   cwd=os.path.dirname(os.path.abspath(__file__)))
+        print(f'Sanal oda ve kumanda: http://127.0.0.1:{a.remote_port}', flush=True)
+        try:
+            program.wait()
+        finally:
+            program.terminate()
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass
