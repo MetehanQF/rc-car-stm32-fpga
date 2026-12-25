@@ -306,15 +306,15 @@ class Driving(unittest.TestCase):
         for dead in ({GYRO}, {0}, {2}, 'LiDAR'):
             self.setUp()
             self.under_way()
-            x, works = self.sim.vehicle.pose[0], self.autonomy.on_scan
+            x = self.sim.vehicle.pose[0]
             if dead == 'LiDAR':
-                self.autonomy.on_scan = lambda scan: None
+                self.sim.laser.unplugged = True
             else:
                 self.board.broken = dead
             self.drive(1.5)
             self.assertLess(self.sim.vehicle.pose[0] - x, 0.30, dead)
             self.assert_still(10)                           # caution for unchecked floor alone gives up after 7 s
-            self.board.broken, self.autonomy.on_scan = set(), works      # it is back: the switch was on all the time
+            self.board.broken, self.sim.laser.unplugged = set(), False   # it is back: the switch was on all the time
             self.assert_arrives()
 
 

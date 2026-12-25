@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanal oda ve kumanda</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --bg: #0b0a10; --surface: #14121c; --surface-2: #1f1b2c; --border: #2a2639; --text: #eeebf7; --muted: #a59fba; --accent: #a78bfa; --low: #fbbf24; --bad: #f87171; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 15px/1.5 "Inter", system-ui, sans-serif; display: grid; grid-template-columns: minmax(0, 1fr) 320px; height: 100dvh; }
+canvas { width: 100%; height: 100%; min-height: 50dvh; display: block; }
+aside { background: var(--surface); border-left: 1px solid var(--border); padding: 18px; overflow-y: auto; display: grid; gap: 18px; align-content: start; }
+h1 { font-size: 18px; } h2 { font-size: 14px; margin-bottom: 6px; }
+p { color: var(--muted); }
+label { display: flex; align-items: center; gap: 10px; min-height: 34px; }
+input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
+button, select { font: inherit; color: var(--text); background: transparent; border: 1px solid var(--border); border-radius: 8px; min-height: 40px; padding: 6px 12px; cursor: pointer; }
+button:hover { background: var(--surface-2); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pad { display: grid; grid-template-columns: repeat(3, 56px); gap: 6px; }
+.bad { color: var(--bad); }
+@media (max-width: 760px) { body { display: block; height: auto; } canvas { height: 50dvh; } aside { border: 0; } }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Gerçek oda, yukarıdan"></canvas>
+<aside>
+  <div><h1>Sanal oda ve kumanda</h1><p id="facts"></p></div>
+  <section><h2>Kumanda</h2>
+    <label><input type="checkbox" id="on"> Kumanda açık</label>
+    <label><input type="checkbox" id="auto"> OTONOM anahtarı</label>
+    <label><input type="checkbox" id="stop"> STOP basılı</label>
+    <label>Hız <select id="speed"><option value="0">yavaş</option><option value="1">orta</option><option value="2">hızlı</option></select></label>
+    <p>Çubuklar (basılı tut)</p>
+    <div class="pad"><span></span><button data-stick="800,0" aria-label="İleri">▲</button><span></span>
+      <button data-stick="0,-600" aria-label="Sola dön">◀</button><button data-stick="-800,0" aria-label="Geri">▼</button><button data-stick="0,600" aria-label="Sağa dön">▶</button></div>
+  </section>
+  <section><h2>Araçta</h2>
+    <label><input type="checkbox" id="emergency"> Acil stop basılı</label>
+    <label>Batarya <select id="battery"><option>12.4</option><option selected>11.8</option><option>10.0</option></select> V</label>
+  </section>
+  <section><h2>Odada</h2>
+    <div class="row"><button id="low">Önüne alçak kutu bırak</button><button id="tall">Önüne yüksek kutu bırak</button><button id="room">Yeni oda</button></div>
+  </section>
+  <section><h2>Boz</h2>
+    <label><input type="checkbox" data-break="lidar"> LiDAR</label>
+    <label><input type="checkbox" data-break="gyro"> Jiroskop</label>
+    <label><input type="checkbox" data-break="2"> Orta mesafe sensörü</label>
+    <label><input type="checkbox" data-break="cable"> Pi ile STM32 arasındaki kablo</label>
+  </section>
+</aside>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), canvas = $('view'), ctx = canvas.getContext('2d');
+let s = null;
+const send = c => fetch('/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) }).then(look);
+async function look() {
+  s = await (await fetch('/state')).json();
+  const k = s.controller;
+  $('on').checked = !!k; $('auto').checked = !!(k && k.auto); $('stop').checked = !!(k && k.stop); if (k) $('speed').value = k.speed;
+  for (const id of ['auto', 'stop', 'speed']) $(id).disabled = !k;
+  $('emergency').checked = s.emergency;
+  document.querySelectorAll('[data-break]').forEach(b => {
+    b.checked = { lidar: s.lidar_fault, cable: s.cable, gyro: s.broken.includes(5) }[b.dataset.break] ?? s.broken.includes(+b.dataset.break);
+  });
+  $('facts').textContent = `Oda ${s.seed}, çarpma: ${s.collisions}`;
+  $('facts').className = s.collisions ? 'bad' : '';
+  draw();
+}
+function draw() {
+  const r = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * r; canvas.height = h * r;
+  const [W, H] = s.room, k = Math.min((w - 40) / W, (h - 40) / H);
+  ctx.setTransform(r * k, 0, 0, -r * k, r * (w - k * W) / 2, r * (h + k * H) / 2);
+  ctx.beginPath(); ctx.rect(-.02, -.02, W + .04, H + .04); ctx.clip();
+  ctx.lineWidth = 2 / k;
+  for (const shape of s.shapes) {
+    ctx.beginPath(); shape.points.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath();
+    ctx.strokeStyle = shape.low ? '#fbbf24' : '#a59fba'; ctx.stroke();
+  }
+  ctx.translate(s.pose[0], s.pose[1]); ctx.rotate(s.pose[2]);
+  ctx.fillStyle = '#a78bfa'; ctx.fillRect(-.174, -.158, .348, .316);
+  ctx.fillStyle = '#0b0a10'; ctx.beginPath(); ctx.moveTo(.14, 0); ctx.lineTo(.04, .06); ctx.lineTo(.04, -.06); ctx.fill();
+}
+$('on').onchange = e => send({ do: 'controller', on: e.target.checked });
+for (const id of ['auto', 'stop']) $(id).onchange = e => send({ do: 'set', name: id, value: e.target.checked });
+$('speed').onchange = e => send({ do: 'set', name: 'speed', value: +e.target.value });
+$('emergency').onchange = e => send({ do: 'emergency', on: e.target.checked });
+$('battery').onchange = e => send({ do: 'battery', value: +e.target.value });
+$('low').onclick = () => send({ do: 'box', low: true });
+$('tall').onclick = () => send({ do: 'box', low: false });
+$('room').onclick = () => send({ do: 'room', seed: Math.floor(Math.random() * 10000) });
+document.querySelectorAll('[data-break]').forEach(b => { b.onchange = () => send({ do: 'break', name: b.dataset.break, on: b.checked }); });
+document.querySelectorAll('[data-stick]').forEach(b => {
+  const [throttle, steering] = b.dataset.stick.split(',').map(Number);
+  const put = (t, st) => { send({ do: 'set', name: 'throttle', value: t }); send({ do: 'set', name: 'steering', value: st }); };
+  b.onpointerdown = () => put(throttle, steering);
+  b.onpointerup = b.onpointerleave = e => { if (e.type === 'pointerup' || e.buttons) put(0, 0); };
+});
+setInterval(look, 250); look();
+</script>
+</body>
+</html>
