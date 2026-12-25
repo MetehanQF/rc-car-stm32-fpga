@@ -53,10 +53,14 @@ class Simulation:
         self.times.append(self.t)
         self.trail.append(pose.copy())
         a = self.autonomy
-        a.on_gyro(self.t, self.sensors.gyro(self.vehicle.yaw_rate))
+        gyro = self.sensors.gyro(self.vehicle.yaw_rate)
+        if self.board is None:
+            a.on_gyro(self.t, gyro)
+            if self.n % 3 == 0:
+                a.on_tof(self.t, self.sensors.tof(pose, self.world))
+        else:                                      # the same through the STM32's program and the serial line
+            self.board.sense(gyro, self.sensors.tof(pose, self.world))
         self.blind = compose(self.blind, (a._cmd[0] * 0.9 * DT, 0, a._yaw_rate * DT))
-        if self.n % 3 == 0:
-            a.on_tof(self.t, self.sensors.tof(pose, self.world))
         if self.n % 5 == 0:
             self.waiting.append((self.n + SCAN_LATENCY,
                                  self.sensors.lidar(self.t, self.times[-7:], self.trail[-7:], self.world)))

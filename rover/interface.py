@@ -2,13 +2,14 @@
 
 A driver feeds sensor data in with timestamps from one monotonic clock and applies the returned command:
 
-    on_gyro(t, yaw_rate)      GY-87, rad/s, about 50 Hz
-    on_tof(t, ranges)         three VL53L1X, metres, inf when nothing is in range
+    on_gyro(t, yaw_rate)      GY-87, rad/s, 50 Hz
+    on_tof(t, ranges)         the VL53L1X in params.TOF, metres, inf when nothing is in range; 20 Hz, and only
+                              when every one of them works
     on_scan(scan)             one LiDAR revolution
-    on_motors(t, left, right, engaged, limit)   from the STM32, 10 Hz; rover/stm32.py calls it
+    on_motors(t, left, right, engaged, limit)   from the STM32, 10 Hz
     control(t) -> TrackCommand
 
-on_motors tells what the wheels are really given (-1..1), whether that comes from here (engaged), and the
+rover/stm32.py calls all of them but on_scan. on_motors tells what the wheels are really given (-1..1), whether that comes from here (engaged), and the
 fastest that is allowed (0..1, the controller's speed switch). While somebody else drives, control() asks for
 standstill and the goal is kept. A driver without an STM32, such as the plain simulator, leaves it out.
 

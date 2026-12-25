@@ -97,7 +97,7 @@ class Driving(unittest.TestCase):
         world, start = corridor()
         world.add(box(2.8, 1.5, 0.2, 0.3), low=True)
         sim = Simulation(world, start)
-        sim.sensors.tof = lambda pose, world: np.full(3, np.inf)
+        sim.sensors.tof = lambda pose, world: np.full(5, np.inf)
         sim.set_goal(5, 1.5)
         sim.run(30)
         self.assertGreater(sim.vehicle.collisions, 0)

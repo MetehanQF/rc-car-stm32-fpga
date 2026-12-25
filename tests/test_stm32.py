@@ -9,10 +9,10 @@ os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 import numpy as np
 
 from rover.interface import TrackCommand
-from rover.params import V_MAX
+from rover.params import FITTED, V_MAX
 from rover.stm32 import AUTONOMOUS, SerialPort, Stm32, crc16
 from sim.simulation import DT, Simulation
-from sim.stm32 import Board
+from sim.stm32 import GYRO, Board
 from sim.world import World, box
 
 WAITING, MANUAL, STOPPED, EMERGENCY = 0, 1, 5, 7
@@ -20,10 +20,16 @@ WAITING, MANUAL, STOPPED, EMERGENCY = 0, 1, 5, 7
 
 class Listener:
     def __init__(self):
-        self.heard = []
+        self.heard, self.gyro, self.tof = [], [], []
 
     def on_motors(self, *report):
         self.heard.append(report)
+
+    def on_gyro(self, t, yaw_rate):
+        self.gyro.append(yaw_rate)
+
+    def on_tof(self, t, ranges):
+        self.tof.append(ranges)
 
 
 class Line(unittest.TestCase):
@@ -82,8 +88,8 @@ class Line(unittest.TestCase):
     def test_damaged_reports_are_dropped(self):
         def line(body):
             return b'%s*%04X\n' % (body, crc16(body))
-        good = line(b'S,5,3,100,-200,1,600')
-        for bad in (good.replace(b'100', b'900'), good[:-6] + b'\n', b'\n', b'*\n', b'S\n', line(b'X,5,3,100,-200,1,600'),
+        good = line(b'S,5,3,100,-200,1,600,11900')
+        for bad in (good.replace(b'100', b'900'), good[:-6] + b'\n', b'\n', b'*\n', b'S\n', line(b'X,5,3,100,-200,1,600,11900'),
                     bytes(range(256)) * 40 + b'\n'):
             self.board.outgoing = bad
             self.link.receive(1.0)
@@ -92,6 +98,37 @@ class Line(unittest.TestCase):
             self.board.outgoing = bytes([byte])
             self.link.receive(1.0)
         self.assertEqual(self.ear.heard[1:], [(1.0, 0.1, -0.2, True, 0.6)])
+        self.assertEqual(self.link.battery, 11.9)
+
+    def test_sensors_arrive(self):
+        self.board.sense(-0.75, [0.2, 0.3, 0.4, 0.5, np.inf])
+        self.run_board(1500)
+        self.ear.__init__()
+        self.run_board(1000)
+        self.assertEqual((len(self.ear.gyro), set(self.ear.gyro)), (50, {-0.75}))
+        self.assertAlmostEqual(len(self.ear.tof), 20, delta=1)
+        self.assertEqual(self.ear.tof[-1], [0.2, 0.3, 0.4, 0.5, np.inf])
+        self.assertEqual(self.link.battery, 11.8)
+
+    def test_a_broken_sensor_is_never_an_open_road(self):
+        self.board.sense(0, [0.2] * 5)
+        self.run_board(1500)
+        for sensor in FITTED:
+            self.board.broken = {sensor}
+            self.run_board(400)
+            self.ear.__init__()
+            self.run_board(1000)
+            self.assertEqual((self.ear.tof, self.link.ranges[sensor]), ([], None))
+            self.assertEqual([r for r in self.link.ranges if r is not None], [0.2] * 4)
+            self.board.broken = set()
+            self.run_board(2500)
+            self.assertEqual(self.ear.tof[-1], [0.2] * 5)
+        self.board.broken = {GYRO}
+        self.run_board(200)
+        self.ear.__init__()
+        self.run_board(1000)
+        self.assertEqual(self.ear.gyro, [])
+        self.assertGreater(len(self.ear.tof), 15)
 
 
 class RealPort(unittest.TestCase):
@@ -266,16 +303,18 @@ class Driving(unittest.TestCase):
         self.assert_arrives()
 
     def test_a_sensor_dies(self):
-        for name in ('on_gyro', 'on_tof', 'on_scan'):
+        for dead in ({GYRO}, {0}, {2}, 'LiDAR'):
             self.setUp()
             self.under_way()
-            works = getattr(self.autonomy, name)
-            x = self.sim.vehicle.pose[0]
-            setattr(self.autonomy, name, lambda *a: None)
+            x, works = self.sim.vehicle.pose[0], self.autonomy.on_scan
+            if dead == 'LiDAR':
+                self.autonomy.on_scan = lambda scan: None
+            else:
+                self.board.broken = dead
             self.drive(1.5)
-            self.assertLess(self.sim.vehicle.pose[0] - x, 0.30, name)
+            self.assertLess(self.sim.vehicle.pose[0] - x, 0.30, dead)
             self.assert_still(10)                           # caution for unchecked floor alone gives up after 7 s
-            setattr(self.autonomy, name, works)             # it is back: the switch was on all the time
+            self.board.broken, self.autonomy.on_scan = set(), works      # it is back: the switch was on all the time
             self.assert_arrives()
 
 

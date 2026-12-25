@@ -12,7 +12,6 @@ os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 from multiprocessing import Pool
 
 CAUTION = None
-SIDE_X, SIDE_Y = 0.163, 0.074          # where a sensor fits in the bumper corner (C-Rover/mechanical/rover.py)
 CASES = [('3 sensors, plain steering', None, 0.0), ('3 sensors, cautious steering', None, None),
          ('+ 45 deg pair, plain steering', 45, 0.0), ('+ 45 deg pair, cautious steering', 45, None),
          ('+ 50 deg pair, plain steering', 50, 0.0)]
@@ -22,7 +21,8 @@ def trial(job):
     case, seed = job
     _, extra, blind = CASES[case]
     from rover import params
-    side = tuple((math.radians(a), SIDE_X, y) for a, y in ((-extra, -SIDE_Y), (extra, SIDE_Y))) if extra else ()
+    _, x, y, _ = params.SENSORS[4]
+    side = ((math.radians(-extra), x, -y), (math.radians(extra), x, y)) if extra else ()
     tof = [t for t in params.TOF if abs(t[0]) < 0.6]
     tof = tuple(tof) + side
     import numpy as np
@@ -32,7 +32,7 @@ def trial(job):
     from sim import sensors
     from sim.simulation import Simulation
     from sim.world import World, box
-    params.TOF = grid.TOF = sensors.TOF = tof
+    params.TOF = grid.TOF = sensors.TOF = autonomy.TOF = tof
     autonomy.TOF_STOP = (0.10, 0.15, 0.10) + (0.05, 0.05) * bool(extra)
     controller.BLIND = CAUTION if blind is None else blind
     rng = np.random.default_rng(seed)

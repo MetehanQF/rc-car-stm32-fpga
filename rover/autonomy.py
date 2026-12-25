@@ -7,11 +7,10 @@ from . import controller, matcher, planner
 from .geometry import compose, inverse, transform, wrap
 from .grid import GridMap
 from .interface import TrackCommand
-from .params import LIDAR_X, SCRUB, TRACK, V_MAX
+from .params import LIDAR_X, SCRUB, TOF, TOF_STOP, TRACK, V_MAX
 
 CALIBRATION = 1.0            # seconds standing still to learn the gyro's offset
 ARRIVE = 0.10
-TOF_STOP = (0.10, 0.15, 0.10)      # no forward motion below these (right, centre, left); from the chip
 BACK_UP = 5.0                # longest retreat, seconds
 TURN_ROOM = 0.28             # clear distance around the centre that lets the rover turn on the spot
 MOTOR_LAG = 0.18             # command to wheel speed, used to guess the speed without encoders
@@ -32,7 +31,7 @@ class Autonomy:
         self.speed_scale = 0.9                  # true speed / commanded speed, learned while driving
         self.bias = 0.0
         self.last_scan_pts = np.zeros((0, 2))
-        self.tof = (np.inf,) * 3
+        self.tof = (np.inf,) * len(TOF)
         self._bias_samples = []
         self._t = self._started = None
         self._yaw_rate = 0.0
