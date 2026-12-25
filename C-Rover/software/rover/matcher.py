@@ -1,0 +1,59 @@
+"""Finds where a scan fits on the map: point-to-line ICP against the map's surface points, held to the
+predicted pose by a prior so that a featureless direction (a long corridor) stays with the prediction."""
+import numpy as np
+from scipy.spatial import cKDTree
+
+from .geometry import transform, wrap
+
+
+class Surface:
+    def __init__(self, pts):
+        self.pts = pts
+        self.tree = cKDTree(pts)
+        k = min(6, len(pts))
+        d, i = self.tree.query(pts, k=k, distance_upper_bound=0.16)
+        ok = np.isfinite(d)
+        nb = pts[np.where(ok, i, 0)]
+        w = ok.astype(float)[..., None]
+        mean = (nb * w).sum(1) / w.sum(1)
+        q = (nb - mean[:, None]) * w
+        cov = np.einsum('nki,nkj->nij', q, q)
+        val, vec = np.linalg.eigh(cov)
+        self.normal = vec[:, :, 0]                                # across the wall
+        self.tangent = vec[:, :, 1]
+        self.is_line = (ok.sum(1) >= 3) & (val[:, 0] < 0.15 * val[:, 1])
+
+
+SIGMA = 0.06          # per-beam weight; far above the range noise because neighbouring beams share errors
+
+
+def match(surface, pts, guess, prior_sigma):
+    """pts: scan in the robot frame. Returns (pose, share of beams that landed on a mapped surface)."""
+    guess = np.asarray(guess, float)
+    pose = guess.copy()
+    prior = np.diag(1 / np.square(prior_sigma))
+    for cap in (0.35, 0.30, 0.25, 0.20, 0.15, 0.12, 0.10, 0.10):
+        world = transform(pose, pts)
+        d, i = surface.tree.query(world, distance_upper_bound=cap)
+        ok = np.isfinite(d)
+        if ok.sum() < 15:
+            break
+        p, i = world[ok], i[ok]
+        diff = p - surface.pts[i]
+        lever = np.stack([-(p[:, 1] - pose[1]), p[:, 0] - pose[0]], -1)       # d(point)/d(heading)
+        n, t = surface.normal[i], surface.tangent[i]
+        corner = ~surface.is_line[i]
+        res = np.concatenate([(n * diff).sum(1), (t * diff).sum(1)[corner]])
+        jac = np.concatenate([np.column_stack([n, (n * lever).sum(1)]),
+                              np.column_stack([t, (t * lever).sum(1)])[corner]])
+        w = np.minimum(1, 0.03 / np.maximum(np.abs(res), 1e-9)) / SIGMA ** 2  # Huber
+        err = pose - guess
+        err[2] = wrap(err[2])
+        h = (jac * w[:, None]).T @ jac + prior
+        step = np.linalg.solve(h, (jac * w[:, None]).T @ res + prior @ err)
+        pose = pose - step
+        if cap <= 0.12 and np.abs(step).max() < 1e-4:
+            break
+    pose[2] = wrap(pose[2])
+    d, _ = surface.tree.query(transform(pose, pts), distance_upper_bound=0.10)
+    return pose, float(np.isfinite(d).mean()), d
