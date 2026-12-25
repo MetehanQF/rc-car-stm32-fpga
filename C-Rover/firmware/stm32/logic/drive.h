@@ -34,6 +34,7 @@ typedef struct {
     bool     emergency;         /* the drivers' enable line is low */
     bool     front_known;       /* the distance sensors are there and fresh */
     uint16_t front_mm;
+    uint16_t battery_mv;        /* 0 when it is not measured */
 } sensors_t;
 
 typedef struct {
@@ -62,6 +63,7 @@ typedef struct {
     uint8_t  emergency_steps;
     uint32_t last_step;
     uint16_t status_sequence;
+    uint16_t battery_mv;
     output_t out;
 } drive_t;
 
@@ -70,7 +72,8 @@ void drive_radio_byte(drive_t *d, uint8_t byte, uint32_t now);
 void drive_pi_byte(drive_t *d, uint8_t byte, uint32_t now);
 output_t drive_step(drive_t *d, const sensors_t *sensors, uint32_t now);    /* every 2..20 ms */
 
-/* S,<sequence>,<state>,<left>,<right>,<pi alive>,<speed limit>*<crc>\n ; returns the length. `text` holds 48 bytes. */
+/* S,<sequence>,<state>,<left>,<right>,<pi alive>,<speed limit>,<battery mV>*<crc>\n ; returns the length. `text` holds
+ * LINE_SPACE bytes. */
 unsigned drive_status(drive_t *d, char *text);
 
 #endif

@@ -9,9 +9,10 @@ Durum: yazıldı, bilgisayarda ve emülatörde sınandı. **Karta yüklenmedi, m
 
 | Klasör | İçinde ne var |
 |---|---|
-| `logic/` | paketler, öncelik, bağlantı bekçisi, karışım, rampa. Donanım yok, bilgisayarda test edilir |
-| `board/` | pinler, saat, PWM, seri portlar, donanım bekçisi (IWDG) |
-| `test/` | kural testleri, hata ekleme testi, emülatör denemesi |
+| `logic/` | paketler, öncelik, bağlantı bekçisi, karışım, rampa, sensör okuma, ana döngü. Donanım yok, bilgisayarda test edilir |
+| `board/` | pinler, saat, PWM, seri portlar, I2C, batarya ölçümü, donanım bekçisi (IWDG) |
+| `test/` | kural testleri, sahte sensörlerle bütün program (`bench.c`), hata ekleme testi, emülatör denemesi |
+| `vendor/` | ST'nin I2C sürücüsü (HAL 1.8.5, değiştirilmedi) |
 | `tools/send.py` | kumanda yokken tezgâhta denemek için, USB-seri adaptörle paket gönderir |
 
 ST ve ARM kütüphaneleri `A-STM32/firmware/stm32`'den alınır, burada kopyası yok.
@@ -37,6 +38,10 @@ make flash      # karta yazar (st-flash)
 | PA2 / PA3 | ESP32 radyo köprüsü, TX / RX, 115200 |
 | PD8 / PD9 | Raspberry Pi 5, TX → GPIO15 (pin 10) / RX ← GPIO14 (pin 8), 115200, 3,3 V; GND ortak |
 | PD1 | sürücülerin EN hattı (acil stopun arkasından okunur) |
+| PB8 / PB7 | GY-87 SCL / SDA |
+| PA8 / PC9 | beş VL53L1X, ortak SCL / SDA |
+| PE7, PE8, PE9, PE10, PE11 | VL53L1X XSHUT: −45° (sağ), −30°, 0°, 30°, 45° (sol); P1 başlığında yan yana |
+| PC1 | batarya, beşte birine bölünmüş: artı uçtan 4 × 10 kΩ, GND'ye 1 × 10 kΩ |
 | PD12–15 | karttaki LED'ler: yeşil bağlantı, turuncu otonom, kırmızı durdu, mavi Pi |
 
 Motor ve radyo pinleri prototip 01 ile aynı.
@@ -45,6 +50,11 @@ Motor ve radyo pinleri prototip 01 ile aynı.
   yalnız kartla denerken PD1'i 3,3 V'a bağla, yoksa rover ACİL STOP'ta kalabilir.
 - **Dört PWM hattına GND'ye 10 kΩ koy.** STM32 açılırken, sıfırlanırken ve programlanırken pinleri kısa süre
   boşta kalır; bu dirençler o sırada sürücü girişlerini düşük tutar.
+- **Sensör kartlarını 5 V ile besle** (LM2596'dan, VIN / VCC_IN). Discovery'nin 3 V çıkışı beş VL53L1X'e yetmeyebilir.
+  Kartlar regülatörlü, SCL ve SDA pinleri 5 V'a dayanır.
+- **XSHUT'a dışarıdan voltaj verme.** Kartta 2,8 V'a çekili; STM32 onu yalnız GND'ye çeker.
+- **Sensör takılı değilse** elle sürüş etkilenmez, YARDIMLI ileri gitmez, otonomi durur. Batarya bölücüsü yoksa voltaj
+  gösterilmez.
 
 ## İlk deneme (tekerlekler havada)
 
@@ -57,6 +67,15 @@ Motor ve radyo pinleri prototip 01 ile aynı.
 5. Dönerken acil stopa bas: tekerlekler hemen durmalı ve bıraktıktan sonra kendiliğinden dönmemeli.
 6. Kartın reset düğmesine sürerken bas: motorlar durmalı, çubuklar bırakılmadan geri gelmemeli.
 
+### Sensörler (motorsuz da olur)
+
+1. Pi'de otonomi klasöründe `python3 -m rover.stm32 /dev/ttyAMA0 --sensors` (Pi bağlantısı aşağıda). Sağdan sola beş
+   mesafeyi, dönüş hızını ve bataryayı yazar; `?` çalışmayan sensördür.
+2. Elini sırayla her sensörün önüne tut: doğru sütun değişmeli. Yanlışsa XSHUT telleri karışmıştır.
+3. Aracı elle sola çevir: dönüş hızı artı olmalı. Eksiyse GY-87 ters takılmıştır.
+4. Bir sensörün telini çek: yalnız o `?` olmalı; takınca birkaç saniyede geri gelmeli.
+5. Bataryayı multimetreyle ölç, yazılanla karşılaştır.
+
 ### Raspberry Pi bağlantısı (yukarıdakiler bittikten sonra, yine tekerlekler havada)
 
 1. Pi'de `/boot/firmware/config.txt`'ye `dtparam=uart0=on` ekle ve yeniden başlat; `/dev/ttyAMA0` görünmeli.
@@ -68,4 +87,5 @@ Motor ve radyo pinleri prototip 01 ile aynı.
 
 ## Emülatörün göstermedikleri
 
-Saat ayarı, PWM dalga biçimi, donanım bekçisi, acil stop pini ve motor gürültüsü. Bunlar ancak kartta görülür.
+Saat ayarı, PWM dalga biçimi, donanım bekçisi, acil stop pini, I2C ve batarya ölçümü, motor gürültüsü. Sensörler
+bilgisayarda sahteleriyle denendi; sahte VL53L1X, ST'nin belgesindeki sırayla kurulmazsa ölçüm vermez. Bunlar ancak kartta görülür.

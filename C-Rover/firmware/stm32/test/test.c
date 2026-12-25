@@ -6,10 +6,14 @@
 
 #include "drive.h"
 
+#ifndef FIRST_ONLY
+#define FIRST_ONLY 0                        /* 1: one failure is enough to know (mutate.py) */
+#endif
 static int checks, failures;
 static const char *current;
 #define CHECK(condition) do { checks++; if (!(condition)) { failures++; \
-    printf("FAIL %s, line %d: %s\n", current, __LINE__, #condition); } } while (0)
+    printf("FAIL %s, line %d: %s\n", current, __LINE__, #condition); \
+    if (FIRST_ONLY) exit(1); } } while (0)
 
 /* ------------------------------------------------------- a rover with its senders */
 static drive_t d;
@@ -608,18 +612,21 @@ static void test_status(void)
 {
     ready("status line");
     key.p.left_y = -1000;
+    sensors.battery_mv = 12600;
     run(1000);
-    char text[48], expected[48];
+    char text[LINE_SPACE], expected[LINE_SPACE];
     d.status_sequence = 65535;
     d.out.pi_alive = true;                                          /* the longest line there is */
     unsigned n = drive_status(&d, text);
-    snprintf(expected, sizeof expected, "S,65535,1,-1000,-1000,1,1000*%04X\n", crc16("S,65535,1,-1000,-1000,1,1000", 28));
+    snprintf(expected, sizeof expected, "S,65535,1,-1000,-1000,1,1000,12600*%04X\n",
+             crc16("S,65535,1,-1000,-1000,1,1000,12600", 34));
     CHECK(n == strlen(expected) && !memcmp(text, expected, n) && d.status_sequence == 0);
-    CHECK(n < 48);
+    CHECK(n < LINE_SPACE);
     key.p.speed = 0;
+    sensors.battery_mv = 0;
     run(1000);
     drive_status(&d, text);
-    CHECK(!strncmp(text, "S,0,1,-300,-300,0,300*", 22));
+    CHECK(!strncmp(text, "S,0,1,-300,-300,0,300,0*", 24));
 }
 
 static void test_clock_wrap(void)

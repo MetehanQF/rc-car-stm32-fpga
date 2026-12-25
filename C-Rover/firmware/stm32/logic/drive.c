@@ -191,6 +191,7 @@ output_t drive_step(drive_t *d, const sensors_t *sensors, uint32_t now)
     if (!sensors->emergency) d->emergency_steps = 0;
     else if (d->emergency_steps < ESTOP_STEPS) d->emergency_steps++;
     bool emergency = d->emergency_steps >= ESTOP_STEPS;
+    d->battery_mv = sensors->battery_mv;
 
     update_permissions(d, emergency, now);
     int32_t left, right;
@@ -203,29 +204,10 @@ output_t drive_step(drive_t *d, const sensors_t *sensors, uint32_t now)
 }
 
 /* ------------------------------------------------------------------- status */
-static char *put_number(char *p, int32_t v)
-{
-    char digits[8];
-    int n = 0;
-    if (v < 0) { *p++ = '-'; v = -v; }
-    do { digits[n++] = (char)('0' + v % 10); v /= 10; } while (v);
-    while (n) *p++ = digits[--n];
-    return p;
-}
-
 unsigned drive_status(drive_t *d, char *text)
 {
     const int32_t field[] = { d->status_sequence++, d->out.state, d->out.left, d->out.right, d->out.pi_alive,
-                              speed_limit(d->remote.speed) };     /* so the Pi can plan with it instead of being cut */
-    char *p = text;
-    *p++ = 'S';
-    for (unsigned i = 0; i < sizeof field / sizeof *field; i++) {
-        *p++ = ',';
-        p = put_number(p, field[i]);
-    }
-    uint16_t crc = crc16(text, (unsigned)(p - text));
-    *p++ = '*';
-    for (int shift = 12; shift >= 0; shift -= 4) *p++ = "0123456789ABCDEF"[(crc >> shift) & 15];
-    *p++ = '\n';
-    return (unsigned)(p - text);
+                              speed_limit(d->remote.speed),     /* so the Pi can plan with it instead of being cut */
+                              d->battery_mv };
+    return write_line(text, 'S', field, sizeof field / sizeof *field);
 }

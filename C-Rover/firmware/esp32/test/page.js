@@ -42,6 +42,18 @@ const check = (what, good, seen) => { if (!good) failed++; console.log(good ? 'o
   const phone = await open(390, 844);
   check('ready to drive', await phone.says('Sürebilirsin'), await phone.status());
   check('fits an upright phone', await phone.fits());
+  const battery = () => phone.page.evaluate(() => { const p = document.getElementById('pil'); return [p.textContent, p.className]; });
+  const place = () => phone.page.evaluate(() => { const r = document.getElementById('alan').getBoundingClientRect(); return [r.x, r.y]; });
+  const before = await place();
+  check('no battery shown while it is not measured', equal(await battery(), ['', '']), await battery());
+  await car({ battery: 11940 });
+  await sleep(300);
+  check('shows the battery', equal(await battery(), ['11,9 V', '']), await battery());
+  check('which moves nothing', equal(await place(), before) && await phone.fits(), await place());
+  await car({ battery: 10100 });
+  await sleep(300);
+  check('marks a low one', equal(await battery(), ['10,1 V', 'az']), await battery());
+  await car({ battery: 11940 });
   await phone.touch(0, 1);
   await sleep(500);
   let c = await car();

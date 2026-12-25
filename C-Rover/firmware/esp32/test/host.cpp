@@ -22,7 +22,7 @@ void host_start() {
   stm32On = true;
 }
 
-void host_millisecond() {                   // the loop of stm32/board/main.c, and the bridge's
+void host_millisecond() {                   // rover_pass() of stm32/logic/rover.c, without the sensors, and the bridge's
   fakeMillis++;
   loop();
   while (!Serial2.out.empty()) {
@@ -34,7 +34,7 @@ void host_millisecond() {                   // the loop of stm32/board/main.c, a
   if (!stm32On) return;
   if (fakeMillis % 5 == 0) drive_step(&rover, &sensors, fakeMillis);
   if (fakeMillis % 100 == 0) {
-    char text[48];
+    char text[LINE_SPACE];
     unsigned n = drive_status(&rover, text);
     Serial2.in.insert(Serial2.in.end(), text, text + n);
   }
@@ -70,6 +70,7 @@ void host_from_stm32(const char *text) { while (*text) Serial2.in.push_back((uin
 void host_controller(const char *line) { while (*line) drive_radio_byte(&rover, (uint8_t)*line++, fakeMillis); }
 void host_stm32(bool on) { if (on && !stm32On) drive_init(&rover, fakeMillis); stm32On = on; }
 void host_emergency(bool pressed) { sensors.emergency = pressed; }
+void host_battery(int mv) { sensors.battery_mv = (uint16_t)mv; }
 int host_state() { return rover.out.state; }
 int host_left() { return rover.out.left; }
 int host_right() { return rover.out.right; }

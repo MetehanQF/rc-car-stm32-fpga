@@ -75,7 +75,8 @@ Stops and steers around obstacles ahead with 5 × VL53L1X time-of-flight
 sensors in the front bumper (−45°, −30°, 0°, 30°, 45°).
 
 - [x] Sensor slots in the bumper, cable path into the hull
-- [ ] Sensors (three in the basket, two more needed), avoidance logic on the STM32
+- [ ] Sensors (three in the basket, two more needed). Reading them on the STM32 and stopping in assisted mode is
+  written and tested on a PC with model sensors, not yet with real ones
 
 ### Stage 3 — heading 📐
 
@@ -83,7 +84,8 @@ Holds a heading without wheel encoders, with a GY-87 (MPU6050 + HMC5883L)
 on the lid.
 
 - [x] IMU holder
-- [ ] IMU (in the basket), heading hold on the STM32
+- [ ] IMU (in the basket). The STM32 reads its gyro and passes it on; the Pi holds the heading while it drives.
+  Tested in simulation only
 - [ ] Encoder motors (JGB37 60 rpm) once in stock, for odometry
 
 ### Stage 4 — line and lane following 📐

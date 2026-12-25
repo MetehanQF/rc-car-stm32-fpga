@@ -36,6 +36,8 @@ def main():
                 car.c.host_stm32(ask['stm32'])
             if 'controller' in ask:
                 car.remote = ask['controller']
+            if 'battery' in ask:
+                car.c.host_battery(ask['battery'])
             if 'frozen' in ask:
                 live.frozen = ask['frozen']
             if 'until_stopped' in ask:

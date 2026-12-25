@@ -5,15 +5,21 @@
  *   PA2  PA3   USART2 TX/RX   radio bridge (ESP32), 115200
  *   PD8  PD9   USART3 TX/RX   Raspberry Pi (3.3 V UART), 115200
  *   PD1        input          enable line of both drivers, behind the emergency stop (5 V tolerant pin)
+ *   PB8  PB7   I2C1 SCL/SDA   GY-87, 400 kHz, short wires on the deck
+ *   PA8  PC9   I2C3 SCL/SDA   the five VL53L1X in the bumper, 100 kHz; a bus of their own, so trouble on the
+ *                             long cable cannot take the gyro along
+ *   PE7-11     open drain     XSHUT of the sensors at -45, -30, 0, 30, 45 degrees (2.8 V, never driven high)
+ *   PC1        ADC1 IN11      battery through a divider by five (4 x 10 k above, 10 k below)
  *   PD12-15    board LEDs     green link, orange autonomous, red stopped, blue Pi
  */
 #include "board.h"
 
+#include "sensing.h"
 #include "stm32f4xx_hal.h"
 
 #define PWM_PERIOD 4200U                /* 84 MHz / 4200 = 20 kHz */
 #define RX_SIZE 256U                    /* powers of two */
-#define TX_SIZE 128U
+#define TX_SIZE 256U
 
 typedef struct {
     USART_TypeDef *uart;
@@ -129,6 +135,145 @@ static void serial_init(serial_t *s, IRQn_Type irq)
     HAL_NVIC_EnableIRQ(irq);
 }
 
+/* --------------------------------------------------------------------- I2C */
+typedef struct { GPIO_TypeDef *port; uint32_t pin; } wire_t;
+
+static const wire_t wire_scl[BUS_COUNT] = { [BUS_GYRO] = { GPIOB, GPIO_PIN_8 }, [BUS_TOF] = { GPIOA, GPIO_PIN_8 } };
+static const wire_t wire_sda[BUS_COUNT] = { [BUS_GYRO] = { GPIOB, GPIO_PIN_7 }, [BUS_TOF] = { GPIOC, GPIO_PIN_9 } };
+static I2C_HandleTypeDef i2c[BUS_COUNT] = {
+    [BUS_GYRO] = { .Instance = I2C1, .Init = { .ClockSpeed = 400000, .DutyCycle = I2C_DUTYCYCLE_2 } },
+    [BUS_TOF]  = { .Instance = I2C3, .Init = { .ClockSpeed = 100000, .DutyCycle = I2C_DUTYCYCLE_2 } },
+};
+static bool i2c_refused[BUS_COUNT];     /* the last transfer could not even be started */
+
+static void half_clock(void) { for (volatile unsigned i = 0; i < 150; i++) { } }       /* 5 us or a little more */
+
+/* A sensor that was interrupted in the middle of a byte holds SDA low and waits for the rest of its clocks.
+ * Up to nine of them, by hand, make it let go; then a stop condition, and the peripheral starts afresh. */
+void i2c_reset(bus_t bus)
+{
+    const wire_t scl = wire_scl[bus], sda = wire_sda[bus];
+    I2C_HandleTypeDef *h = &i2c[bus];
+    __HAL_I2C_DISABLE_IT(h, I2C_IT_EVT | I2C_IT_BUF | I2C_IT_ERR);
+    __HAL_I2C_DISABLE(h);
+    scl.port->BSRR = scl.pin;
+    sda.port->BSRR = sda.pin;
+    pins(scl.port, scl.pin, GPIO_MODE_OUTPUT_OD, GPIO_NOPULL, 0);
+    pins(sda.port, sda.pin, GPIO_MODE_OUTPUT_OD, GPIO_NOPULL, 0);
+    half_clock();
+    for (unsigned i = 0; i < 9 && !(sda.port->IDR & sda.pin); i++) {
+        scl.port->BSRR = scl.pin << 16;
+        half_clock();
+        scl.port->BSRR = scl.pin;
+        half_clock();
+    }
+    scl.port->BSRR = scl.pin << 16;
+    half_clock();
+    sda.port->BSRR = sda.pin << 16;
+    half_clock();
+    scl.port->BSRR = scl.pin;
+    half_clock();
+    sda.port->BSRR = sda.pin;
+    half_clock();
+    /* The sensor boards have their own pull-ups; the pins stay without, or they would not be 5 V tolerant. */
+    pins(scl.port, scl.pin, GPIO_MODE_AF_OD, GPIO_NOPULL, GPIO_AF4_I2C1);
+    pins(sda.port, sda.pin, GPIO_MODE_AF_OD, GPIO_NOPULL, GPIO_AF4_I2C1);       /* AF4 is every I2C */
+    __HAL_UNLOCK(h);
+    h->State = HAL_I2C_STATE_RESET;
+    h->Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
+    check(HAL_I2C_Init(h));
+}
+
+void i2c_begin(bus_t bus, uint8_t address, uint16_t reg, uint8_t reg_size, uint8_t *data, uint8_t length, bool write)
+{
+    I2C_HandleTypeDef *h = &i2c[bus];
+    uint16_t size = reg_size == 2 ? I2C_MEMADD_SIZE_16BIT : I2C_MEMADD_SIZE_8BIT, to = (uint16_t)(address << 1);
+    /* Asked first, because ST's functions would wait up to 25 ms for a bus that is held. */
+    if (__HAL_I2C_GET_FLAG(h, I2C_FLAG_BUSY)) i2c_refused[bus] = true;
+    else i2c_refused[bus] = (write ? HAL_I2C_Mem_Write_IT(h, to, reg, size, data, length)
+                                   : HAL_I2C_Mem_Read_IT(h, to, reg, size, data, length)) != HAL_OK;
+}
+
+transfer_t i2c_state(bus_t bus)
+{
+    if (i2c_refused[bus]) return TRANSFER_FAILED;
+    if (HAL_I2C_GetState(&i2c[bus]) != HAL_I2C_STATE_READY) return TRANSFER_BUSY;
+    return HAL_I2C_GetError(&i2c[bus]) == HAL_I2C_ERROR_NONE ? TRANSFER_DONE : TRANSFER_FAILED;
+}
+
+void tof_power(unsigned index, bool on)
+{
+    uint32_t pin = (uint32_t)GPIO_PIN_7 << index;
+    GPIOE->BSRR = on ? pin : pin << 16;
+}
+
+static void sensors_init(void)
+{
+    static const IRQn_Type irq[] = { I2C1_EV_IRQn, I2C1_ER_IRQn, I2C3_EV_IRQn, I2C3_ER_IRQn };
+    __HAL_RCC_GPIOE_CLK_ENABLE();
+    __HAL_RCC_I2C1_CLK_ENABLE();
+    __HAL_RCC_I2C3_CLK_ENABLE();
+    for (unsigned i = 0; i < TOF_COUNT; i++) tof_power(i, false);
+    pins(GPIOE, GPIO_PIN_7 | GPIO_PIN_8 | GPIO_PIN_9 | GPIO_PIN_10 | GPIO_PIN_11, GPIO_MODE_OUTPUT_OD, GPIO_NOPULL, 0);
+    i2c_reset(BUS_GYRO);
+    i2c_reset(BUS_TOF);
+    for (unsigned i = 0; i < sizeof irq / sizeof *irq; i++) {
+        HAL_NVIC_SetPriority(irq[i], 3, 0);     /* behind the serial ports: an I2C byte can wait, theirs cannot */
+        HAL_NVIC_EnableIRQ(irq[i]);
+    }
+}
+
+void I2C1_EV_IRQHandler(void) { HAL_I2C_EV_IRQHandler(&i2c[BUS_GYRO]); }
+void I2C1_ER_IRQHandler(void) { HAL_I2C_ER_IRQHandler(&i2c[BUS_GYRO]); }
+void I2C3_EV_IRQHandler(void) { HAL_I2C_EV_IRQHandler(&i2c[BUS_TOF]); }
+void I2C3_ER_IRQHandler(void) { HAL_I2C_ER_IRQHandler(&i2c[BUS_TOF]); }
+
+/* ----------------------------------------------------------------- battery
+ * One conversion at a time, in turn the battery and the chip's internal 1.21 V. The Discovery's supply is not
+ * exactly 3 V; ST measured the internal voltage at 3.3 V in the factory, and that says what the supply is now. */
+#define CHANNEL_BATTERY   11U
+#define CHANNEL_REFERENCE 17U
+#define BATTERY_DIVIDER   5U
+#define BATTERY_LEAST_MV  7000U         /* less cannot run a 3S pack's rover: the divider is not connected */
+
+static uint32_t battery_raw, reference_raw;     /* means, times 64 */
+
+static void battery_init(void)
+{
+    __HAL_RCC_ADC1_CLK_ENABLE();
+    pins(GPIOC, GPIO_PIN_1, GPIO_MODE_ANALOG, GPIO_NOPULL, 0);
+    ADC->CCR = ADC_CCR_TSVREFE | ADC_CCR_ADCPRE_0;              /* 84 MHz / 4 */
+    ADC1->SMPR1 = 7U << ADC_SMPR1_SMP11_Pos | 7U << ADC_SMPR1_SMP17_Pos;        /* 480 clocks, 23 us */
+    ADC1->SQR3 = CHANNEL_BATTERY;
+    ADC1->CR2 = ADC_CR2_ADON;
+}
+
+static void battery_poll(void)
+{
+    static uint32_t last;
+    if (HAL_GetTick() == last) return;
+    last = HAL_GetTick();
+    if (ADC1->SR & ADC_SR_EOC) {
+        uint32_t *mean = ADC1->SQR3 == CHANNEL_BATTERY ? &battery_raw : &reference_raw, value = ADC1->DR;
+        *mean = *mean ? *mean + value - *mean / 64U : value * 64U;
+        ADC1->SQR3 = ADC1->SQR3 == CHANNEL_BATTERY ? CHANNEL_REFERENCE : CHANNEL_BATTERY;
+    }
+    ADC1->CR2 |= ADC_CR2_SWSTART;
+}
+
+uint16_t board_battery_mv(void)
+{
+#ifndef EMULATED
+    if (reference_raw == 0) return 0;
+    uint32_t factory = *(const uint16_t *)0x1FFF7A2AU;
+    uint32_t supply_mv = 3300U * 64U * factory / reference_raw;
+    uint32_t mv = battery_raw / 64U * supply_mv / 4095U * BATTERY_DIVIDER;
+    return mv < BATTERY_LEAST_MV || mv > 20000U ? 0 : (uint16_t)mv;
+#else
+    return 0;
+#endif
+}
+
 static void watchdog_init(void)
 {
 #ifndef EMULATED
@@ -142,6 +287,7 @@ static void watchdog_init(void)
 #endif
 }
 
+void board_init(void);
 void board_init(void)
 {
     HAL_Init();
@@ -167,6 +313,8 @@ void board_init(void)
     pins(GPIOD, GPIO_PIN_8 | GPIO_PIN_9, GPIO_MODE_AF_PP, GPIO_PULLUP, GPIO_AF7_USART3);
     serial_init(&serial[PORT_RADIO], USART2_IRQn);
     serial_init(&serial[PORT_PI], USART3_IRQn);
+    sensors_init();
+    battery_init();
     watchdog_init();
 }
 
@@ -211,8 +359,9 @@ void board_write(port_t port, const char *text, unsigned length)
     while (length--) s->tx[s->tx_in++ % TX_SIZE] = (uint8_t)*text++;
 }
 
-void board_poll_transmit(void)
+void board_poll(void)
 {
+    battery_poll();
     for (unsigned i = 0; i < PORT_COUNT; i++) {
         serial_t *s = &serial[i];
         if (s->tx_out != s->tx_in && (s->uart->SR & USART_SR_TXE)) s->uart->DR = s->tx[s->tx_out++ % TX_SIZE];

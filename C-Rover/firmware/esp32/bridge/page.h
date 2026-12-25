@@ -27,6 +27,7 @@ h1{font-size:19px;font-weight:800;letter-spacing:.2px;line-height:1.1;
 #nokta{width:9px;height:9px;border-radius:50%;background:var(--hata);box-shadow:0 0 10px var(--hata)}
 #durum.bekle #nokta{background:#fbbf24;box-shadow:0 0 10px #fbbf24}
 #durum.ok #nokta{background:var(--ok);box-shadow:0 0 10px var(--ok);animation:nabiz 1.6s ease-in-out infinite}
+#pil{color:var(--soluk);font-variant-numeric:tabular-nums}#pil:not(:empty){padding-left:8px;border-left:1px solid var(--kenar)}#pil.az{color:var(--hata)}
 @keyframes nabiz{50%{opacity:.35}}
 main{flex:1;display:flex;align-items:center;justify-content:center;gap:5vmin;padding:2vmin 5vmin 3vmin;min-height:0}
 @media (orientation:portrait){main{flex-direction:column}}
@@ -72,7 +73,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;gap:5vmin;pad
 <body>
 <header>
  <div class="marka"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M4 16h16"/><circle cx="7.5" cy="16.5" r="1.8" fill="#fff"/><circle cx="16.5" cy="16.5" r="1.8" fill="#fff"/><path d="M7 11h10"/></svg></div><h1>Rover</h1></div>
- <div id="durum"><span id="nokta"></span><span id="durumYazi">Bağlanıyor…</span></div>
+ <div id="durum"><span id="nokta"></span><span id="durumYazi">Bağlanıyor…</span><span id="pil"></span></div>
 </header>
 <main>
  <div id="alan"><div id="halka"></div>
@@ -107,12 +108,13 @@ main{flex:1;display:flex;align-items:center;justify-content:center;gap:5vmin;pad
     ["Acil stop", "Araçtaki kırmızı düğmeyi çevirip aç, sonra çubuğu yarım saniye bırak.", ""]
   ];
   var PHONE_DRIVES = 4;
+  var BATTERY_LOW = 10.2;      // volts under way, 3.4 a cell: time to go home
 
   var $ = function (id) { return document.getElementById(id); };
   var alan = $("alan"), topuz = $("topuz"), durBtn = $("dur"), speedButtons = $("hiz").children;
   var ws = null, driving = false, heard = 0, retry = null, busy = false;
   var throttle = 0, steering = 0, speed = 0, locked = false, finger = null;
-  var report = null;           // {state, left, right}; null until one arrives, "silent" if the STM32 does not talk
+  var report = null;           // {state, left, right, battery}; null until one arrives, "silent" if the STM32 does not talk
 
   /* ---- what the page shows ---- */
   function bar(name, value) {                               // value: -1000..1000
@@ -133,6 +135,9 @@ main{flex:1;display:flex;align-items:center;justify-content:center;gap:5vmin;pad
     $("durum").className = text[2];
     $("durumYazi").textContent = text[0];
     $("bilgi").textContent = text[1];
+    var volts = driving && report && report.battery;        // 0 when the car does not measure it
+    $("pil").textContent = volts ? volts.toFixed(1).replace(".", ",") + " V" : "";
+    $("pil").className = volts && volts < BATTERY_LOW ? "az" : "";
     $("mesaj").style.display = busy ? "flex" : "none";
     alan.classList.toggle("pasif", !mine || locked);
     bar("sol", driving && report && report.left || 0);
@@ -162,7 +167,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;gap:5vmin;pad
       else if (e.data === "-") report = "silent";
       else {
         var f = e.data.split(",");
-        if (f[0] === "S") report = { state: +f[2], left: +f[3], right: +f[4] };
+        if (f[0] === "S") report = { state: +f[2], left: +f[3], right: +f[4], battery: f[7] / 1000 || 0 };
       }
       show();
     };

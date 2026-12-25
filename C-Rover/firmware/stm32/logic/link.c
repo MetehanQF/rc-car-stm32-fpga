@@ -30,6 +30,31 @@ uint16_t crc16(const char *text, unsigned length)
     return crc;
 }
 
+static char *put_number(char *p, int32_t v)
+{
+    char digits[10];
+    int n = 0;
+    if (v < 0) { *p++ = '-'; v = -v; }
+    do { digits[n++] = (char)('0' + v % 10); v /= 10; } while (v);
+    while (n) *p++ = digits[--n];
+    return p;
+}
+
+unsigned write_line(char *text, char letter, const int32_t *field, unsigned count)
+{
+    char *p = text;
+    *p++ = letter;
+    while (count--) {
+        *p++ = ',';
+        p = put_number(p, *field++);
+    }
+    uint16_t crc = crc16(text, (unsigned)(p - text));
+    *p++ = '*';
+    for (int shift = 12; shift >= 0; shift -= 4) *p++ = "0123456789ABCDEF"[(crc >> shift) & 15];
+    *p++ = '\n';
+    return (unsigned)(p - text);
+}
+
 static int hex_digit(char c)
 {
     if (c >= '0' && c <= '9') return c - '0';
