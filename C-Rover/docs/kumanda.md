@@ -9,7 +9,8 @@ motoru ve buzzer var. Tutamakların her birinde bir 18650 pil duruyor.
 Model: [`kumanda/kumanda.py`](../kumanda/kumanda.py). Baskı dosyaları
 `kumanda/baski/`, görseller `kumanda/gorseller/` klasöründe.
 
-Durum: tasarım. Parçalar alınmadı, hiçbir şey basılmadı, yazılım yazılmadı.
+Durum: tasarım. Parçalar alınmadı, hiçbir şey basılmadı. Yazılım yazıldı ve bilgisayarda sınandı
+([`firmware/controller`](../firmware/controller/)), kartta denenmedi.
 Ekranın ölçüleri üreticinin çiziminden (LCDWIKI MSP2807_Size), ESP32-S3
 kartınınki Espressif'in çiziminden alındı. Joystick'in panel deliği, vida
 aralığı ve gövde ölçüsü satıcı sayfalarından. `kumanda.py`'de `!!` ile
@@ -102,8 +103,10 @@ araç için kabul edilemez. FPGA sürümündeki gibi davranılacak, birkaç ekle
   Karışım (araba / tank) ve hız sınırı STM32'de yapılır, FPGA sürümündeki
   `diff_mixer` gibi. Satırların tam biçimi aşağıda.
 - **Rover → kumanda (10 Hz):** batarya gerilimi, durum (MANUEL / YARDIMLI /
-  OTONOM / DURDU / BAĞLANTI YOK / ACİL STOP), üç ToF mesafesi, yön (IMU), Pi
-  bağlı mı, sinyal gücü.
+  OTONOM / DURDU / BAĞLANTI YOK / ACİL STOP), beş ToF mesafesi, Pi bağlı mı.
+  Sinyal gücünü kumanda kendi ölçer.
+- **Eşleştirme yok:** iki taraf da sabit bir adres kullanır ve paketleri ortak
+  `RADIO_KEY` ile şifreler. Anahtar iki taraftaki `config.h`'ye elle yazılır.
 - Eski `x,y` satırı yeni STM32 yazılımında yok.
 
 ### STM32'nin seri satırları
@@ -150,12 +153,12 @@ Yazarken netleştirilen kurallar (yukarıda açık kalan yerlerde güvenli taraf
 Ekranda (240 × 320, yatay):
 
 - **Üst şerit:** mod, iki pil (rover ve kumanda), sinyal gücü.
-- **Orta:** üç ToF sensörünün radar görünümü. Aracın önünde üç dilim var;
-  her biri yeşilden kırmızıya renk değiştiriyor ve üstünde santimetre yazıyor.
-  Ortada pusula (IMU varsa).
+- **Orta:** beş ToF sensörünün radar görünümü. Aracın önünde beş dilim var;
+  her biri yeşilden kırmızıya renk değiştiriyor ve santimetre yazıyor. Araç
+  sürülemiyorsa burada nedeni ve ne yapılacağı yazar.
 - **Alt şerit:** hız seviyesi, karışım (araba / tank), lambalar.
 - **Menü (düğmeye basınca):** çubuk kalibrasyonu, ekran parlaklığı, titreşim
-  açık/kapalı, ses açık/kapalı, eşleştirme.
+  açık/kapalı, ses açık/kapalı.
 
 | Olay | Işık çubuğu | Titreşim | Buzzer |
 |---|---|---|---|

@@ -113,7 +113,9 @@ after the link drops. See [`C-Rover/docs/kumanda.md`](C-Rover/docs/kumanda.md)
 (in Turkish).
 
 - [x] Parametric CAD, print-ready parts, BOM
-- [ ] Parts, print, firmware
+- [ ] Parts, print
+- [ ] Firmware: written ([`C-Rover/firmware/controller`](C-Rover/firmware/controller/)) and tested on a PC together
+  with the bridge and the STM32's program, not yet on a board
 
 The full build checklist, in print order: [`C-Rover/docs/yapilacaklar.md`](C-Rover/docs/yapilacaklar.md)
 (in Turkish).

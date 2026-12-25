@@ -1,19 +1,19 @@
 # Rover — ESP32 radyo köprüsü
 
-Telefona kumanda sayfasını açar, telefonun komutunu STM32'ye, STM32'nin durumunu telefona iletir. Sürüşle ilgili
-hiçbir karar vermez; kurallar STM32'de ([`docs/kumanda.md`](../../docs/kumanda.md)). Buradaki tek kural: **telefondan
-gelen her mesaj bir kez iletilir, hiç tekrarlanmaz.** Telefon susarsa köprü de susar ve STM32 aracı durdurur.
+Kumandayı (ESP-NOW) dinler ve telefona sürüş sayfasını açar; ikisinin komutunu STM32'ye, STM32'nin durumunu onlara
+iletir. Sürüşle ilgili hiçbir karar vermez; kurallar STM32'de ([`docs/kumanda.md`](../../docs/kumanda.md)). Buradaki tek
+kural: **gelen her mesaj bir kez iletilir, hiç tekrarlanmaz.** Gönderen susarsa köprü de susar ve STM32 aracı durdurur.
 
 Durum: yazıldı, ESP32 için derlendi, bilgisayarda gerçek STM32 sürüş koduyla ve tarayıcıyla sınandı. **Karta
-yüklenmedi, gerçek Wi-Fi'da denenmedi.** Fiziksel kumanda (ESP-NOW, `K` satırı) burada henüz yok; kumandayla birlikte
-eklenecek.
+yüklenmedi, gerçek Wi-Fi'da denenmedi.** Kumandanın yazılımı [`firmware/controller`](../controller/)'da.
 
 ## Kurulum
 
 1. Arduino IDE'de kart paketi **esp32** (Espressif; 4.0.0 ile derlendi), kütüphane **WebSockets** (Markus Sattler;
    2.7.2 ile derlendi).
 2. `bridge/config.example.h` dosyasını aynı klasöre `config.h` adıyla kopyala, `WIFI_AP_PASSWORD`'e kendi parolanı
-   yaz. Boş parolayla derlenmez. `config.h` git'e girmez.
+   yaz. Boş parolayla derlenmez. Kumandan varsa `RADIO_KEY`'e kumandadakiyle aynı 16 karakteri yaz; boşsa köprü
+   kumanda dinlemez. `config.h` git'e girmez.
 3. Kart: **ESP32 Dev Module**. `bridge/bridge.ino`'yu yükle.
 4. Telefonu `C-Rover` ağına bağla, sayfa kendiliğinden açılmazsa `http://192.168.4.1`.
 

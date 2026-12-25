@@ -1,7 +1,9 @@
 """Runs the real bridge.ino against the real STM32 driving logic, both compiled for this computer.
 
     python3 test/test.py             the rules
-    python3 test/test.py --mutate    do they notice a broken bridge? One bug at a time"""
+    python3 test/test.py --mutate [first] [last]    do they notice a broken bridge? One bug at a time"""
+import ctypes
+import struct
 import subprocess
 import sys
 import tempfile
@@ -33,6 +35,14 @@ BUGS = [  # what is there, what the bug makes of it
     ('if (length < sizeof line - 1) line', 'if (length < 20) line'),
     ("strtoul(line + length - 4, nullptr, 16) == crc16(line, length - 5)", 'true'),
     ("line[0] == 'S' && ", ''),
+    ('  stickWaits = false;                       // once, and never again\n', ''),
+    ('length != sizeof stick || ', 'length < 1 || '),
+    ("data[0] != 'K' || ", ''),
+    (' || memcmp(from->src_addr, CONTROLLER_ADDRESS, 6)', ' || !from'),
+    ('peer.encrypt = true', 'peer.encrypt = false'),
+    ('millis() - stm32Heard <= STM32_QUIET_MS && stm32Heard != 0', '1'),
+    ('millis() - told < REPORT_MS', 'millis() - told < 2 * REPORT_MS'),
+    ('p.axis[2], p.axis[3],', 'p.axis[3], p.axis[2],'),
     ('      stm32Heard = millis();\n', ''),
     ('now - silenceTold > STM32_QUIET_MS', 'true'),
     ('tellDriver("-");', ''),
@@ -184,14 +194,73 @@ def rules(library):
 
     lines(car)
     numbers = []
+    car.c.host_stm32(False)                                 # far more than the wire could carry
     for _ in range(70):                                     # past 65535: the numbering starts over
         for _ in range(1000):
             phone(1, TEXT, b'0,0,0')
         run(1)
         numbers += [int(x.split(b',')[1]) for x in lines(car)]
     check('numbers every line, also past 65535', all((b - a) % 65536 == 1 for a, b in zip(numbers, numbers[1:])) and len(numbers) == 70000)
+    car.c.host_stm32(True)
+    run(1000, rest)
     run(400, forward)
     check('and goes on driving', car.wheels == (1000, 1000), car.wheels)
+
+    # ---- the handheld controller, by radio
+    controller_address, stranger = bytes([2, 0x43, 0x52, 0x4F, 0x56, 2]), bytes([2, 0x43, 0x52, 0x4F, 0x56, 3])
+    count = 0
+
+    def sticks(throttle=0, steering=0, switches=2, sender=controller_address, kind=b'K', cut=0, sequence=None):
+        nonlocal count
+        count += 1
+        data = kind + struct.pack('<H4h2B', count % 65536 if sequence is None else sequence, 0, throttle, steering, 0, switches, 0)
+        car.c.host_radio(sender, data[:len(data) - cut], len(data) - cut)
+
+    def reports():
+        got, buffer = [], ctypes.create_string_buffer(100)
+        while n := car.c.host_radio_sent(buffer):
+            got.append(struct.unpack('<cBBBhhH5h', buffer.raw[:n]))
+        return got
+    check('listens with the secret key', car.c.host_radio_on())
+    phone(1, DISCONNECTED)
+    run(600)
+    lines(car)
+    sticks(100, -200, 66)
+    run(1)
+    sent = lines(car)
+    check('one packet, one K line', len(sent) == 1 and sent[0].split(b'*')[0] == b'K,%d,0,100,-200,0,66,0' % count, sent)
+    run(299)
+    check('never repeated either', lines(car) == [])
+    for wrong in (dict(sender=stranger), dict(kind=b'S'), dict(cut=1)):
+        sticks(**wrong)
+        run(1)
+        check(f'refuses {wrong}', lines(car) == [])
+    run(1000, sticks)
+    check('the controller unlocks', car.state == MANUAL, car.state)
+    run(600, lambda: sticks(1000))
+    check('and drives', car.wheels == (1000, 1000), car.wheels)
+    for sensor in range(5):
+        car.c.host_distance(sensor, 300 + sensor)
+    car.c.host_battery(11800)
+    run(500, lambda: sticks(1000))
+    reports()
+    run(1000, lambda: sticks(1000))
+    got = reports()
+    check('hears ten reports a second', 9 <= len(got) <= 11, len(got))
+    check('with everything in them', got[-1] == (b'S', 1, MANUAL, 0, 1000, 1000, 11800, 300, 301, 302, 303, 304), got[-1])
+    phone(1, CONNECTED)
+    run(600, lambda: (sticks(1000), forward()))
+    check('the phone does not disturb it', car.wheels == (1000, 1000) and car.state == MANUAL, car.wheels)
+    run(500, forward)
+    check('silence stops the rover', car.wheels == (0, 0), car.wheels)
+    car.c.host_stm32(False)
+    run(700)
+    reports()
+    run(1000)
+    got = reports()
+    check('and hears when the STM32 is silent', len(got) >= 9 and all(r[1] == 0 for r in got), got[-1:])
+    car.c.host_stm32(True)
+    run(500)
 
     page, other = car.c.host_http(b'/').decode(), car.c.host_http(b'/generate_204').decode()
     check('serves the page', page.startswith('HTTP/1.1 200') and page.rstrip().endswith('</html>'))
@@ -208,7 +277,7 @@ def survives(number):
         return f'not applicable any more: {old!r}'
     with tempfile.TemporaryDirectory() as folder:
         sketch = Path(folder)
-        for name in ('page.h', 'config.example.h'):
+        for name in ('page.h', 'radio.h', 'config.example.h'):
             (sketch / name).write_text((ESP32 / 'bridge' / name).read_text())
         (sketch / 'bridge.ino').write_text(text.replace(old, new))
         try:
@@ -221,10 +290,12 @@ def survives(number):
 
 def main():
     if '--mutate' in sys.argv:
+        first, last = (list(map(int, sys.argv[2:])) + [0, len(BUGS)][len(sys.argv) - 2:])[:2]
+        chosen = range(len(BUGS))[first:last]
         with ThreadPoolExecutor(3) as pool:
-            problems = [p for p in pool.map(survives, range(len(BUGS))) if p]
+            problems = [p for p in pool.map(survives, chosen) if p]
         print('\n'.join(problems))
-        print(f'{len(BUGS) - len(problems)} of {len(BUGS)} bugs noticed')
+        print(f'{len(chosen) - len(problems)} of {len(chosen)} bugs noticed')
         return not problems
     if '--library' in sys.argv:
         return rules(Path(sys.argv[-1]))
