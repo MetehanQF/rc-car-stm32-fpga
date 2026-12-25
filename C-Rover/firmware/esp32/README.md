@@ -48,6 +48,8 @@ konanlar yalnız ESP32 kütüphaneleridir (`test/fake/`); Wi-Fi, seri hat ve kü
 
 ## İlk deneme (tekerlekler havada)
 
+Adım adım, kabloları ve ölçümleriyle: [masa denemesi](../../docs/masa-denemesi.md).
+
 Önce [`firmware/stm32`](../stm32/README.md)'deki ilk deneme adımlarını bitir.
 
 1. ESP32'yi USB'den besle, seri monitörü aç (115200): `network C-Rover open` yazmalı.

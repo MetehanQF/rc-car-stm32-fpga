@@ -58,6 +58,8 @@ Motor ve radyo pinleri prototip 01 ile aynı.
 
 ## İlk deneme (tekerlekler havada)
 
+Gövde hazır değilse önce [masa denemesi](../../docs/masa-denemesi.md): telefonla, USB-seri adaptör gerekmeden.
+
 1. Batarya bağlı değilken kartı yükle. Kırmızı LED yanıp sönmeli (bekliyor).
 2. USB-seri adaptörü bağla (3,3 V; TX–RX çapraz, GND ortak) ve sürücüler enerjisizken dene:
    `python3 tools/send.py /dev/ttyUSB0 --throttle 300 --seconds 2`
