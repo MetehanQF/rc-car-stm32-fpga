@@ -1,16 +1,15 @@
-/* The real bridge.ino and the real STM32 driving logic in one library, wired to each other the way the car is.
- * tools/simulate.py builds it and calls the functions below. */
+/* The real bridge.ino and the STM32's real program (on its test bench, stm32/test/bench.c) in one library, wired to
+ * each other the way the car is. tools/simulate.py builds it and calls the functions below. */
 #include "../bridge/bridge.ino"
 
 extern "C" {
-#include "drive.h"
+#include "bench.h"
 }
 
 uint32_t fakeMillis;
 FakeSerial Serial, Serial2;
 
-static drive_t rover;
-static sensors_t sensors;
+static bench_t bench;
 static bool stm32On;
 static std::string wire;                    // what the bridge has sent to the STM32 since the last look
 
@@ -18,26 +17,23 @@ extern "C" {
 
 void host_start() {
   setup();
-  drive_init(&rover, fakeMillis);
+  bench_init(&bench);
+  bench.battery_mv = 0;
   stm32On = true;
 }
 
-void host_millisecond() {                   // rover_pass() of stm32/logic/rover.c, without the sensors, and the bridge's
+void host_millisecond() {                   // both main loops
   fakeMillis++;
   loop();
   while (!Serial2.out.empty()) {
     uint8_t byte = Serial2.out.front();
     Serial2.out.pop_front();
     wire += (char)byte;
-    if (stm32On) drive_radio_byte(&rover, byte, fakeMillis);
+    if (stm32On) bench_type(&bench, PORT_RADIO, &byte, 1);
   }
   if (!stm32On) return;
-  if (fakeMillis % 5 == 0) drive_step(&rover, &sensors, fakeMillis);
-  if (fakeMillis % 100 == 0) {
-    char text[LINE_SPACE];
-    unsigned n = drive_status(&rover, text);
-    Serial2.in.insert(Serial2.in.end(), text, text + n);
-  }
+  bench_run(&bench, 1);
+  Serial2.in.insert(Serial2.in.end(), bench.sent[PORT_RADIO], bench.sent[PORT_RADIO] + bench.sent_length[PORT_RADIO]);
 }
 
 void host_phone(int phone, int type, const char *text, int length) {
@@ -67,11 +63,25 @@ const char *host_wire() {
 }
 
 void host_from_stm32(const char *text) { while (*text) Serial2.in.push_back((uint8_t)*text++); }
-void host_controller(const char *line) { while (*line) drive_radio_byte(&rover, (uint8_t)*line++, fakeMillis); }
-void host_stm32(bool on) { if (on && !stm32On) drive_init(&rover, fakeMillis); stm32On = on; }
-void host_emergency(bool pressed) { sensors.emergency = pressed; }
-void host_battery(int mv) { sensors.battery_mv = (uint16_t)mv; }
-int host_state() { return rover.out.state; }
-int host_left() { return rover.out.left; }
-int host_right() { return rover.out.right; }
+void host_controller(const char *line) { bench_type(&bench, PORT_RADIO, line, (unsigned)strlen(line)); }
+void host_stm32(bool on) { if (on && !stm32On) bench_restart(&bench); stm32On = on; }
+void host_emergency(bool pressed) { bench.emergency = pressed; }
+void host_battery(int mv) { bench.battery_mv = (uint16_t)mv; }
+void host_distance(int sensor, int mm) { bench.tof[sensor].status = 9; bench.tof[sensor].mm = (uint16_t)mm; }
+int host_state() { return bench.rover.drive.out.state; }
+int host_left() { return bench.left; }
+int host_right() { return bench.right; }
+
+bool host_radio_on() { return radio.on && radio.peer.encrypt && !memcmp(radio.peer.lmk, "0123456789abcdef", 16); }
+void host_radio(const uint8_t *from, const uint8_t *data, int length) {     // a packet arrives by ESP-NOW
+  esp_now_recv_info_t info = { from };
+  if (radio.heard) radio.heard(&info, data, length);
+}
+int host_radio_sent(uint8_t *data) {                                        // the next one it sent, or 0
+  if (radio.sent.empty()) return 0;
+  std::string packet = radio.sent.front();
+  radio.sent.pop_front();
+  memcpy(data, packet.data(), packet.size());
+  return (int)packet.size();
+}
 }

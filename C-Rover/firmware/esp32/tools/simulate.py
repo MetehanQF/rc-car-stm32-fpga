@@ -18,7 +18,8 @@ import time
 from pathlib import Path
 
 ESP32 = Path(__file__).resolve().parent.parent
-LOGIC = ESP32.parent / 'stm32' / 'logic'
+STM32 = ESP32.parent / 'stm32'
+LOGIC = STM32 / 'logic'
 sys.path.insert(0, str(ESP32.parent / 'stm32' / 'tools'))
 from send import STATES, controller
 
@@ -32,18 +33,20 @@ def build(sketch=ESP32 / 'bridge', out=ESP32 / 'build', quiet=False):
     work.mkdir(exist_ok=True)
     (work / 'bridge').mkdir(exist_ok=True)
     (work / 'test').mkdir(exist_ok=True)
-    for name in ('bridge.ino', 'page.h'):
+    for name in ('bridge.ino', 'page.h', 'radio.h'):
         (work / 'bridge' / name).write_text((sketch / name).read_text())
     example = (sketch / 'config.example.h').read_text()
-    (work / 'bridge' / 'config.h').write_text(example.replace('PASSWORD ""', 'PASSWORD "simulated"'))
+    (work / 'bridge' / 'config.h').write_text(example.replace('PASSWORD ""', 'PASSWORD "simulated"').replace('RADIO_KEY ""', 'RADIO_KEY "0123456789abcdef"'))
     (work / 'test' / 'host.cpp').write_text((ESP32 / 'test' / 'host.cpp').read_text())
     library = out / f'bridge-{os.getpid()}-{time.monotonic_ns()}.so'
-    flags = ['-O1', '-g', '-fPIC', '-Wall', '-Wextra', '-Werror', '-fsanitize=undefined', '-fno-sanitize-recover=all', f'-I{LOGIC}']
+    flags = ['-O1', '-g', '-fPIC', '-Wall', '-Wextra', '-Werror', '-fsanitize=undefined', '-fno-sanitize-recover=all', f'-I{LOGIC}', f'-I{STM32}/test']
     options = dict(check=True, text=True, stderr=subprocess.PIPE if quiet else None)
-    for name in ('link', 'drive'):
-        subprocess.run(['gcc', '-std=c11', *flags, '-c', LOGIC / f'{name}.c', '-o', work / f'{name}.o'], **options)
+    objects = []
+    for source in (*sorted(LOGIC.glob('*.c')), STM32 / 'test' / 'bench.c'):
+        objects.append(work / f'{source.stem}.o')
+        subprocess.run(['gcc', '-std=c11', *flags, '-c', source, '-o', objects[-1]], **options)
     subprocess.run(['g++', '-std=c++17', *flags, f'-I{ESP32}/test/fake', '-include', 'Arduino.h', '-shared',
-                    work / 'test' / 'host.cpp', work / 'link.o', work / 'drive.o', '-o', library], **options)
+                    work / 'test' / 'host.cpp', *objects, '-o', library], **options)
     return library
 
 
