@@ -87,11 +87,15 @@ STM32 kodu aradayken (25 Aralık 2026, yine kullanılmamış odalarda):
 | En yavaş hız (`--slow`) | 20 / 20 |
 | Kötüleştirilmiş (`--harsh`) | 20 / 20 |
 
+Bu sayılar ön ToF'ların yazılımda 7–9 mm fazla ileride olduğu sürümden. Yerleri CAD'e göre düzeltilince, yeni odalarda:
+rastgele 30 / 30, `--drop` 37 / 39 (kalan ikisinde kutuya sürtündü). Aynı 39 odada eski sürüm de 37'de kaldı.
+`--slow` ve `--harsh` 12'şer odada temassız.
+
 Konum hatası sürüş sonunda ortanca 0,5 cm. LiDAR düzeltmesi olmadan 26 cm olurdu. Gerçek araçta hata daha
 büyük çıkacaktır, çünkü gürültü değerleri varsayım.
 
-Bilinen zayıflık: Alçak bir kutu, araç giderken tamponun 15 cm önüne düşünce (oda 4133, `--drop`) rover duruyor ama
-dönüp uzaklaşırken köşesini sürtüyor. STM32 kodu olmadan ve beş ToF sensörüyle de böyle.
+Bilinen zayıflık: Alçak bir kutu, araç giderken tamponun 15–20 cm önüne düşünce (odalar 4133 ve 9108, `--drop`) rover duruyor ama
+dönüp uzaklaşırken köşesini sürtüyor. 4133'te STM32 kodu olmadan ve beş ToF sensörüyle de böyle.
 
 Geliştirme sırasında dar bir köşede (oda 3041, `--drop`) rover çarpmadan durup "sıkıştım" dedi.
 Alçak engellerin arasındaki dar aralıklarda da (yaklaşık 50 cm) temkinli davranıp "yol yok" diyebilir.
@@ -103,7 +107,7 @@ görmez. Rover dönerken köşesini oradaki alçak bir engele sürtebilir. `corn
 
 | | Temas |
 |---|---|
-| 3 sensör, düz sürüş | 14 / 60 |
+| 3 sensör, düz sürüş | 13 / 60 |
 | 3 sensör, bakılmamış zemine girmekten kaçınan sürüş (şu anki yazılım) | 0 / 60 |
 | ±45° çifti eklenince, düz sürüş | 0 / 60 |
 | ±50° çifti eklenince, düz sürüş | 2 / 60 |

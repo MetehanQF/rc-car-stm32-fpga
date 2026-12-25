@@ -33,7 +33,7 @@ def trial(job):
     from sim.simulation import Simulation
     from sim.world import World, box
     params.TOF = grid.TOF = sensors.TOF = tof
-    autonomy.TOF_STOP = (0.09, 0.14, 0.09) + (0.05, 0.05) * bool(extra)
+    autonomy.TOF_STOP = (0.10, 0.15, 0.10) + (0.05, 0.05) * bool(extra)
     controller.BLIND = CAUTION if blind is None else blind
     rng = np.random.default_rng(seed)
     world = World(6, 6)

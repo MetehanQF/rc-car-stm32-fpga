@@ -9,7 +9,9 @@ TRACK = 0.260                        # centre to centre of left and right wheels
 V_MAX = 0.35                         # 66 rpm on 100 mm wheels
 LIDAR_X = -0.045                     # LiDAR mast, on the centre line
 LIDAR_Z = 0.256                      # laser plane height: anything lower is invisible to the LiDAR
-TOF = tuple((math.radians(a), 0.174, y) for a, y in ((-30, -0.035), (0, 0.0), (30, 0.035)))  # look angle, x, y
+# The chips sit 7.5 mm behind the bumper's face, along the look angle (tof_place in rover.py).
+TOF = tuple((math.radians(a), x, y) for a, x, y in
+            ((-30, 0.165, -0.031), (0, 0.1665, 0.0), (30, 0.165, 0.031)))                # look angle, x, y
 TOF_HALF_FOV = math.radians(10)      # 27 deg is the diagonal field of view; about 20 deg per side
 
 # Assumption, to be measured on the car: skid steer turns slower than wheel speeds suggest because the
