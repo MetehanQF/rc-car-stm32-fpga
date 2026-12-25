@@ -27,6 +27,7 @@ def main():
     p.add_argument('--host', default='127.0.0.1', help='address the panel listens on (default: this computer only)')
     p.add_argument('--port', type=int, default=8091)
     p.add_argument('--no-password', action='store_true', help='anybody who reaches the panel may use it; for trying things out')
+    p.add_argument('--name', default='', help='shown in the panel beside the title')
     a = p.parse_args()
     try:
         access = None if a.no_password else Access()
@@ -35,7 +36,7 @@ def main():
 
     car = Car(lambda: SerialPort(a.stm32), lambda: SerialPort(a.lidar, lidar.BAUD))
     eye = camera.Camera(shlex.split(a.camera)) if a.camera else None
-    serve(car, eye, access, a.host, a.port)
+    serve(car, eye, access, a.host, a.port, a.name)
     print(f'Panel: http://{a.host}:{a.port}', flush=True)
     signal.signal(signal.SIGTERM, lambda *_: exit(0))
 

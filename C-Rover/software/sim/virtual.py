@@ -20,6 +20,7 @@ from .world import box, random_room
 
 PAGE = Path(__file__).with_name('remote.html')
 PICTURES = 0.1
+MANUAL = 1                              # state of the STM32
 
 
 class Wire:
@@ -49,7 +50,8 @@ class Wire:
 
 
 class VirtualCar:
-    def __init__(self, folder, seed):
+    def __init__(self, folder, seed, attendant=False):
+        self.attendant, self.idle_since = attendant, None
         self.lock = threading.Lock()
         self.folder = Path(folder)
         self.stm32, self.lidar = Wire(self.folder / 'stm32'), Wire(self.folder / 'lidar')
@@ -79,6 +81,8 @@ class VirtualCar:
                     self.switch_on_at = None
                     if body.board.controller:
                         body.board.controller['auto'] = True
+                if self.attendant:
+                    self._attend(body)
                 body.drive()
             due += DT
             late = time.monotonic() - due
@@ -86,6 +90,16 @@ class VirtualCar:
             if late > 0.2:                      # this computer is too busy: time in the room passes more slowly
                 due += late
             time.sleep(max(0, -late))
+
+    def _attend(self, body):
+        """The switch is on, but the STM32 has taken the car away from the Pi, whose program was restarted or held up."""
+        k = body.board.controller
+        if not (k and k['auto'] and body.board.state == MANUAL):
+            self.idle_since = None
+        elif self.idle_since is None:
+            self.idle_since = body.t
+        elif body.t - self.idle_since > 2:
+            k['auto'], self.switch_on_at = False, body.t + 1
 
     def _show(self):
         """Pictures one after the other to whoever connects, as rpicam-vid writes them."""

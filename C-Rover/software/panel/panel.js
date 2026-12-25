@@ -201,7 +201,7 @@ function connect() {
     s = JSON.parse(e.data);
     heard = Date.now();
     $('offline').hidden = true;
-    if (s.shape) shape = s.shape;
+    if (s.shape) { shape = s.shape; set('name', s.name); }
     if ('map' in s) readMap(s.map);
     log(s.events);
     show();
