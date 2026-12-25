@@ -11,7 +11,8 @@ from .params import LIDAR_X, SCRUB, TOF, TOF_STOP, TRACK, V_MAX
 
 CALIBRATION = 1.0            # seconds standing still to learn the gyro's offset
 ARRIVE = 0.10
-ROOM_TO_TURN = 0.05          # after stopping for something, back away until it is this much further off
+ROOM_TO_TURN = 0.05          # after stopping for something, back away until it is this much further off,
+RETREAT = 0.15               # but no further than this: beside a wall that would never end
 BACK_UP = 5.0                # longest retreat, seconds
 TURN_ROOM = 0.28             # clear distance around the centre that lets the rover turn on the spot
 MOTOR_LAG = 0.18             # command to wheel speed, used to guess the speed without encoders
@@ -52,7 +53,8 @@ class Autonomy:
         self._next_plan = self._next_steer = 0.0
         self._no_route = 0
         self._recover_until = None
-        self._too_close = False                 # backing away from something right in front
+        self._retreat_from = None               # where it began to back away from something right in front
+        self._retreated = False                 # it did so already, and the thing is still near
         self._recoveries = 0
         self._still = None                      # (t, pose) when the rover last made headway
         self._area = None
@@ -233,10 +235,16 @@ class Autonomy:
         soon = compose(self.pose, (self._v * 0.1, 0, self._yaw_rate * 0.1))
         clear = all(r > stop for r, stop in zip(self.tof, TOF_STOP))
         # The corners stick out further than the nose: turning on the spot right behind an obstacle brushes it.
-        self._too_close = not clear or self._too_close and any(r < stop + ROOM_TO_TURN for r, stop in zip(self.tof, TOF_STOP))
-        if self._too_close and controller.reverse_ok(self.plan, self.pose, -0.10, self.grid.checked):
-            self._cmd = (-0.10, 0.0)
-            return
+        if all(r > stop + ROOM_TO_TURN for r, stop in zip(self.tof, TOF_STOP)):
+            self._retreat_from, self._retreated = None, False
+        elif not clear and not self._retreated and self._retreat_from is None:
+            self._retreat_from = self.pose[:2].copy()
+        if self._retreat_from is not None:
+            if np.hypot(*(self.pose[:2] - self._retreat_from)) < RETREAT \
+                    and controller.reverse_ok(self.plan, self.pose, -0.10, self.grid.checked):
+                self._cmd = (-0.10, 0.0)
+                return
+            self._retreat_from, self._retreated = None, True
         caution = float(np.clip((7 - (t - self._area[0])) / 3, 0, 1))      # full for 4 s in one place, gone after 7
         self._cmd = controller.steer(self.plan, self.grid.checked, soon, self._cmd, clear, caution, self.limit) or (0.0, 0.0)
 
@@ -253,7 +261,7 @@ class Autonomy:
                 self._cmd = (0.0, 0.0)
                 self._next_plan = self._no_route = self._recoveries = 0
                 self._still = self._area = self._recover_until = None
-                self._too_close = False
+                self._retreat_from, self._retreated = None, False
         if self.state != 'driving':
             self._cmd = (0.0, 0.0)
         v, w = self._cmd
