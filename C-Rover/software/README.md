@@ -1,11 +1,15 @@
 # Rover: otonomi, kontrol paneli ve simülatör
 
-Prototip 02'nin (`rc-car-stm32-fpga/C-Rover`) Raspberry Pi'sinde çalışacak yazılım ve onu araç bitmeden deneyen sanal
+Prototip 02'nin Raspberry Pi'sinde çalışacak yazılım ve onu araç bitmeden deneyen sanal
 araç. Rover bilmediği bir odada haritayı kendisi çıkarır, konumunu bulur ve panelde gösterdiğin yere gider.
 
 Durum: simülasyonda denendi, **araçta denenmedi.**
 
+![Kontrol paneli, sanal araçla](gorseller/panel.png)
+
 ## Bilgisayarda dene
+
+Linux gerekir. Bütün komutlar bu klasörde (`C-Rover/software`) çalışır.
 
 ```bash
 python3 virtual.py
@@ -22,13 +26,12 @@ bir araç vardır: STM32'nin gerçek programı, LiDAR'ın kendi protokolünü ko
 
 Yalnız otonomiyi izlemek için eski sade ekran da duruyor: `python3 run.py`, sonra <http://127.0.0.1:8090>.
 
-Gerekenler: `numpy`, `scipy`; sanal araç için ayrıca `gcc`, `Pillow` ve `~/rc-car-stm32-fpga` (yeri başkaysa
-`STM32_FIRMWARE`). STM32 kodu orada açık olan daldan derlenir; sensörleri olan bir dal gerekir (`rover-sensors` ya da
-sonrası).
+Gerekenler: `numpy`, `scipy`; sanal araç için ayrıca `gcc` ve `Pillow`. STM32'nin programı `../firmware/stm32`'den
+derlenir.
 
 ## Araçta çalıştır
 
-1. Seri hattı aç ve STM32'yi dene: `C-Rover/firmware/stm32/README.md`.
+1. Seri hattı aç ve STM32'yi dene: [`firmware/stm32`](../firmware/stm32/README.md).
 2. LiDAR'ı tek başına dene. Dört yöndeki en yakın mesafeleri yazar; önüne geçince `front` küçülmeli:
    `python3 -m rover.lidar /dev/ttyUSB0`
 3. Panele parola ver: `python3 -m panel.access`. Parola yoksa program açılmaz.
@@ -71,7 +74,7 @@ söz STM32'nindir:** otonomi yalnız kumanda açık, MOD = OTONOM ve otonomi ana
 - **LiDAR, jiroskop ya da bir mesafe sensörü 0,3 saniye susarsa** otonomi durur, ölçümler gelince kendiliğinden sürdürür.
 - **Kablo ya da USB çıkarsa** port saniyede bir yeniden açılmaya çalışılır.
 
-Kabloyla ilk deneme adımları `C-Rover/firmware/stm32/README.md` içinde.
+Kabloyla ilk deneme adımları [`firmware/stm32`](../firmware/stm32/README.md) içinde.
 
 ## Nasıl çalışıyor
 
@@ -130,8 +133,15 @@ STM32 kodu aradayken (25 Aralık 2026, yine kullanılmamış odalarda):
 | Kötüleştirilmiş (`--harsh`) | 20 / 20 |
 
 Bu tablodaki sayılardan sonra ön ToF'ların yeri düzeltildi, köşe sensörleri eklendi ve araç artık bir şeyin dibinde
-durunca dönmeden önce geri çekiliyor. Yeni hâliyle, yine kullanılmamış odalarda (26 Aralık 2026, sensörler de STM32'nin
-gerçek programından geçerek): rastgele 70 / 70, `--drop` 99 / 100 (kalan odada temassız sıkıştı), `--harsh` 20 / 20.
+durunca dönmeden önce geri çekiliyor. Son hâliyle, yine kullanılmamış odalarda (26 Aralık 2026; sensörler de STM32'nin
+gerçek programından, LiDAR kendi protokolünden geçerek):
+
+| Koşul | Hedefe değmeden ulaşan |
+|---|---|
+| Rastgele odalar | 40 / 40 |
+| Rotaya alçak kutu (`--drop`) | 39 / 39 |
+| Kötüleştirilmiş (`--harsh`) | 15 / 15 |
+| En yavaş hız (`--slow`) | 10 / 10 |
 
 Konum hatası sürüş sonunda ortanca 0,5 cm. LiDAR düzeltmesi olmadan 26 cm olurdu. Gerçek araçta hata daha
 büyük çıkacaktır, çünkü gürültü değerleri varsayım.

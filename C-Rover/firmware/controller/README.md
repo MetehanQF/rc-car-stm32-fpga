@@ -6,6 +6,8 @@ ekranda, ışık çubuğunda, titreşimle ve sesle gösterir. Neyin ne yaptığ�
 Durum: yazıldı, ESP32-S3 için derlendi, bilgisayarda gerçek köprü ve STM32 koduyla sınandı. **Karta yüklenmedi;
 kumandanın parçaları henüz alınmadı.**
 
+![Ekran, bilgisayarda çizilmiş](gorseller/ekran.png)
+
 ## Klasörler
 
 | Dosya | İçinde ne var |

@@ -1,6 +1,6 @@
 """Vehicle facts the autonomy relies on, in metres and radians.
 
-Geometry comes from C-Rover/mechanical/rover.py (repo rc-car-stm32-fpga, December 2026).
+Geometry comes from C-Rover/mechanical/rover.py (December 2026).
 Robot frame: origin midway between the axles, +x forward, +y left."""
 import math
 
