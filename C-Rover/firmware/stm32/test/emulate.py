@@ -1,6 +1,7 @@
 """Runs the real firmware image in QEMU and talks to its serial ports: does it start, receive, drive the
 timer and stop in time? The clock tree, the watchdog, the emergency stop pin and the PWM waveform are not
-emulated; those have to be checked on the board.
+emulated; those have to be checked on the board. Nor are the I2C buses: to the firmware it looks as if every
+transfer hangs, which must not disturb the driving.
 
     make emulate        (needs qemu-system-arm; QEMU=/path/to/it if it is not in the PATH)"""
 import os
@@ -26,7 +27,7 @@ class Rover:
         time.sleep(1)
         self.radio, self.pi, self.monitor = (self.connect(e) for e in ends[1:])
         self.sequence, self.text, self.state = 0, b'', None
-        self.log = []
+        self.log, self.pi_text = [], b''
 
     @staticmethod
     def connect(path):
@@ -52,7 +53,7 @@ class Rover:
 
     def listen(self):
         try:
-            self.pi.recv(4096)          # the same reports; left unread they would fill up and stall QEMU
+            self.pi_text += self.pi.recv(4096)
         except BlockingIOError:
             pass
         try:
@@ -112,7 +113,9 @@ def main():
             rover.run(1.2, pi=(400, -200))
             rover.run(0.3, pi=(400, -200), mode=2, speed=2)
             s = rover.run(1, pi=(400, -200), mode=2, speed=2, auto=True)
-            check('hands over to the Pi', s == dict(state=AUTONOMOUS, left=400, right=-200, pi=1, limit=1000), s)
+            check('hands over to the Pi', s == dict(state=AUTONOMOUS, left=400, right=-200, pi=1, limit=1000, battery=0), s)
+            check('says that no sensor answers', rover.pi_text.count(b',-1,-1,-1,-1,-1*') > 20 and b'\nG,' not in rover.pi_text,
+                  rover.pi_text[-200:])
             check('Pi drives the timer', rover.compare_registers() == [1680, 0, 0, 840], rover.compare_registers())
             s = rover.run(1, mode=2, speed=2, auto=True)
             check('stops when the Pi goes quiet', s['state'] == MANUAL and s['left'] == s['right'] == 0, s)

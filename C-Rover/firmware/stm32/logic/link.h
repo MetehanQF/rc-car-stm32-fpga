@@ -8,6 +8,7 @@
 
 #define LINK_LOST_MS 300        /* no valid packet for this long: the sender is gone */
 #define LINE_MAX_LEN 64
+#define LINE_SPACE   (LINE_MAX_LEN + 1)     /* a whole line with its newline */
 
 /* ---- line assembly ---- */
 typedef struct {
@@ -33,6 +34,9 @@ typedef struct {
 
 typedef struct { int16_t throttle, steering; uint8_t speed; } phone_t;     /* T: the phone page */
 typedef struct { int16_t left, right; } pi_t;                              /* P: the autonomy on the Pi */
+
+/* Writes <letter>,<number>,...*<crc>\n and returns the length (no zero byte at the end). */
+unsigned write_line(char *text, char letter, const int32_t *field, unsigned count);
 
 uint16_t crc16(const char *text, unsigned length);  /* CRC-16/CCITT-FALSE; "123456789" gives 0x29B1 */
 bool parse_remote(const char *line, uint16_t *sequence, remote_t *out);

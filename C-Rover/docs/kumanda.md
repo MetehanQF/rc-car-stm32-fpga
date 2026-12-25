@@ -117,7 +117,9 @@ fazla ya da sınır dışı olan satır tümüyle atılır.
 | `K` | kumanda (ESP32) → STM32 | sıra, sol_x, sol_y, sağ_x, sağ_y (−1000…1000; sağ ve yukarı artı), anahtarlar, tuşlar |
 | `T` | telefon sayfası (ESP32) → STM32 | sıra, gaz, direksiyon (−1000…1000), hız (0–2) |
 | `P` | Raspberry Pi → STM32 | sıra, sol, sağ (−1000…1000, tam hızın binde biri) |
-| `S` | STM32 → ESP32 ve Pi, 10 Hz | sıra, durum, sol, sağ, Pi bağlı mı (0/1), kumandanın hız sınırı (300, 600, 1000) |
+| `S` | STM32 → ESP32 ve Pi, 10 Hz | sıra, durum, sol, sağ, Pi bağlı mı (0/1), kumandanın hız sınırı (300, 600, 1000), batarya (mV; 0 = ölçülmüyor) |
+| `D` | STM32 → Pi (20 Hz) ve ESP32 (10 Hz) | sıra, sonra sağdan sola beş mesafe (mm): −45°, −30°, 0°, 30°, 45°. 9999 = menzilde (yaklaşık 1,3 m) bir şey yok, **−1 = sensör çalışmıyor** |
+| `G` | STM32 → Pi, 50 Hz | sıra, dönüş hızı (binde bir rad/s, sola artı). Jiroskop susarsa satır da kesilir |
 
 - **Anahtarlar:** bit 0–1 HIZ (0 yavaş, 1 orta, 2 hızlı), 2 FAR, 3–4 MOD (0 MANUEL, 1 YARDIMLI, 2 OTONOM),
   5 TANK, 6 OTONOM anahtarı, 7 STOP.
@@ -135,7 +137,10 @@ Yazarken netleştirilen kurallar (yukarıda açık kalan yerlerde güvenli taraf
   gönderiyor. Biri eksikse anahtar kapatılıp yeniden açılmalı.
 - **Pi susarsa** (300 ms) araç durur ve otonomi bırakılır. Pi geri gelse de kendiliğinden sürmez.
 - **HIZ anahtarı otonomide üst sınırdır:** Pi'nin komutu sınırı aşarsa iki taraf aynı oranda küçülür.
-- **YARDIMLI modda mesafe sensörü yoksa** araç ileri gitmez; olmayan korumayı varmış gibi göstermez.
+- **YARDIMLI modda** ileri bakan üç sensör (−30°, 0°, 30°) sayılır. Biri bile çalışmıyorsa araç ileri gitmez; olmayan
+  korumayı varmış gibi göstermez.
+- **Cevap vermeyen sensör** kapatılıp yeniden başlatılır, saniyede bir, düzelene kadar. Bu sırada sürüş kararları
+  beklemez; ölçüsü "engel yok" değil "bilinmiyor" sayılır.
 - **Telefon,** kumanda hiç açılmamışken de kullanılabilir, ama önce onun da 0,5 saniye bırakılması gerekir.
   Kumandadan STOP'a basılıp kumanda kapatıldıysa telefon sürmez; durum 6 değil 5 (DURDU) olur ki telefon nedenini
   gösterebilsin.

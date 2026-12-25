@@ -113,7 +113,8 @@ Fiyatlar repoda tutulmuyor: hardware/fiyatlar.csv'de, sadece bu bilgisayarda (BO
 - [ ] STM32 yazılımı: yazıldı ([`firmware/stm32`](../firmware/stm32/)), kartta denenmedi. [kumanda.md](kumanda.md)'deki öncelik sırası ve bağlantı bekçisi (300 ms'de dur, çubuklar ortaya gelmeden kalkma yok); dörtlüler lambalarla gelecek. İlk deneme adımları README'sinde. Eski sürüm bağlantı kopunca son komutu uyguluyordu; rover'ı ilk sürmeden önce bu yapılmalı
 - [ ] ESP32 radyo köprüsü: telefon sayfası yazıldı ([`firmware/esp32`](../firmware/esp32/)), `T` satırını gönderiyor; kartta ve gerçek Wi-Fi'da denenmedi. İlk deneme adımları README'sinde. Kumandanın `K` satırı (ESP-NOW) kumandayla birlikte eklenecek
 - [ ] Pi ↔ STM32 seri bağlantısı: Pi tarafı yazıldı (otonomi klasöründe `rover/stm32.py`, bu repoda değil) ve simülatörde gerçek STM32 sürüş koduyla denendi; kabloyla denenmedi. Adımlar [`firmware/stm32`](../firmware/stm32/README.md) README'sinde. Otonomi yalnız kumanda açıkken sürer, yani kumanda bitmeden araçta tam denenemez
-- [ ] Sensörleri Pi'ye ulaştır: jiroskop ve ToF ölçümleri STM32'ye bağlanınca oradan seri hatla gelmeli (yeni satır gerekir); LiDAR doğrudan Pi'nin USB'sine
+- [ ] Sensör okuma: yazıldı (jiroskop, beş ToF, batarya; STM32'den Pi'ye `G` ve `D` satırları) ve sahte sensörlerle denendi; gerçek sensörle denenmedi. Bağlantılar ve deneme adımları [`firmware/stm32`](../firmware/stm32/README.md) README'sinde
+- [ ] Batarya ölçümü için bölücü: artı uçtan (anahtardan sonra) PC1'e 4 × 10 kΩ, PC1'den GND'ye 1 × 10 kΩ
 - [ ] STM32 ile sürücüler arasındaki dört PWM hattına GND'ye 10 kΩ koy: STM32 açılırken ve sıfırlanırken pinleri boşta kalıyor
 - [ ] EN hattını STM32'nin PD1 pinine bağla (acil stop okuması)
 - [ ] Kumanda: ekran ve S3 ölçüleri çizimlerden alındı. Joystick gelince panelin altındaki derinliğini ölç (36 mm'yi geçmemeli) ve vida karesinin 32,5 mm olduğunu doğrula; sonra ön kabuğu bas

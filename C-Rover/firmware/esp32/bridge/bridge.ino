@@ -55,7 +55,7 @@ void tellDriver(const char *text) {
   if (driver != NOBODY) ws.sendTXT(driver, text);
 }
 
-// Status lines go to the phone without their checksum: "S,<sequence>,<state>,<left>,<right>,<pi>,<limit>".
+// Status lines go to the phone without their checksum: "S,<sequence>,<state>,<left>,<right>,<pi>,<limit>,<battery mV>".
 void readStm32() {
   static char line[64];
   static size_t length;

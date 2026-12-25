@@ -1,6 +1,6 @@
 """Do the tests notice a broken rule? Puts one bug at a time into the logic and runs them.
 
-    python3 test/mutate.py"""
+    python3 test/mutate.py [first] [last]"""
 import subprocess
 import sys
 import tempfile
@@ -50,6 +50,38 @@ BUGS = [  # file, what is there, what the bug makes of it
     ('drive.c', 'if ((speed > 0 && wanted < 0) || (speed < 0 && wanted > 0)) wanted = 0;', ''),
     ('drive.c', 'd->out.left = emergency ? 0 : ramp', 'd->out.left = ramp'),
     ('drive.c', 'if (ms > 20) ms = 20;', ''),
+    # the sensors and the main loop
+    ('sensing.h', '#define TOF_FRESH_MS    120', '#define TOF_FRESH_MS    50000'),
+    ('sensing.h', '#define GYRO_QUIET_MS   50', '#define GYRO_QUIET_MS   50000'),
+    ('sensing.h', '#define TOF_QUIET_MS    250', '#define TOF_QUIET_MS    100'),
+    ('sensing.h', '#define TOF_ERRORS      3', '#define TOF_ERRORS      1'),
+    ('sensing.h', '#define TRANSFER_MS     25', '#define TRANSFER_MS     5'),
+    ('sensing.c', 'state == TRANSFER_BUSY && now - job->started < TRANSFER_MS', 'state == TRANSFER_BUSY'),
+    ('sensing.c', '    i2c_reset(bus);\n    return TRANSFER_FAILED;', '    return TRANSFER_FAILED;'),
+    ('sensing.c', 'result == TRANSFER_DONE && (data[0] & 1)', 'result == TRANSFER_DONE'),
+    ('sensing.c', '(int16_t)(uint16_t)(data[13] << 8 | data[14])', '(data[13] << 8 | data[14])'),
+    ('sensing.c', '* 266463 /', '* 133231 /'),
+    ('sensing.c', '1000000 * (int32_t)g->count', '4000000'),
+    ('sensing.c', '    g->reported = now;\n    g->sum = 0;', '    g->reported = now;'),
+    ('sensing.c', '|| (g->step == GYRO_CHECK && memcmp(data, gyro_setup, sizeof gyro_setup))', ''),
+    ('sensing.c', '    tof_power(index, false);\n', ''),
+    ('sensing.c', 'if (s->tof[i].step == TOF_BOOT || s->tof[i].step == TOF_RENAME) return false;', '{ }'),
+    ('sensing.c', '    t->range = RANGE_UNKNOWN;\n', ''),
+    ('sensing.c', '{ 0x4B, 1, 0x14 }', '{ 0x4B, 1, 0x0A }'),
+    ('sensing.c', 't->clock * 50U * 1075U / 1000U', 't->clock * 100U * 1075U / 1000U'),
+    ('sensing.c', '(data[0] << 8 | data[1]) & 0x3FF', 'data[1]'),
+    ('sensing.c', 'case 8:                 *range = 0;', 'case 8:                 *range = RANGE_CLEAR;'),
+    ('sensing.c', 'default:                return false;', 'default:                *range = RANGE_CLEAR; return true;'),
+    ('sensing.c', 'case 4: case 5: case 7: *range = RANGE_CLEAR;', 'case 4: case 5: case 7: *range = (int16_t)mm;'),
+    ('sensing.c', 'if (range[i] == RANGE_UNKNOWN) return false;', 'if (range[i] == RANGE_UNKNOWN) continue;'),
+    ('sensing.c', 'for (unsigned i = 1; i <= 3; i++)', 'for (unsigned i = 0; i <= 3; i++)'),
+    ('sensing.c', 'if (range[i] < nearest) nearest = range[i];', 'nearest = range[i];'),
+    ('sensing.c', 'return (int32_t)(now - when) >= 0;', 'return now >= when;'),
+    ('sensing.c', '        if (!(data[0] & 1)) { t->wait_until = now + 4; return; }\n', ''),
+    ('rover.c', '    sensors.front_known = sensing_front(&r->sensing, now, &sensors.front_mm);\n', ''),
+    ('rover.c', '    board_watchdog_feed();\n', ''),
+    ('rover.c', '.battery_mv = board_battery_mv()', '.battery_mv = 0'),
+    ('rover.c', '        send_ranges(r, PORT_PI, now);\n', '        send_ranges(r, PORT_RADIO, now);\n'),
 ]
 
 
@@ -63,12 +95,15 @@ def survives(number):
         if text.count(old) != 1:
             return f'not applicable any more: {old!r}'
         (folder / name).write_text(text.replace(old, new))
-        build = subprocess.run(['gcc', '-std=c11', '-O1', '-fsanitize=address', f'-I{folder}', folder / 'link.c', folder / 'drive.c',
-                                ROOT / 'test/test.c', '-o', folder / 'test'], capture_output=True, text=True)
+        drive, whole = [folder / 'link.c', folder / 'drive.c'], [folder / 'sensing.c', folder / 'rover.c', ROOT / 'test/bench.c']
+        rules = name in ('link.h', 'link.c', 'drive.h', 'drive.c')
+        sources, arguments = (drive + [ROOT / 'test/test.c'], ['1', '100000']) if rules else (drive + whole + [ROOT / 'test/test_rover.c'], [])
+        build = subprocess.run(['gcc', '-std=c11', '-O1', '-DFIRST_ONLY=1', *['-fsanitize=address'] * rules, f'-I{folder}', f'-I{ROOT / "test"}', *sources,
+                                '-o', folder / 'test'], capture_output=True, text=True)
         if build.returncode:
-            return 'does not compile: ' + build.stderr[:200]
+            return f'does not compile: {name}: {old!r}: ' + build.stderr[:300]
         try:
-            run = subprocess.run([folder / 'test', '1', '100000'], capture_output=True, timeout=60)
+            run = subprocess.run([folder / 'test', *arguments], capture_output=True, timeout=60)
         except subprocess.TimeoutExpired:
             return None
         return f'NOT NOTICED: {name}: {old!r} -> {new!r}' if run.returncode == 0 else None
@@ -76,7 +111,9 @@ def survives(number):
 
 if __name__ == '__main__':
     with ThreadPoolExecutor(3) as pool:
-        problems = [p for p in pool.map(survives, range(len(BUGS))) if p]
+        first, last = (list(map(int, sys.argv[1:])) + [0, len(BUGS)][len(sys.argv) - 1:])[:2]
+        chosen = range(len(BUGS))[first:last]
+        problems = [p for p in pool.map(survives, chosen) if p]
     print('\n'.join(problems))
-    print(f'{len(BUGS) - len(problems)} of {len(BUGS)} bugs noticed')
+    print(f'{len(chosen) - len(problems)} of {len(chosen)} bugs noticed')
     sys.exit(bool(problems))

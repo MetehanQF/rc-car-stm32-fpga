@@ -35,11 +35,11 @@ def controller(sequence, throttle=0, steering=0, speed=0, mode=0, auto=False, st
 
 
 def status(line):
-    """{state, left, right, pi, limit} from an S line, or None."""
+    """{state, left, right, pi, limit, battery} from an S line, or None."""
     body, star, crc = line.strip().partition(b'*')
     if not star or not body.startswith(b'S,') or crc != b'%04X' % crc16(body):
         return None
-    return dict(zip(('state', 'left', 'right', 'pi', 'limit'), map(int, body.split(b',')[2:])))
+    return dict(zip(('state', 'left', 'right', 'pi', 'limit', 'battery'), map(int, body.split(b',')[2:])))
 
 
 def main():
@@ -73,9 +73,11 @@ def main():
         *lines, received = received.split(b'\n')
         for line in lines:
             s = status(line)
-            if s and s != shown:
-                print(f"{t:5.2f} s  {STATES[s['state']]:13} left {s['left']:5}  right {s['right']:5}")
-                shown = s
+            now = s and (s['state'], s['left'], s['right'])
+            if s and now != shown:
+                battery = f"  battery {s['battery'] / 1000:.1f} V" if s['battery'] else ''
+                print(f"{t:5.2f} s  {STATES[s['state']]:13} left {s['left']:5}  right {s['right']:5}{battery}")
+                shown = now
         time.sleep(0.02)
     if shown is None:
         print('Karttan hiç yanıt gelmedi: kabloyu (TX-RX çapraz, ortak GND) ve portu kontrol et.')
