@@ -10,9 +10,10 @@ V_MAX = 0.35                         # 66 rpm on 100 mm wheels
 LIDAR_X = -0.045                     # LiDAR mast, on the centre line
 LIDAR_Z = 0.256                      # laser plane height: anything lower is invisible to the LiDAR
 # The distance sensors in the bumper, from right to left as the STM32 reports them: look angle in degrees, x, y of
-# the chip (tof_place and tof_side_place in rover.py), and the reading below which the rover does not drive on.
-SENSORS = ((-45, 0.163, -0.074, 0.05), (-30, 0.165, -0.031, 0.10), (0, 0.1665, 0.0, 0.15), (30, 0.165, 0.031, 0.10),
-           (45, 0.163, 0.074, 0.05))
+# the chip (tof_place and tof_side_place in rover.py), and the reading below which the rover does not drive on. For
+# the corner ones that is where something would stand in the way of the fender beside them, with 1.5 cm to spare.
+SENSORS = ((-45, 0.163, -0.074, 0.12), (-30, 0.165, -0.031, 0.10), (0, 0.1665, 0.0, 0.15), (30, 0.165, 0.031, 0.10),
+           (45, 0.163, 0.074, 0.12))
 FITTED = (0, 1, 2, 3, 4)             # (1, 2, 3) while the corner sensors are not mounted
 TOF = tuple((math.radians(SENSORS[i][0]), *SENSORS[i][1:3]) for i in FITTED)
 TOF_STOP = tuple(SENSORS[i][3] for i in FITTED)

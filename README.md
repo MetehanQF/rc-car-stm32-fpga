@@ -123,7 +123,7 @@ STM32 kodu aradayken (25 Aralık 2026, yine kullanılmamış odalarda):
 
 Bu tablodaki sayılardan sonra ön ToF'ların yeri düzeltildi, köşe sensörleri eklendi ve araç artık bir şeyin dibinde
 durunca dönmeden önce geri çekiliyor. Yeni hâliyle, yine kullanılmamış odalarda (26 Aralık 2026, sensörler de STM32'nin
-gerçek programından geçerek): rastgele 30 / 30, `--drop` **60 / 60**.
+gerçek programından geçerek): rastgele 70 / 70, `--drop` 99 / 100 (kalan odada temassız sıkıştı), `--harsh` 20 / 20.
 
 Konum hatası sürüş sonunda ortanca 0,5 cm. LiDAR düzeltmesi olmadan 26 cm olurdu. Gerçek araçta hata daha
 büyük çıkacaktır, çünkü gürültü değerleri varsayım.
@@ -131,7 +131,10 @@ büyük çıkacaktır, çünkü gürültü değerleri varsayım.
 Eskiden tamponun 15–20 cm önüne düşen alçak bir kutuya dönerken köşesini sürtüyordu (odalar 4133 ve 9108, `--drop`).
 Köşeler burundan daha dışarıda olduğu için olduğu yerde dönmek yetmiyordu; şimdi önce geldiği yerden geri çekiliyor.
 
-Geliştirme sırasında dar bir köşede (oda 3041, `--drop`) rover çarpmadan durup "sıkıştım" dedi.
+Kutunun aracın dibine (14–30 cm) her açıdan düştüğü ayrı bir denemede 105'te 0 temas. Araç yana kayarak geçmeye
+çalışırken köşe sensörü artık 12 cm'de durduruyor.
+
+Bilinen zayıflık: Dar bir köşede (odalar 3041 ve 9821, `--drop`) rover bazen çarpmadan durup "sıkıştım" diyor.
 Alçak engellerin arasındaki dar aralıklarda da (yaklaşık 50 cm) temkinli davranıp "yol yok" diyebilir.
 
 ## Tamponla ilgili bulgu: ön köşeler kör
