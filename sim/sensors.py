@@ -8,7 +8,7 @@ from rover.params import LIDAR_X, TOF, TOF_HALF_FOV
 BEAMS, SCAN_TIME = 500, 0.1               # RPLIDAR C1: 5000 samples/s at 10 turns/s, 0.72 deg apart
 LIDAR_MIN, LIDAR_MAX = 0.05, 12.0
 LIDAR_NOISE, LIDAR_DROPOUT = 0.012, 0.02
-TOF_MAX = 3.0
+TOF_MAX = 1.3                # in the short distance mode the STM32 sets
 
 
 class Sensors:

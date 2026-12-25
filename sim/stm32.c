@@ -1,40 +1,35 @@
-/* The STM32's real driving logic (rc-car-stm32-fpga, C-Rover/firmware/stm32/logic) as a library for sim/stm32.py. */
+/* The STM32's real program (rc-car-stm32-fpga, C-Rover/firmware/stm32) with its model sensors, for sim/stm32.py. */
 #include <stdlib.h>
 
-#include "drive.h"
+#include "bench.h"
 
-typedef struct { drive_t drive; uint32_t now; char sent[4096]; unsigned length; } board_t;
-
-board_t *board_new(void)
+bench_t *board_new(void)
 {
-    board_t *b = calloc(1, sizeof *b);
-    drive_init(&b->drive, 0);
+    bench_t *b = calloc(1, sizeof *b);
+    bench_init(b);
     return b;
 }
 
-void board_free(board_t *b) { free(b); }
+void board_free(bench_t *b) { free(b); }
+void board_type(bench_t *b, int port, const uint8_t *bytes, unsigned count) { bench_type(b, (port_t)port, bytes, count); }
+unsigned board_run(bench_t *b, unsigned ms) { bench_run(b, ms); return b->sent_length[PORT_PI]; }
+const uint8_t *board_sent(bench_t *b) { return b->sent[PORT_PI]; }
+void board_press(bench_t *b, bool emergency) { b->emergency = emergency; }
+void board_battery(bench_t *b, int mv) { b->battery_mv = (uint16_t)mv; }
+void board_turn_rate(bench_t *b, double rate) { b->gyro.turn_rate = rate; }
 
-void board_controller(board_t *b, const char *line)
+void board_distance(bench_t *b, int sensor, int mm)       /* negative: nothing within reach */
 {
-    while (*line) drive_radio_byte(&b->drive, (uint8_t)*line++, b->now);
+    b->tof[sensor].status = mm < 0 ? 4 : 9;
+    b->tof[sensor].mm = (uint16_t)(mm < 0 ? 0 : mm);
 }
 
-/* Passes `ms` milliseconds as board/main.c does; the bytes from the Pi arrive at the pace of 115200 baud. */
-void board_run(board_t *b, const uint8_t *bytes, unsigned count, unsigned ms, bool emergency)
+void board_break(bench_t *b, int sensor, bool broken)     /* 0..4 a distance sensor, 5 the gyro */
 {
-    sensors_t sensors = { .emergency = emergency };
-    unsigned used = 0;
-    b->length = 0;
-    for (unsigned i = 1; i <= ms; i++) {
-        b->now++;
-        for (; used < count && (used < i * 11 || i == ms); used++) drive_pi_byte(&b->drive, bytes[used], b->now);
-        if (b->now % 5 == 0) drive_step(&b->drive, &sensors, b->now);
-        if (b->now % 100 == 0) b->length += drive_status(&b->drive, b->sent + b->length);
-    }
+    if (sensor < TOF_COUNT) b->tof[sensor].mute = broken;
+    else b->gyro.mute = broken;
 }
 
-const char *board_sent(board_t *b) { return b->sent; }
-unsigned board_sent_length(board_t *b) { return b->length; }
-int board_state(board_t *b) { return b->drive.out.state; }
-int board_left(board_t *b) { return b->drive.out.left; }
-int board_right(board_t *b) { return b->drive.out.right; }
+int board_state(bench_t *b) { return b->rover.drive.out.state; }
+int board_left(bench_t *b) { return b->left; }
+int board_right(bench_t *b) { return b->right; }
