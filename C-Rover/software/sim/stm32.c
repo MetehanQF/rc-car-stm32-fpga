@@ -1,4 +1,4 @@
-/* The STM32's real program (rc-car-stm32-fpga, C-Rover/firmware/stm32) with its model sensors, for sim/stm32.py. */
+/* The STM32's real program (C-Rover/firmware/stm32) with its model sensors, for sim/stm32.py. */
 #include <stdlib.h>
 
 #include "bench.h"

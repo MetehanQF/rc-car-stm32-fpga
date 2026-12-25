@@ -8,7 +8,7 @@ After=network.target
 [Service]
 User=KULLANICI
 SupplementaryGroups=dialout video
-WorkingDirectory=/home/KULLANICI/rover-sim
+WorkingDirectory=/home/KULLANICI/rc-car-stm32-fpga/C-Rover/software
 ExecStart=/usr/bin/python3 drive.py --stm32 /dev/ttyAMA0 --lidar /dev/ttyUSB0
 Restart=always
 RestartSec=2

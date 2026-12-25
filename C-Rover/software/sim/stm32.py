@@ -1,6 +1,6 @@
 """The STM32's real program in the simulated car, with model sensors and somebody holding the controller.
 
-Compiled from the firmware's own source: STM32_FIRMWARE, or ~/rc-car-stm32-fpga as it is checked out."""
+Compiled from the firmware's own source: STM32_FIRMWARE, or firmware/stm32 beside this folder."""
 import ctypes
 import functools
 import os
@@ -13,7 +13,7 @@ import numpy as np
 from rover.params import FITTED
 from rover.stm32 import crc16
 
-FIRMWARE = Path(os.environ.get('STM32_FIRMWARE', Path.home() / 'rc-car-stm32-fpga/C-Rover/firmware/stm32'))
+FIRMWARE = Path(os.environ.get('STM32_FIRMWARE', Path(__file__).resolve().parents[2] / 'firmware/stm32'))
 RADIO, PI = 0, 1
 GYRO = 5                                # for break_sensor(); 0..4 are the distance sensors
 
@@ -21,7 +21,7 @@ GYRO = 5                                # for break_sensor(); 0..4 are the dista
 @functools.cache
 def library():
     if not (FIRMWARE / 'test/bench.c').exists():
-        raise FileNotFoundError(f'{FIRMWARE}: check out a branch with the sensors (rover-sensors or later), or set STM32_FIRMWARE')
+        raise FileNotFoundError(f'{FIRMWARE} holds no STM32 firmware; set STM32_FIRMWARE')
     with tempfile.TemporaryDirectory() as folder:
         out = Path(folder) / 'board.so'
         subprocess.run(['gcc', '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-shared', '-fPIC', f'-I{FIRMWARE}/logic',

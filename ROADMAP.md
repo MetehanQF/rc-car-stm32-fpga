@@ -2,18 +2,18 @@
 
 Written down rather than kept as empty directories, so the repository shows
 what exists instead of implying capabilities that do not. Status as of
-20 December 2026.
+26 December 2026.
 
 | | Step | Status |
 |---|---|---|
 | 01 A | STM32 car | ✅ done |
 | 01 B | FPGA car | ✅ done |
 | 02 · 1 | Rover chassis: hull, power, emergency stop | 🛠 designed, hull test-printed, parts arriving |
-| 02 · 2 | Obstacle avoidance | 📐 mounts drawn, sensors in the basket |
-| 02 · 3 | Heading | 📐 mount drawn, IMU in the basket |
+| 02 · 2 | Obstacle avoidance | 📐 mounts drawn, sensors in the basket, software simulated |
+| 02 · 3 | Heading | 📐 mount drawn, IMU in the basket, software simulated |
 | 02 · 4 | Line and lane following | 📐 mounts drawn, camera and Pi on hand, line sensor in the basket |
-| 02 · 5 | Mapping | 📐 mast drawn, LiDAR ordered |
-| 02 · K | Handheld controller | 📐 designed, nothing bought or printed |
+| 02 · 5 | Mapping | 📐 mast drawn, LiDAR ordered, software simulated |
+| 02 · K | Handheld controller | 📐 designed, firmware simulated, nothing bought or printed |
 | 03 | Payload modules | 📝 plan on paper only |
 
 ✅ done · 🛠 being built · 📐 designed, not built · 📝 written down only
@@ -103,7 +103,9 @@ further ahead with a Camera Module 3 NoIR on the Raspberry Pi 5.
 A 2D map and navigation with an RPLIDAR C1 on a mast above the cabin.
 
 - [x] LiDAR mast and roof rack
-- [ ] LiDAR (ordered), mapping and navigation on the Pi
+- [ ] LiDAR (ordered)
+- [ ] Mapping, navigation and a web control panel on the Pi: written ([`C-Rover/software`](C-Rover/software/)) and
+  tested with a virtual car that runs the STM32's real program, not yet on the car
 
 ### Handheld controller 📐
 

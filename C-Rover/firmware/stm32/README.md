@@ -69,7 +69,7 @@ Motor ve radyo pinleri prototip 01 ile aynı.
 
 ### Sensörler (motorsuz da olur)
 
-1. Pi'de otonomi klasöründe `python3 -m rover.stm32 /dev/ttyAMA0 --sensors` (Pi bağlantısı aşağıda). Sağdan sola beş
+1. Pi'de [`software`](../../software/) klasöründe `python3 -m rover.stm32 /dev/ttyAMA0 --sensors` (Pi bağlantısı aşağıda). Sağdan sola beş
    mesafeyi, dönüş hızını ve bataryayı yazar; `?` çalışmayan sensördür.
 2. Elini sırayla her sensörün önüne tut: doğru sütun değişmeli. Yanlışsa XSHUT telleri karışmıştır.
 3. Aracı elle sola çevir: dönüş hızı artı olmalı. Eksiyse GY-87 ters takılmıştır.
@@ -79,7 +79,7 @@ Motor ve radyo pinleri prototip 01 ile aynı.
 ### Raspberry Pi bağlantısı (yukarıdakiler bittikten sonra, yine tekerlekler havada)
 
 1. Pi'de `/boot/firmware/config.txt`'ye `dtparam=uart0=on` ekle ve yeniden başlat; `/dev/ttyAMA0` görünmeli.
-2. Pi'de otonomi klasöründe `python3 -m rover.stm32 /dev/ttyAMA0`: STM32'nin durumunu yazmalı, mavi LED yanmalı.
+2. Pi'de [`software`](../../software/) klasöründe `python3 -m rover.stm32 /dev/ttyAMA0`: STM32'nin durumunu yazmalı, mavi LED yanmalı.
 3. Aynı komuta `--left 0.2 --right 0.2` ekle. Tekerlekler **dönmemeli**: otonomi anahtarı açık değil.
 4. İkinci pencerede kumandanın yerine `python3 tools/send.py /dev/ttyUSB0 --auto --seconds 10`: şimdi dönmeli.
 5. Dönerken ilk programı Ctrl-C ile kapat: tekerlekler yarım saniye içinde durmalı, program yeniden açılınca
