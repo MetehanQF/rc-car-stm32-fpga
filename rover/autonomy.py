@@ -11,7 +11,7 @@ from .params import LIDAR_X, SCRUB, TRACK, V_MAX
 
 CALIBRATION = 1.0            # seconds standing still to learn the gyro's offset
 ARRIVE = 0.10
-TOF_STOP = (0.09, 0.14, 0.09)      # no forward motion below these (right, centre, left)
+TOF_STOP = (0.10, 0.15, 0.10)      # no forward motion below these (right, centre, left); from the chip
 BACK_UP = 5.0                # longest retreat, seconds
 TURN_ROOM = 0.28             # clear distance around the centre that lets the rover turn on the spot
 MOTOR_LAG = 0.18             # command to wheel speed, used to guess the speed without encoders
