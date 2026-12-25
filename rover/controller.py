@@ -94,6 +94,10 @@ def steer(plan, checked, pose, last, forward_ok=True, caution=1.0, limit=1.0):
     return float(v[best]), float(w[best])
 
 
-def reverse_ok(plan, pose, v):
+def reverse_ok(plan, pose, v, checked=None):
+    """Room to back up for a moment? With `checked`, only over floor that was driven on or looked at: there is no
+    sensor for low obstacles at the back."""
     arc = rollout(pose, np.array([v]), np.zeros(1))
+    if checked is not None and checked[GridMap.cells(outline(arc))].mean() < 0.97:
+        return False
     return clearance(plan, arc).min() > min(TOUCH, clearance(plan, pose[None])[0] - 0.005)
