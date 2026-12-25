@@ -1,0 +1,170 @@
+# Rover: otonomi, kontrol paneli ve simülatör
+
+Prototip 02'nin (`rc-car-stm32-fpga/C-Rover`) Raspberry Pi'sinde çalışacak yazılım ve onu araç bitmeden deneyen sanal
+araç. Rover bilmediği bir odada haritayı kendisi çıkarır, konumunu bulur ve panelde gösterdiğin yere gider.
+
+Durum: simülasyonda denendi, **araçta denenmedi.**
+
+## Bilgisayarda dene
+
+```bash
+python3 virtual.py
+```
+
+İki adres yazar:
+
+- <http://127.0.0.1:8091>: **kontrol paneli**, araçtakinin aynısı. Harita, kamera, sensörler, hedef verme, DUR.
+- <http://127.0.0.1:8092>: **sanal oda ve kumanda.** Aracın gerçek yeri, kumandanın anahtarları, önüne kutu bırakma,
+  sensör ve kablo bozma.
+
+Araçta çalışacak program (`drive.py`) burada **olduğu gibi** çalışır. Karşısında gerçek seri portlar gibi davranan sanal
+bir araç vardır: STM32'nin gerçek programı, LiDAR'ın kendi protokolünü konuşan sahtesi, sahte sensörler ve kamera.
+
+Yalnız otonomiyi izlemek için eski sade ekran da duruyor: `python3 run.py`, sonra <http://127.0.0.1:8090>.
+
+Gerekenler: `numpy`, `scipy`; sanal araç için ayrıca `gcc`, `Pillow` ve `~/rc-car-stm32-fpga` (yeri başkaysa
+`STM32_FIRMWARE`). STM32 kodu orada açık olan daldan derlenir; sensörleri olan bir dal gerekir (`rover-sensors` ya da
+sonrası).
+
+## Araçta çalıştır
+
+1. Seri hattı aç ve STM32'yi dene: `C-Rover/firmware/stm32/README.md`.
+2. LiDAR'ı tek başına dene. Dört yöndeki en yakın mesafeleri yazar; önüne geçince `front` küçülmeli:
+   `python3 -m rover.lidar /dev/ttyUSB0`
+3. Panele parola ver: `python3 -m panel.access`. Parola yoksa program açılmaz.
+4. `python3 drive.py --stm32 /dev/ttyAMA0 --lidar /dev/ttyUSB0`
+5. Kendiliğinden açılması için `deploy/rover.service`.
+
+Panel yalnız Pi'nin kendisini dinler (`127.0.0.1:8091`). Dışarıdan Cloudflare tüneliyle açılır.
+
+### Panel neyi yapar, neyi yapamaz
+
+- **Tek başına aracı süremez.** Hedef verilse de STM32, otonomiye ancak kumanda açık, MOD = OTONOM ve OTONOM anahtarı
+  açıkken izin verir. Kumandayı tutan kişi her an çubukla ya da STOP'la araya girer.
+- **DUR** hedefi iptal eder. Acil stopun yerini tutmaz: internet kesilirse çalışmaz.
+- Beş dakika boyunca sürme izni verilmeyen hedef silinir; anahtar saatler sonra açılınca araç eski hedefe gitmez.
+- İnternetten çubukla sürüş yoktur. Gecikme ve kopma yüzünden güvenli değil; elle sürüş kumandada ve telefon sayfasında.
+- Kamera yalnız biri bakarken çalışır.
+- Beş yanlış paroladan sonra o adres bir dakika bekler. Oturum yedi gün ya da program yeniden başlayana kadar sürer.
+
+## Klasörler
+
+| Klasör | İçinde ne var | Araca gider mi |
+|---|---|---|
+| `rover/` | haritalama, konum bulma, rota, direksiyon; STM32, LiDAR ve kamera bağlantıları | evet |
+| `panel/` | kontrol paneli ve girişi | evet |
+| `drive.py`, `deploy/` | araçtaki program ve servisi | evet |
+| `sim/`, `virtual.py` | oda, araç fiziği, sahte sensörler, sanal araç | hayır |
+| `web/`, `run.py` | sade simülatör ekranı | hayır |
+
+`rover/` simülatörden hiçbir şey kullanmaz; bunu bir test denetler.
+
+## STM32 bağlantısı
+
+Pi, saniyede 50 kez sol ve sağ hızı seri hattan gönderir. STM32 durumunu, jiroskopu ve beş mesafeyi geri gönderir. **Son
+söz STM32'nindir:** otonomi yalnız kumanda açık, MOD = OTONOM ve otonomi anahtarı açılmışken sürer.
+
+- **Başkası sürerken** otonomi "dur" gönderir, hedefi saklar ve nerede olduğunu izlemeyi sürdürür. Sıra yine ona
+  gelince (anahtar kapatılıp açılınca) kaldığı yerden devam eder.
+- **Hız anahtarı** otonomiye bildirilir; rota baştan o hıza göre çizilir.
+- **Pi programı takılırsa** hatta hiçbir şey gitmez, STM32 300 ms sonra durdurur.
+- **LiDAR, jiroskop ya da bir mesafe sensörü 0,3 saniye susarsa** otonomi durur, ölçümler gelince kendiliğinden sürdürür.
+- **Kablo ya da USB çıkarsa** port saniyede bir yeniden açılmaya çalışılır.
+
+Kabloyla ilk deneme adımları `C-Rover/firmware/stm32/README.md` içinde.
+
+## Nasıl çalışıyor
+
+1. **Konum:** Araçta enkoder yok. Yön jiroskoptan, hız verilen komuttan tahmin edilir. Her LiDAR turu haritayla
+   eşleştirilip bu tahmin düzeltilir. Araç dönerken eğrilen tarama da burada düzeltilir.
+2. **Harita:** 5 cm'lik hücreler. LiDAR'ın göremediği alçak engeller ayrı katmanda, ön ToF sensörlerinden gelir.
+3. **Rota:** Hedefe en ucuz yol 0,6 saniyede bir yeniden hesaplanır. Bilinmeyen yerden geçmek pahalıdır ama serbesttir.
+4. **Direksiyon:** Saniyede 10 kez kısa yaylar denenir, bir şeye değecek olanlar elenir, en iyisi seçilir.
+
+## Ölçüler nereden geldi
+
+- **CAD'den** (`C-Rover/mechanical/rover.py`): gövde 348 × 316 mm, iz 260 mm, LiDAR ve ToF sensörlerinin yeri.
+- **Repo belgelerinden:** en yüksek hız 0,35 m/s, STM32'nin 300 ms'lik bağlantı bekçisi.
+- **Veri sayfalarından:** LiDAR 5000 örnek/s ve 10 Hz, 0,05–12 m; ToF görüş açısı 27° (köşegen).
+- **Varsayım:** sensör gürültüsü, tekerlek kayması, motor gecikmesi, batarya etkisi. Araç gelince ölçülmeli.
+  Kayma ve batarya etkisi her odada rastgele değişir ve otonomiye söylenmez.
+
+## Test
+
+```bash
+python3 test.py
+```
+
+Panel gerçek bir tarayıcıda da sınanır (`browser.py`, `node` ve `playwright-core` gerekir).
+
+```bash
+python3 endurance.py 10
+```
+
+Sanal aracı on dakika gerçek zamanda sürer ve rastgele bir şeyler bozar: STOP, acil stop, kablo, kumanda, LiDAR,
+jiroskop, mesafe sensörü; sonunda programı da öldürür. Her seferinde aracın bir saniye içinde durduğuna ve kendiliğinden
+kalkmaması gereken yerde kalkmadığına bakar.
+
+```bash
+python3 bench.py 60
+```
+
+`bench.py` rover'ı rastgele odalarda sürer. `--harsh` sensörleri ve zemini bilerek çok kötüleştirir, `--stm32`
+araya gerçek STM32 sürüş kodunu koyar, `--slow` hız anahtarını en yavaşa alır.
+
+Son ölçüm (24 Aralık 2026, ayar yapılırken kullanılmamış odalarda):
+
+| Koşul | Hedefe değmeden ulaşan |
+|---|---|
+| Rastgele odalar | 100 / 100 |
+| Sürüş sırasında rotaya alçak kutu konan odalar (`--drop`) | 100 / 100 |
+| Kötüleştirilmiş sensör, zemin ve batarya (`--harsh`) | 39 / 40 (kalan oda 2 temasla ulaştı) |
+
+STM32 kodu aradayken (25 Aralık 2026, yine kullanılmamış odalarda):
+
+| Koşul | Hedefe değmeden ulaşan |
+|---|---|
+| Rastgele odalar | 60 / 60 |
+| Rotaya alçak kutu (`--drop`) | 39 / 40 (kalan odada kutuya sürtündü) |
+| En yavaş hız (`--slow`) | 20 / 20 |
+| Kötüleştirilmiş (`--harsh`) | 20 / 20 |
+
+Bu tablodaki sayılardan sonra ön ToF'ların yeri düzeltildi, köşe sensörleri eklendi ve araç artık bir şeyin dibinde
+durunca dönmeden önce geri çekiliyor. Yeni hâliyle, yine kullanılmamış odalarda (26 Aralık 2026, sensörler de STM32'nin
+gerçek programından geçerek): rastgele 70 / 70, `--drop` 99 / 100 (kalan odada temassız sıkıştı), `--harsh` 20 / 20.
+
+Konum hatası sürüş sonunda ortanca 0,5 cm. LiDAR düzeltmesi olmadan 26 cm olurdu. Gerçek araçta hata daha
+büyük çıkacaktır, çünkü gürültü değerleri varsayım.
+
+Eskiden tamponun 15–20 cm önüne düşen alçak bir kutuya dönerken köşesini sürtüyordu (odalar 4133 ve 9108, `--drop`).
+Köşeler burundan daha dışarıda olduğu için olduğu yerde dönmek yetmiyordu; şimdi önce geldiği yerden geri çekiliyor.
+
+Kutunun aracın dibine (14–30 cm) her açıdan düştüğü ayrı bir denemede 105'te 0 temas. Araç yana kayarak geçmeye
+çalışırken köşe sensörü artık 12 cm'de durduruyor.
+
+Bilinen zayıflık: Dar bir köşede (odalar 3041 ve 9821, `--drop`) rover bazen çarpmadan durup "sıkıştım" diyor.
+Alçak engellerin arasındaki dar aralıklarda da (yaklaşık 50 cm) temkinli davranıp "yol yok" diyebilir.
+
+## Tamponla ilgili bulgu: ön köşeler kör
+
+LiDAR yerden 256 mm'de tarar, daha alçak hiçbir şeyi görmez. Üç ToF sensörü (−30°, 0°, 30°) ise burnun yanını
+görmez. Rover dönerken köşesini oradaki alçak bir engele sürtebilir. `corner.py` tam bu durumu dener:
+
+| | Temas |
+|---|---|
+| 3 sensör, düz sürüş | 13 / 60 |
+| 3 sensör, bakılmamış zemine girmekten kaçınan sürüş (şu anki yazılım) | 0 / 60 |
+| ±45° çifti eklenince, düz sürüş | 0 / 60 |
+| ±50° çifti eklenince, düz sürüş | 2 / 60 |
+
+±60° olmuyor: CAD'e göre sensör orada kendi çamurluğunu görüyor. ±45° yuvaları tampona çizildi, `rover/params.py` beş
+sensöre göre. Köşedekiler takılana kadar oradaki `FITTED = (1, 2, 3)` yapılmalı; yoksa otonomi eksik sensör yüzünden sürmez.
+
+## Simülasyonun göstermediği şeyler
+
+- Oda iki boyutlu. Eşik, halı, kablo ve masa tablası gibi şeyler yok.
+- İnsan gibi kendi hareket eden engel yok; engeller sonradan eklenebilir ama yerinde durur.
+- Cam, ayna ve LiDAR'ı yutan siyah yüzeyler yok.
+- Gerçek seri hat gürültüsü, USB kopmaları, kameranın gerçek görüntüsü ve internet gecikmesi yok.
+- Çizgi takibi ve pusula yok.
+- Alçak engeller yalnızca önden görülür. Rover bu yüzden yalnızca sıkışınca ve az önce geçtiği yerden geri gider.
