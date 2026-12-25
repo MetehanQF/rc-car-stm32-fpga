@@ -9,6 +9,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 from sim.virtual import VirtualCar, serve
@@ -25,15 +26,18 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         car = VirtualCar(folder, a.room)
         serve(car, a.remote_port)
-        program = subprocess.Popen([sys.executable, 'drive.py', '--stm32', f'{folder}/stm32', '--lidar', f'{folder}/lidar',
-                                    '--camera', shlex.join([sys.executable, '-m', 'sim.watch', f'{folder}/camera']),
-                                    '--port', str(a.port), *([] if a.password else ['--no-password'])],
-                                   cwd=os.path.dirname(os.path.abspath(__file__)))
+        command = [sys.executable, 'drive.py', '--stm32', f'{folder}/stm32', '--lidar', f'{folder}/lidar',
+                   '--camera', shlex.join([sys.executable, '-m', 'sim.watch', f'{folder}/camera']),
+                   '--port', str(a.port), *([] if a.password else ['--no-password'])]
         print(f'Sanal oda ve kumanda: http://127.0.0.1:{a.remote_port}', flush=True)
-        try:
-            program.wait()
-        finally:
-            program.terminate()
+        while True:
+            program = subprocess.Popen(command, cwd=os.path.dirname(os.path.abspath(__file__)))
+            try:
+                if program.wait() == 1:         # it could not start and has said why
+                    raise SystemExit(1)
+            finally:
+                program.terminate()
+            time.sleep(2)                       # as deploy/rover.service does
 
 
 if __name__ == '__main__':

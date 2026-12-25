@@ -98,6 +98,14 @@ python3 test.py
 Panel gerçek bir tarayıcıda da sınanır (`browser.py`, `node` ve `playwright-core` gerekir).
 
 ```bash
+python3 endurance.py 10
+```
+
+Sanal aracı on dakika gerçek zamanda sürer ve rastgele bir şeyler bozar: STOP, acil stop, kablo, kumanda, LiDAR,
+jiroskop, mesafe sensörü; sonunda programı da öldürür. Her seferinde aracın bir saniye içinde durduğuna ve kendiliğinden
+kalkmaması gereken yerde kalkmadığına bakar.
+
+```bash
 python3 bench.py 60
 ```
 
