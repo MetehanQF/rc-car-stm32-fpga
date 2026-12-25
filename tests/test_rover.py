@@ -118,6 +118,18 @@ class Driving(unittest.TestCase):
             world.add(box(sim.vehicle.pose[0] + 0.75, 1.5, 0.3, 0.5), low=low)
             self.assertEqual((sim.run(90), sim.vehicle.collisions), ('arrived', 0), f'low={low}')
 
+    def test_box_dropped_right_in_front(self):
+        """It has stopped a few centimetres short; turning there would brush the box with a corner."""
+        for seed, (gap, y, width) in enumerate(((0.18, 0, 0.15), (0.16, 0.08, 0.2), (0.20, -0.08, 0.3), (0.18, 0.12, 0.15))):
+            world, start = corridor()
+            sim = Simulation(world, start, seed)
+            sim.set_goal(5, 1.5)
+            while sim.vehicle.pose[0] < 1.8:
+                sim.step()
+            x, side = sim.vehicle.pose[0] + HALF_L + gap, sim.vehicle.pose[1] + y
+            world.add(box(x + 0.1, side, 0.2, width, 0.2), low=True)
+            self.assertEqual((sim.run(90), sim.vehicle.collisions), ('arrived', 0), seed)
+
     def test_says_so_when_there_is_no_way(self):
         world, start = corridor()
         world.add(box(3, 1.5, 0.1, 3))
