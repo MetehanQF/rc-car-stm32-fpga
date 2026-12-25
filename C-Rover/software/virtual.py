@@ -20,15 +20,17 @@ def main():
     p.add_argument('--port', type=int, default=8091, help='the control panel')
     p.add_argument('--remote-port', type=int, default=8092, help='the page with the controller and the true room')
     p.add_argument('--room', type=int, default=7)
+    p.add_argument('--attendant', action='store_true',
+                   help='somebody in the room flicks the autonomy switch again whenever it was dropped; for running unwatched')
     p.add_argument('--password', action='store_true', help='ask for the password in the panel, as on the car')
     a = p.parse_args()
     signal.signal(signal.SIGTERM, lambda *_: exit(0))
     with tempfile.TemporaryDirectory() as folder:
-        car = VirtualCar(folder, a.room)
+        car = VirtualCar(folder, a.room, a.attendant)
         serve(car, a.remote_port)
         command = [sys.executable, 'drive.py', '--stm32', f'{folder}/stm32', '--lidar', f'{folder}/lidar',
                    '--camera', shlex.join([sys.executable, '-m', 'sim.watch', f'{folder}/camera']),
-                   '--port', str(a.port), *([] if a.password else ['--no-password'])]
+                   '--port', str(a.port), '--name', 'Sanal araç', *([] if a.password else ['--no-password'])]
         print(f'Sanal oda ve kumanda: http://127.0.0.1:{a.remote_port}', flush=True)
         while True:
             program = subprocess.Popen(command, cwd=os.path.dirname(os.path.abspath(__file__)))

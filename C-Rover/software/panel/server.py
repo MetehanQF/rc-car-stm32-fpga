@@ -29,7 +29,7 @@ MAP_EVERY = 1.0
 WATCHERS = 8                            # browsers at once
 
 
-def report(car, camera, seen):
+def report(car, camera, seen, name=''):
     """The car as one browser needs it; the map only when it changed since `seen`."""
     with car.lock:
         a, link, lidar = car.autonomy, car.stm32, car.lidar
@@ -65,12 +65,13 @@ def report(car, camera, seen):
                 out['map'] = None
     if 'greeted' not in seen:           # what does not change
         seen['greeted'] = True
+        out['name'] = name
         out['shape'] = dict(length=2 * HALF_L, width=2 * HALF_W,
                             sensors=[dict(look=SENSORS[i][0], x=SENSORS[i][1], y=SENSORS[i][2], fitted=i in FITTED) for i in range(5)])
     return out
 
 
-def make_handler(car, camera, access):
+def make_handler(car, camera, access, name):
     watchers = threading.BoundedSemaphore(WATCHERS)
 
     class Handler(BaseHTTPRequestHandler):
@@ -142,7 +143,7 @@ def make_handler(car, camera, access):
                 self.end_headers()
                 seen = {}
                 while self.allowed():
-                    self.wfile.write(b'data: ' + json.dumps(report(car, camera, seen), separators=(',', ':')).encode() + b'\n\n')
+                    self.wfile.write(b'data: ' + json.dumps(report(car, camera, seen, name), separators=(',', ':')).encode() + b'\n\n')
                     self.wfile.flush()
                     time.sleep(EVERY)
             except OSError:
@@ -218,8 +219,8 @@ class Server(ThreadingHTTPServer):
             super().handle_error(request, address)
 
 
-def serve(car, camera, access, host='127.0.0.1', port=8091):
-    """Starts answering in the background."""
-    server = Server((host, port), make_handler(car, camera, access))
+def serve(car, camera, access, host='127.0.0.1', port=8091, name=''):
+    """Starts answering in the background. `name` is shown beside the title."""
+    server = Server((host, port), make_handler(car, camera, access, name))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
