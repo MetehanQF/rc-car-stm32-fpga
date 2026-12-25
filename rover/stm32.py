@@ -9,13 +9,11 @@ somebody else drives.
     python3 -m rover.stm32 /dev/ttyAMA0 --left 0.2 --right 0.2     ask for a speed, for the bench"""
 import argparse
 import math
-import os
-import termios
 import time
-import tty
 
 from .interface import TrackCommand
 from .params import FITTED
+from .serialport import SerialPort
 
 STATES = ('waiting', 'manual', 'assisted', 'autonomous', 'phone', 'stopped', 'no link', 'emergency stop')
 AUTONOMOUS = 3
@@ -29,30 +27,6 @@ def crc16(data):                                # CRC-16/CCITT-FALSE
         for _ in range(8):
             crc = (crc << 1 ^ 0x1021 if crc & 0x8000 else crc << 1) & 0xFFFF
     return crc
-
-
-class SerialPort:
-    def __init__(self, path):
-        self.fd = os.open(path, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
-        tty.setraw(self.fd)
-        settings = termios.tcgetattr(self.fd)
-        settings[4] = settings[5] = termios.B115200
-        termios.tcsetattr(self.fd, termios.TCSAFLUSH, settings)
-
-    def read(self):
-        try:
-            return os.read(self.fd, 4096)
-        except BlockingIOError:
-            return b''
-
-    def write(self, data):
-        try:
-            os.write(self.fd, data)
-        except BlockingIOError:                 # a lost line is made up for by the next one
-            pass
-
-    def close(self):
-        os.close(self.fd)
 
 
 class Stm32:
