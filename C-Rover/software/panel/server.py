@@ -100,6 +100,8 @@ def make_handler(car, camera, access, name):
             self.send_header('Content-Security-Policy', POLICY)
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.send_header('Referrer-Policy', 'no-referrer')
+            if self.headers.get('X-Forwarded-Proto') == 'https':
+                self.send_header('Strict-Transport-Security', 'max-age=31536000')
 
         def cookie(self):
             try:
@@ -111,7 +113,13 @@ def make_handler(car, camera, access, name):
         def allowed(self):
             return access is None or access.knows(self.cookie())
 
+        def unencrypted(self):
+            """Came over the internet without encryption, as the tunnel says: no place for a password."""
+            return self.headers.get('X-Forwarded-Proto') == 'http'
+
         def do_GET(self):
+            if self.unencrypted():
+                return self.reply(301, Location=f'https://{self.headers.get("Host", "")}/')
             path, _, query = self.path.partition('?')
             if path == '/' and not self.allowed():
                 return self.reply(200, (HERE / 'login.html').read_bytes(), 'text/html')
@@ -170,6 +178,8 @@ def make_handler(car, camera, access, name):
                     raise ValueError
             except ValueError:
                 return self.reply(400, {'error': 'bad request'})
+            if self.unencrypted():
+                return self.reply(403, {'error': 'https only'})
             if self.path == '/login' and access:
                 return self.log_in(asked)
             if not self.allowed():

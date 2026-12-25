@@ -211,6 +211,19 @@ class Panel(unittest.TestCase):
         self.log_in(X_Forwarded_Proto='https')
         self.assertIn('; Secure', self.headers['Set-Cookie'])
 
+    def test_never_without_encryption(self):
+        class Stay(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *arguments):
+                return None
+        request = urllib.request.Request(self.base + '/', headers={'X-Forwarded-Proto': 'http', 'Host': 'car.example'})
+        with self.assertRaises(urllib.error.HTTPError) as answer:
+            urllib.request.build_opener(Stay).open(request, timeout=5)
+        self.assertEqual((answer.exception.code, answer.exception.headers['Location']), (301, 'https://car.example/'))
+        answer.exception.close()
+        self.assertEqual(self.ask('/login', {'password': self.PASSWORD}, X_Forwarded_Proto='http')[0], 403)
+        self.ask('/', X_Forwarded_Proto='https')
+        self.assertTrue(self.headers['Strict-Transport-Security'])
+
     def test_a_session_ends(self):
         cookie = self.log_in()
         self.now += gate.STAYS - 1
