@@ -32,7 +32,7 @@ const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
   if (part === '3d') {                                      // drawn without a graphics card it is slow, so it is small and alone
     const drawing = await chromium.launch({ executablePath: process.env.CHROME, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-    const deep = await open({ viewport: { width: 400, height: 500 } }, '3d', drawing);
+    const deep = await open({ viewport: { width: 400, height: 700 } }, '3d', drawing);
     await deep.fill('#password', PASSWORD);
     await deep.press('#password', 'Enter');
     await deep.waitForSelector('#stop');
@@ -133,14 +133,32 @@ const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   await phone.tap('button');
   await phone.waitForSelector('#stop');
   await phone.waitForTimeout(1500);
-  check('fits a phone', await fits(phone) && await inView(phone, '#stop'));
+  check('fits a phone', await fits(phone) && await inView(phone, '#stop') && await inView(phone, '#speed'));
   await shot(phone, 'phone');
-  await phone.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  const fingers = await phone.context().newCDPSession(phone);
+  const swipe = async (x, y0, y1) => {
+    const touch = (type, y) => fingers.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    await touch('touchStart', y0);
+    for (let i = 1; i <= 8; i++) { await touch('touchMove', y0 + (y1 - y0) * i / 8); await phone.waitForTimeout(16); }
+    await touch('touchEnd');
+    await phone.waitForTimeout(450);
+  };
+  const box = await phone.locator('.map').boundingBox(), grip = async () => { const g = await phone.locator('#grip').boundingBox(); return g.y + g.height / 2; };
+  const still = () => phone.evaluate(() => scrollY === 0 && document.querySelector('.status').getBoundingClientRect().top === 0);
+  await swipe(120, box.y + 150, box.y + 30);
+  check('a finger on the map does not move the page', await still() && !await phone.isVisible('#go'));
+  await swipe(180, await grip(), 150);
+  check('the details are pulled up', await phone.evaluate(() => sheet.classList.contains('open')) && await inView(phone, '#watch') && await still());
+  await phone.evaluate(() => { sheet.scrollTop = 9999; });
   await phone.waitForTimeout(200);
-  check('DUR stays in reach while scrolling', await inView(phone, '#stop'));
   const covered = await phone.evaluate(() => document.querySelector('#forget').getBoundingClientRect().bottom <= document.querySelector('.stopbar').getBoundingClientRect().top + 1);
-  check('and covers nothing at the end', covered);
+  check('to their end, with DUR in reach', covered && await inView(phone, '#forget') && await inView(phone, '#stop'));
   await shot(phone, 'phone2');
+  await swipe(180, await grip(), 560);
+  check('and pushed down again', !await phone.evaluate(() => sheet.classList.contains('open')) && await still());
+  await phone.tap('#grip');
+  await phone.waitForTimeout(400);
+  check('or opened with a touch', await phone.evaluate(() => sheet.classList.contains('open')));
 
   process.kill(+PROGRAM, 'SIGSTOP');
   await page.waitForFunction(() => !document.getElementById('offline').hidden, null, { timeout: 9000 }).then(() => check('notices a lost connection', true), () => check('notices a lost connection', false));

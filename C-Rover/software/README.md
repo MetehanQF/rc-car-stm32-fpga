@@ -102,6 +102,10 @@ python3 test.py
 ```
 
 Panel gerçek bir tarayıcıda da sınanır (`browser.py flat` ve `browser.py 3d`; `node` ve `playwright-core` gerekir).
+Haritadaki araç gerçeğin yaklaşık yarım saniye gerisinden gelir: raporlar saniyede beş kez ve internetten düzensiz
+ulaşır, aralarındaki yol çizilerek hareket akıcı tutulur. DUR ve durum yazısı beklemez. Zeminde dönen turkuaz ışık LiDAR'ı
+anlatır, gerçeğinden yavaştır.
+
 Haritanın 3B görünüşündeki araç CAD parçalarından gelir (`model.py` → `panel/files/rover.bin`); tekerlekleri haritadaki
 harekete göre döner. Duvar yüksekliği gerçek değildir: LiDAR tek yükseklikte görür, hepsi 28 cm çizilir. Aracın dışı
 değişirse önce `C-Rover/mechanical/rover.py` (parçaların STL'leri depoda durmaz), sonra `python3 model.py` çalıştırılmalı; `panel/files/top.webp` ve `rover.webp` de `C-Rover/mechanical/gorseller`

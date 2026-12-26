@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const canvas = $('view'), ctx = canvas.getContext('2d');
 const css = getComputedStyle(document.documentElement);
-const colour = Object.fromEntries(['bg', 'floor', 'grid', 'wall', 'side', 'low', 'accent', 'muted', 'border', 'ok', 'wait', 'bad', 'sans'].map(k => [k, css.getPropertyValue('--' + k).trim()]));
+const colour = Object.fromEntries(['bg', 'haze', 'floor', 'grid', 'wall', 'side', 'low', 'accent', 'muted', 'border', 'ok', 'wait', 'bad', 'sans'].map(k => [k, css.getPropertyValue('--' + k).trim()]));
 const number = (n, digits) => n.toLocaleString('tr-TR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 // what has to happen before the car can drive itself (rover/car.py)
@@ -34,7 +34,7 @@ const CAMERA = { off: ['kapalı', ''], starting: ['açılıyor', 'wait'], on: ['
 const PROBLEMS = { calibrating: 'Araç hazırlanıyor, birkaç saniye sonra dene.', lost: 'Araç yerini kaybetti. Önce haritayı sil.', 'outside the map': 'Orası haritanın dışında.' };
 const BATTERY_LOW = 10.2, BATTERY_FULL = 12.6, BATTERY_EMPTY = 9.6;          // three cells
 
-let s = null, shape = null, map = null, chosen = null, heard = 0, noteTimer = 0;
+let s = null, shape = null, chosen = null, heard = 0, noteTimer = 0;
 
 async function send(command) {
   try {
@@ -56,7 +56,7 @@ function note(text, ms = 4000) {
 /* ---- the map: the car's own frame in metres, x (where it looked at the start) up, y to the left ----
    On the screen it is turned by `tilt`, so that the room's walls stand straight. */
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-let tilt = 0, sharpness = 0, bounds = null, areas = null, pose = null, eye = null, trail = [], stale = true, asked = 0;
+let tilt = 0, bounds = null, areas = null, pose = null, eye = null, trail = [], stale = true, asked = 0;
 let solid = null, wheels = [0, 0];                          // solid: whether the room is shown in 3D; null where that cannot be
 const layer = document.createElement('canvas'), body = new Image();
 body.src = '/files/top.webp';                               // the car's drawing from above, nose up
@@ -66,95 +66,33 @@ const turn = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) 
 const ease = (from, to, share) => from + (to - from) * share;
 const shorter = a => Math.atan2(Math.sin(a), Math.cos(a));
 
-/* The shape of `mask` with its stairs smoothed away, as convex polygons and the edges around them (two points and
-   which way the side faces at each), in metres.
-   It never loses a cell: one standing alone gets a dot. */
-function outline(mask, w, h, level, dots) {
-  const W = w + 2, H = h + 2, at = (c, r) => mask[r * w + c] && c >= 0 && c < w && r >= 0 && r < h ? 1 : 0;
-  const f = new Float32Array(W * H), flat = [], edges = [];
-  const X = c => map.x + c * map.res, Y = r => map.y + r * map.res;
-  const box = (c0, r0, c1, r1) => flat.push([X(c0), Y(r0), X(c1), Y(r0), X(c1), Y(r1), X(c0), Y(r1)]);
-  for (let r = -1; r <= h; r++) for (let c = -1; c <= w; c++) {
-    f[(r + 1) * W + c + 1] = (4 * at(c, r) + 2 * (at(c - 1, r) + at(c + 1, r) + at(c, r - 1) + at(c, r + 1))
-      + at(c - 1, r - 1) + at(c + 1, r - 1) + at(c - 1, r + 1) + at(c + 1, r + 1)) / 16;
-  }
-  const outward = (x, y) => {                               // which way the shape's side faces there
-    const c = Math.min(Math.floor(x), W - 2), r = Math.min(Math.floor(y), H - 2), i = x - c, j = y - r;
-    const slope = (c, r) => [(f[r * W + Math.max(c - 1, 0)] - f[r * W + Math.min(c + 1, W - 1)]), (f[Math.max(r - 1, 0) * W + c] - f[Math.min(r + 1, H - 1) * W + c])];
-    const [a, b, d, e] = [slope(c, r), slope(c + 1, r), slope(c, r + 1), slope(c + 1, r + 1)];
-    return [0, 1].map(k => (a[k] * (1 - i) + b[k] * i) * (1 - j) + (d[k] * (1 - i) + e[k] * i) * j);
-  };
-  const corners = [[0, 0], [1, 0], [1, 1], [0, 1]];
-  for (let r = 0; r < H - 1; r++) {
-    for (let c = 0, run = 0; c < W; c++) {                  // whole squares in a row are drawn as one, a little over the next so that no seam shows
-      const v = c < W - 1 ? corners.map(([i, j]) => f[(r + j) * W + c + i]) : [0, 0, 0, 0];
-      const inside = v.map(x => x >= level), n = inside.filter(Boolean).length;
-      if (n === 4) { run++; continue; }
-      if (run) { box(c - run - 0.55, r - 0.55, c - 0.45, r + 0.55); run = 0; }
-      if (!n) continue;
-      const p = [], ways = [], leaves = [];
-      const point = (x, y) => { p.push(X(c + x - 0.5), Y(r + y - 0.5)); ways.push(...outward(c + x, r + y)); };
-      for (let k = 0; k < 4; k++) {
-        const [ax, ay] = corners[k], [bx, by] = corners[(k + 1) % 4], a = v[k], b = v[(k + 1) % 4];
-        if (inside[k]) point(ax, ay);
-        if (inside[k] !== inside[(k + 1) % 4]) { const s = (level - a) / (b - a); if (inside[k]) leaves.push(p.length); point(ax + s * (bx - ax), ay + s * (by - ay)); }
-      }
-      flat.push(p);
-      for (const i of leaves) edges.push([p, ways].flatMap(a => [a[i], a[i + 1], a[(i + 2) % p.length], a[(i + 3) % p.length]]));
-    }
-  }
-  if (dots) for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
-    if (at(c, r) && f[(r + 1) * W + c + 1] < 0.4) { 
-      const p = [];
-      for (let k = 0; k < 10; k++) p.push(X(c + 0.5 + 0.55 * Math.cos(k * Math.PI / 5)), Y(r + 0.5 + 0.55 * Math.sin(k * Math.PI / 5)));
-      flat.push(p);
-      for (let k = 0; k < 20; k += 2) edges.push([k, k + 1, k + 2, k + 3].map(i => p[i % 20]).concat([k / 2, k / 2 + 1].flatMap(i => [Math.cos(i * Math.PI / 5), Math.sin(i * Math.PI / 5)])));
-    }
-  }
-  const path = new Path2D();
-  for (const p of flat) { path.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) path.lineTo(p[i], p[i + 1]); path.closePath(); }
-  return { path, flat, edges };
+/* The room's shape is worked out beside the page (room.js), once a second at most. */
+const mason = new Worker('/room.js');
+function readMap(m) {
+  mason.postMessage({ map: m, heights: { floor: 0, wall: Scene.TALL, low: Scene.LOW }, hold: chosen !== null });
 }
-
-/* How far to turn the map so that most of its walls run straight up or across. */
-function straighten(walls) {
-  if (walls.length < 60 || chosen) return;
-  const score = a => {
-    let sum = 0;
-    for (const axis of [0, 1]) {
-      const bins = new Map();
-      for (const p of walls) { const k = Math.round(turn(p, -a)[axis] / map.res); bins.set(k, (bins.get(k) || 0) + 1); }
-      for (const n of bins.values()) sum += n * n;
-    }
-    return sum;
-  };
-  const few = walls.length > 1500 ? walls.filter((_, i) => i % 2) : walls;
-  walls = few;
-  let best = tilt, top = score(tilt) * (sharpness ? 1.25 : 1);         // once straight, it does not wander
-  for (let d = -45; d < 45; d++) { const a = d * Math.PI / 180, n = score(a); if (n > top) { top = n; best = a; } }
-  if (best !== tilt || !sharpness) { sharpness = 1; if (best !== tilt) eye = null; tilt = best; }
-}
-
-async function readMap(m) {
-  if (!m) { map = areas = bounds = null; tilt = sharpness = 0; trail = []; stale = true; if (solid !== null) Scene.setRoom(null); wake(); return; }
-  const bytes = Uint8Array.from(atob(m.cells), c => c.charCodeAt(0));
-  const cells = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
-  map = m;
-  const middle = i => [m.x + (i % m.w + 0.5) * m.res, m.y + (Math.floor(i / m.w) + 0.5) * m.res];
-  const walls = [];
-  cells.forEach((c, i) => { if (c === 2) walls.push(middle(i)); });
-  straighten(walls);
-  let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
-  cells.forEach((c, i) => {
-    if (!c) return;
-    const [u, v] = turn(middle(i), -tilt);
-    u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v);
-  });
-  bounds = [u0, u1, v0, v1];
-  areas = { floor: outline(cells, m.w, m.h, 0.5), wall: outline(cells.map(c => c === 2), m.w, m.h, 0.3, true), low: outline(cells.map(c => c === 3), m.w, m.h, 0.3, true) };
+mason.onmessage = ({ data }) => {
+  if (!data) { areas = bounds = null; tilt = 0; trail = []; } else {
+    if (tilt !== data.tilt) eye = null;
+    ({ tilt, bounds, areas } = data);
+    for (const a of Object.values(areas)) Object.defineProperty(a, 'path', { configurable: true, get() { return path(a); } });
+  }
   stale = true;
-  if (solid !== null) Scene.setRoom(areas, colour);
+  if (solid !== null) Scene.setRoom(areas, colour, data && data.around);
   wake();
+};
+/* The same shape for the flat map; made only when that is looked at. */
+function path(a) {
+  const made = new Path2D(), p = a.corners;
+  let k = 0;
+  for (const n of a.counts) {
+    made.moveTo(p[k], p[k + 1]);
+    for (let i = 1; i < n; i++) made.lineTo(p[k + 2 * i], p[k + 2 * i + 1]);
+    made.closePath();
+    k += 2 * n;
+  }
+  Object.defineProperty(a, 'path', { value: made });
+  return made;
 }
 
 /* Where the whole map and everything on it fits: k pixels a metre, `left` and `top` where the origin falls. */
@@ -218,7 +156,7 @@ function draw() {
   const w = canvas.clientWidth, h = canvas.clientHeight, ratio = sized(canvas, w, h);
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  if (!s || !shape || !eye) return;
+  if (!seen || !shape || !eye) return;
   drawRoom(w, h);
   ctx.drawImage(layer, 0, 0, w, h);
   metres(ctx, ratio);
@@ -230,45 +168,58 @@ function draw() {
     ctx.setLineDash([]); ctx.globalAlpha = 1;
   }
   ctx.fillStyle = colour.ok;
-  pairs(s.scan, (x, y) => { ctx.beginPath(); ctx.arc(x, y, 1.6 * px, 0, 7); ctx.fill(); });
+  pairs(seen.scan, (x, y) => { ctx.beginPath(); ctx.arc(x, y, 1.6 * px, 0, 7); ctx.fill(); });
   const way = route();
   if (way.length) {
     const line = new Path2D();
-    way.forEach(p => line.lineTo(...p));
+    let far = 0;
+    const from = driven(way);
+    way.forEach((p, i) => { if (i) far += Math.hypot(p[0] - way[i - 1][0], p[1] - way[i - 1][1]); if (far >= from) line.lineTo(...p); });
     ctx.strokeStyle = 'rgb(0 0 0 / .35)'; ctx.lineWidth = 8 * px; ctx.stroke(line);
     ctx.strokeStyle = colour.accent; ctx.lineWidth = 4 * px; ctx.stroke(line);
   }
-  if (s.goal && s.autonomy === 'driving') target(s.goal, px, true);
+  if (seen.goal && seen.autonomy === 'driving') target(seen.goal, px, true);
   if (chosen) target(chosen, px, false);
   ctx.save();
   ctx.translate(pose[0], pose[1]); ctx.rotate(pose[2]);
-  sight(ctx, 0.3);
+  sight(ctx, 0.3, false, seen);
   carBody(ctx, 2 * px);
   ctx.restore();
   scale(ratio);
 }
 
-/* The planned way with its corners rounded. */
+/* The planned way with its corners rounded; worked out once for each report. */
+let rounded = [], roundedOf = null;
 function route() {
-  const p = [];
-  pairs(s.path, (x, y) => p.push([x, y]));
-  if (p.length < 2) return [];
+  if (roundedOf === seen.path) return rounded;
+  roundedOf = seen.path;
+  let p = [];
+  pairs(seen.path, (x, y) => p.push([x, y]));
+  if (p.length < 2) return rounded = [];
   for (let round = 0; round < 2; round++) {
-    for (let i = p.length - 2; i > 0; i--) {
-      const at = share => [0, 1].map(k => ease(p[i][k], p[i + share][k], 0.25));
-      p.splice(i, 1, at(-1), at(1));
-    }
+    p = p.flatMap((q, i) => i === 0 || i === p.length - 1 ? [q] : [-1, 1].map(by => [0, 1].map(k => ease(q[k], p[i + by][k], 0.25))));
   }
-  return p;
+  return rounded = p;
+}
+/* How far along the way the car is: what lies behind is no way to go. */
+function driven(p) {
+  let best = Infinity, at = 0, far = 0;
+  p.forEach((q, i) => {
+    if (i) far += Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]);
+    const d = Math.hypot(q[0] - pose[0], q[1] - pose[1]);
+    if (d < best) { best = d; at = far; }
+  });
+  return at + 0.2;
 }
 
 /* The same, looked into from behind the car. */
 function drawSolid() {
   const c = Math.cos(pose[2]), n = Math.sin(pose[2]);
   Scene.draw({
-    pose, tilt, wheels, colour, trail, scan: s.scan, path: route(), chosen, goal: s.autonomy === 'driving' ? s.goal : null,
+    time: still.matches ? 0 : performance.now(), sweep: still.matches || s.autonomy !== 'driving' ? 0 : 0.55,
+    pose, tilt, wheels, colour, trail, scan: seen.scan, path: route(), driven: driven(route()), chosen, goal: seen.autonomy === 'driving' ? seen.goal : null,
     sights: shape.sensors.flatMap((sensor, i) => {
-      const r = s.ranges[i];
+      const r = seen.ranges[i];
       return !sensor.fitted || r === null ? [] : [{ at: [pose[0] + c * sensor.x - n * sensor.y, pose[1] + n * sensor.x + c * sensor.y],
         look: pose[2] + sensor.look * Math.PI / 180, far: r < 0 ? REACH : Math.min(r, REACH), colour: { close: colour.bad, near: colour.wait }[tone(r)] || colour.ok }];
     }),
@@ -296,9 +247,9 @@ function tone(r) { return r === null ? 'dead' : r < 0 ? 'none' : r < 0.2 ? 'clos
 
 const REACH = 0.6;                                          // metres of each sensor's sight that are drawn
 /* In the car's own frame: what each front sensor sees. */
-function sight(c, strength, whole) {
+function sight(c, strength, whole, report = s) {
   shape.sensors.forEach((sensor, i) => {
-    const r = s.ranges[i], look = sensor.look * Math.PI / 180;
+    const r = report.ranges[i], look = sensor.look * Math.PI / 180;
     const slice = far => { c.beginPath(); c.moveTo(sensor.x, sensor.y); c.arc(sensor.x, sensor.y, far, look - 0.17, look + 0.17); c.fill(); };
     if (whole) { c.fillStyle = colour.border; c.globalAlpha = 0.45; slice(REACH); }
     if (sensor.fitted && r !== null) {
@@ -325,7 +276,7 @@ function carBody(c, shadow) {
 function drawFront() {
   const c = $('front'), w = c.clientWidth, h = c.clientHeight, ratio = sized(c, w, h), g = c.getContext('2d');
   if (!shape || !w) return;
-  const k = 196, x = w / 2, y = h - 0.5 * shape.length * k - 8;
+  const k = Math.min(196, (h - 14) / 0.94), x = w / 2, y = h - 0.5 * shape.length * k - 8;
   g.setTransform(ratio, 0, 0, ratio, 0, 0);
   g.clearRect(0, 0, w, h);
   g.transform(0, -k, -k, 0, x, y);
@@ -338,40 +289,67 @@ function drawFront() {
   });
 }
 
-/* Reports come five times a second; in between the car glides on, and stops asking for frames once it is there. */
-let last = 0;
+/* Reports come five times a second, and over the internet not evenly. So the picture is shown a little late, always
+   between two reports that are already here, and the car goes along the curve through them at its own pace. */
+let last = 0, reports = [], clock = null, late = 0.45, seen = null;     // clock: this page's time less the car's
+function arrived(report) {
+  const now = performance.now() / 1000, newest = reports.at(-1);
+  if (newest && (report.t <= newest.t || report.t - newest.t > 2)) { reports = []; clock = null; }
+  if (clock !== null && reports.length > 2 && now - clock - late > reports.at(-1).t) late = Math.min(1.2, late + 0.08);
+  else late = Math.max(0.45, late - 0.002);
+  clock = clock === null ? now - report.t : Math.min(now - report.t, clock + 0.002);
+  reports.push(report);
+  if (reports.length > 12) reports.shift();
+}
+
+function placeAt(t) {
+  let i = reports.length - 1;
+  while (i > 0 && reports[i].t > t) i--;
+  seen = reports[i];
+  const a = reports[i], b = reports[i + 1];
+  if (!b || t <= a.t) return [...a.pose];
+  const h = b.t - a.t, u = (t - a.t) / h, turned = shorter(b.pose[2] - a.pose[2]);
+  if (Math.hypot(b.pose[0] - a.pose[0], b.pose[1] - a.pose[1]) > 0.5) return [...a.pose];
+  const slope = (p, q, k) => (k < 2 ? q.pose[k] - p.pose[k] : shorter(q.pose[2] - p.pose[2])) / (q.t - p.t);
+  const from = reports[i - 1] || a, to = reports[i + 2] || b;
+  return [0, 1, 2].map(k => {
+    const start = k < 2 ? a.pose[k] : 0, end = k < 2 ? b.pose[k] : turned, m0 = slope(from === a ? a : from, b, k) * h, m1 = slope(a, to, k) * h;
+    const at = start * (1 + 2 * u) * (1 - u) ** 2 + m0 * u * (1 - u) ** 2 + end * u * u * (3 - 2 * u) + m1 * u * u * (u - 1);
+    return k < 2 ? at : a.pose[2] + at;
+  });
+}
+
 function wake() { if (!asked) { last = performance.now(); asked = requestAnimationFrame(frame); } }
-function frame(now) {
+function frame() {
   asked = 0;
-  if (!s || !shape) return;
-  const share = still.matches ? 1 : 1 - Math.exp(-Math.max(now - last, 8) / 90), goal = view();
-  const last0 = last;
+  if (!reports.length || !shape) return;
+  const now = performance.now(), passed = now - last, t = now / 1000 - clock - late, was = pose;
   last = now;
-  let moving = false;
-  if (!pose || Math.hypot(s.pose[0] - pose[0], s.pose[1] - pose[1]) > 0.5) { pose = [...s.pose]; trail = []; moving = true; }
+  if (still.matches) { seen = reports.at(-1); pose = [...seen.pose]; } else pose = placeAt(t);
+  if (!was || Math.hypot(pose[0] - was[0], pose[1] - was[1]) > 0.4) trail = [];
   else {
-    const d = shorter(s.pose[2] - pose[2]);
-    moving = Math.hypot(s.pose[0] - pose[0], s.pose[1] - pose[1]) > 5e-4 || Math.abs(d) > 1e-3;
-    const was = pose;
-    pose = [ease(pose[0], s.pose[0], share), ease(pose[1], s.pose[1], share), pose[2] + d * share];
-    const on = (pose[0] - was[0]) * Math.cos(pose[2]) + (pose[1] - was[1]) * Math.sin(pose[2]), round = d * share * shape.track / 2;
+    const on = (pose[0] - was[0]) * Math.cos(pose[2]) + (pose[1] - was[1]) * Math.sin(pose[2]), round = shorter(pose[2] - was[2]) * shape.track / 2;
     wheels = [wheels[0] + (on - round) / Scene.AXLE, wheels[1] + (on + round) / Scene.AXLE];
   }
   const end = trail.at(-1);
-  if (!end || Math.hypot(pose[0] - end[0], pose[1] - end[1]) > 0.05) { trail.push([pose[0], pose[1]]); if (trail.length > 4000) trail.shift(); }
+  if (!end || Math.hypot(pose[0] - end[0], pose[1] - end[1]) > 0.05) { trail.push([pose[0], pose[1]]); if (trail.length > 1500) trail.shift(); }
+  const newest = reports.at(-1), first = reports[0];
+  let moving = !still.matches && (s.autonomy === 'driving' || t < newest.t && (Math.hypot(newest.pose[0] - first.pose[0], newest.pose[1] - first.pose[1]) > 0.004 || Math.abs(shorter(newest.pose[2] - first.pose[2])) > 0.004));
+  if (covered) return;                                       // nobody sees it
   if (solid) {
-    moving = Scene.follow(pose, still.matches ? 1 : 1 - Math.exp(-Math.min(now - last0, 100) / 700)) || moving;
+    moving = Scene.follow(pose, still.matches ? 1 : 1 - Math.exp(-Math.min(passed, 100) / 700)) || moving;
+    if (moving) Scene.pace(passed);
     drawSolid();
-    if (moving) asked = requestAnimationFrame(frame);
-    return;
+  } else {
+    const goal = view(), share = still.matches ? 1 : 1 - Math.exp(-Math.max(passed, 8) / 250);
+    if (!eye) { eye = goal; stale = true; }
+    else if (Math.abs(goal.k - eye.k) + Math.abs(goal.left - eye.left) + Math.abs(goal.top - eye.top) > 0.5) {
+      eye = { k: ease(eye.k, goal.k, share), left: ease(eye.left, goal.left, share), top: ease(eye.top, goal.top, share) };
+      moving = stale = true;
+    }
+    draw();
   }
-  if (!eye) { eye = goal; stale = true; }
-  else if (Math.abs(goal.k - eye.k) + Math.abs(goal.left - eye.left) + Math.abs(goal.top - eye.top) > 0.5) {
-    eye = { k: ease(eye.k, goal.k, share), left: ease(eye.left, goal.left, share), top: ease(eye.top, goal.top, share) };
-    moving = stale = true;
-  }
-  draw();
-  if (moving) { asked = requestAnimationFrame(frame); }
+  if (moving && !document.hidden) asked = requestAnimationFrame(frame);
 }
 
 /* ---- everything beside it ---- */
@@ -379,6 +357,13 @@ function set(id, text, className) {
   const e = $(id);
   if (e.textContent !== text) e.textContent = text;
   if (className !== undefined && e.className !== className) e.className = className;
+}
+
+const shown = {};
+function changed(what, value) {
+  const now = JSON.stringify(value), was = shown[what];
+  shown[what] = now;
+  return was !== now;
 }
 
 function show() {
@@ -406,12 +391,12 @@ function show() {
     e.textContent = !fitted ? 'yok' : r === null ? 'bozuk' : r < 0 ? 'boş' : number(r, 2);
     return e;
   }).reverse();
-  $('ranges').replaceChildren(...ranges);
+  if (changed('ranges', s.ranges)) $('ranges').replaceChildren(...ranges);
   drawFront();
 
   const parts = Object.entries(PARTS).map(([k, name]) => [name, s.working[k] ? ['çalışıyor', 'ok'] : ['cevap yok', 'bad']]);
   parts.push(['Kamera', CAMERA[s.camera]]);
-  $('parts').replaceChildren(...parts.map(([name, [text, className]]) => {
+  if (changed('parts', parts)) $('parts').replaceChildren(...parts.map(([name, [text, className]]) => {
     const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
     dt.textContent = name; dd.textContent = text; row.className = className;
     row.append(dt, dd);
@@ -440,6 +425,7 @@ function connect() {
   source.onmessage = e => {
     if (first) { $('events').replaceChildren(); first = false; }
     s = JSON.parse(e.data);
+    arrived(s);
     heard = Date.now();
     $('offline').hidden = true;
     if (s.shape) { shape = s.shape; set('name', s.name); }
@@ -550,6 +536,45 @@ for (const kind of ['pointerup', 'pointercancel']) world.addEventListener(kind, 
 });
 world.addEventListener('wheel', e => { e.preventDefault(); Scene.zoom(Math.exp(e.deltaY * 0.0012)); wake(); }, { passive: false });
 
+
+/* ---- the details on a phone: a sheet pulled up from below the map ---- */
+const sheet = $('sheet'), upright = matchMedia('(max-width: 820px) and (orientation: portrait)');
+let covered = false, pull = null;
+function unfold(open) {
+  sheet.classList.toggle('open', open);
+  sheet.style.removeProperty('--pull');
+  $('grip').setAttribute('aria-expanded', open);
+  if (!open) sheet.scrollTop = 0;
+  covered = open && upright.matches;
+  if (!covered) wake();
+}
+for (const part of [$('grip'), document.querySelector('.dash')]) {
+  part.addEventListener('pointerdown', e => {
+    if (!upright.matches || e.button || pull || part !== $('grip') && sheet.classList.contains('open')) return;
+    part.setPointerCapture(e.pointerId);
+    pull = { id: e.pointerId, from: e.clientY, at: e.clientY, before: e.timeStamp, speed: 0, open: sheet.classList.contains('open') };
+    covered = false;
+    wake();
+  });
+  part.addEventListener('pointermove', e => {
+    if (!pull || pull.id !== e.pointerId) return;
+    pull.speed = 0.6 * pull.speed + 0.4 * (e.clientY - pull.at) / Math.max(e.timeStamp - pull.before, 1);
+    pull.at = e.clientY; pull.before = e.timeStamp;
+    const room = sheet.clientHeight - parseFloat(getComputedStyle(sheet.closest('.panel')).getPropertyValue('--peek')), by = e.clientY - pull.from;
+    if (Math.abs(by) > 5) sheet.classList.add('pulled');
+    sheet.style.setProperty('--pull', Math.max(pull.open ? 0 : -room, Math.min(pull.open ? room : 0, by)) + 'px');
+  });
+  for (const kind of ['pointerup', 'pointercancel']) part.addEventListener(kind, e => {
+    if (!pull || pull.id !== e.pointerId) return;
+    const by = pull.at - pull.from, was = pull.open, touched = Math.abs(by) < 6 && kind === 'pointerup', fast = Math.abs(pull.speed) > 0.35;
+    pull = null;
+    sheet.classList.remove('pulled');
+    unfold(touched ? !was : fast ? by < 0 : Math.abs(by) > 90 ? by < 0 : was);
+  });
+}
+$('grip').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unfold(!sheet.classList.contains('open')); } });
+upright.addEventListener('change', () => unfold(false));
+
 $('never').addEventListener('click', () => choose(null));
 $('go').addEventListener('click', async () => {
   const [x, y] = chosen;
@@ -564,6 +589,7 @@ fetch('/session').then(r => r.json()).then(a => { $('logout').hidden = !a.passwo
 $('logout').addEventListener('click', async () => {
   try { await fetch('/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } finally { location.reload(); }
 });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
 addEventListener('resize', () => { eye = null; if (s) { drawFront(); wake(); } });
 noteTimer = setTimeout(() => { $('hint').hidden = true; }, 8000);
 connect();
