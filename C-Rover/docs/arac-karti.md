@@ -15,7 +15,8 @@ otomasyonu ve kameralar o sırada **kapalıdır**. Ana sayfa ve portfolyo GitHub
 ## Gerekenler
 
 - microSD kart, en az 16 GB (32 GB rahat eder), ve bilgisayar için kart okuyucu
-- Setsiz Pi için soğutucu ve masada kullanmak için USB-C güç adaptörü
+- Setsiz Pi için resmî **Raspberry Pi Active Cooler** (fişi karttaki 4 pinli FAN girişine) ve masada kullanmak için USB-C
+  güç adaptörü
 - Araçta: XL4016'dan (5,1 V) Pi'nin **USB-C** girişine kısa ve kalın bir kablo. Set üzerindeki vidalı klemens artık yok
 
 ## 1. Kartı yaz (Windows'ta)
@@ -109,8 +110,11 @@ her zaman çalışır.
 |---|---|
 | 1. Sunucuda `sudo poweroff` | 1. Araçta `sudo poweroff` |
 | 2. Işık sabit kırmızı olunca fişi çek | 2. Işık sabit kırmızı olunca araçtaki anahtarı kapat |
-| 3. Pi'yi setten çıkar, kartı tak, araca koy | 3. **Kartı çıkar**, Pi'yi sete ve SSD'ye yeniden bağla |
-| 4. Anahtarı aç, panelde "Gerçek araç" yazısını gör | 4. Fişi tak, clan/status/cloud açılıyor mu bak |
+| 3. Pi'yi setten çıkar, **kartı şimdi tak** | 3. Kabini kaldır (4 vida), Pi'yi mandaldan çıkar |
+| | 4. **Kartı çıkar**, Pi'yi sete ve SSD'ye yeniden bağla |
+| 4. Kabini kaldır (4 vida), Pi'yi yuvasına mandalla: USB öne, kart arkaya | 5. Fişi tak, clan/status/cloud açılıyor mu bak |
+| 5. USB-C, LiDAR, kamera ve STM32'nin üç telini tak (Pi pin 8 = TX, 10 = RX, 6 = GND), kabini kapat | |
+| 6. Anahtarı aç, panelde "Gerçek araç" yazısını gör | |
 
 SSD evde olduğu için kart okunmazsa Pi hiç açılmaz; sunucunun verisi tehlikeye girmez. SSD bağlıyken denersen ve panelde
 **"Sanal araç"** yazarsa kart okunmamış, sunucu açılmış demektir: sürme, düzgün kapat.
