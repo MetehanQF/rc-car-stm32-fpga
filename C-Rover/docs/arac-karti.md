@@ -2,8 +2,10 @@
 
 Raspberry Pi 5 açılırken önce microSD karta, kart yoksa SSD'ye bakar (`BOOT_ORDER=0xf461`). Bu yüzden:
 
-- **Kart takılı değilken** ev sunucusu olarak açılır, bugünkü gibi.
-- **Kart takılıyken** rover olarak açılır. SSD yuvasında kalır ama bu sistem onu görmez.
+- **Evde**, Waveshare setinde ve kartsız: SSD'den açılır, bugünkü sunucudur.
+- **Araçta**, setten çıkarılmış ve kart takılı: rover olarak açılır. Set ve SSD evde kalır.
+
+SSD bağlı kalsa bile kart takılıyken bu sistem onu görmeyecek şekilde ayarlanır.
 
 Araçtayken **car.metehantech.com açık kalır**, çünkü panel ve Cloudflare tüneli kartta da vardır. clan, status, cloud, ev
 otomasyonu ve kameralar o sırada **kapalıdır**. Ana sayfa ve portfolyo GitHub'da durduğu için etkilenmez.
@@ -13,7 +15,8 @@ otomasyonu ve kameralar o sırada **kapalıdır**. Ana sayfa ve portfolyo GitHub
 ## Gerekenler
 
 - microSD kart, en az 16 GB (32 GB rahat eder), ve bilgisayar için kart okuyucu
-- Pi'nin kart yuvasına Waveshare setinin içindeyken ulaşabildiğinden emin ol
+- Setsiz Pi için soğutucu ve masada kullanmak için USB-C güç adaptörü
+- Araçta: XL4016'dan (5,1 V) Pi'nin **USB-C** girişine kısa ve kalın bir kablo. Set üzerindeki vidalı klemens artık yok
 
 ## 1. Kartı yaz (Windows'ta)
 
@@ -38,7 +41,8 @@ komutun tamamını kopyalasan da olur.
 sudo poweroff
 ```
 
-Pi'nin ışığı kırmızıya dönüp sabit kalınca fişi çek, kartı tak, fişi geri tak. **Fişi sunucu çalışırken çekme**;
+Pi'nin ışığı kırmızıya dönüp sabit kalınca fişi çek. Pi'yi setten çıkar (SSD'nin yassı kablosunun önce kilidini aç, kabloyu
+çekme), kartı tak, USB-C adaptöre bağla. **Fişi sunucu çalışırken çekme**;
 veritabanları bozulabilir. Kurulum bitene kadar evdeki servisler kapalıdır.
 
 ## 4. Kur
@@ -105,11 +109,13 @@ her zaman çalışır.
 |---|---|
 | 1. Sunucuda `sudo poweroff` | 1. Araçta `sudo poweroff` |
 | 2. Işık sabit kırmızı olunca fişi çek | 2. Işık sabit kırmızı olunca araçtaki anahtarı kapat |
-| 3. Kartı tak, Pi'yi araca koy | 3. **Kartı çıkar**, Pi'yi yerine koy |
+| 3. Pi'yi setten çıkar, kartı tak, araca koy | 3. **Kartı çıkar**, Pi'yi sete ve SSD'ye yeniden bağla |
 | 4. Anahtarı aç, panelde "Gerçek araç" yazısını gör | 4. Fişi tak, clan/status/cloud açılıyor mu bak |
 
-**Panelde "Sanal araç" yazıyorsa** kart okunmamış, araçta ev sunucusu açılmış demektir. Sürme; düzgün kapat ve kartı
-yeniden tak. Batarya biterse sunucunun verisi bozulabilir.
+SSD evde olduğu için kart okunmazsa Pi hiç açılmaz; sunucunun verisi tehlikeye girmez. SSD bağlıyken denersen ve panelde
+**"Sanal araç"** yazarsa kart okunmamış, sunucu açılmış demektir: sürme, düzgün kapat.
+
+Pi'yi setten her söküşte kablo ve yuvalar biraz yıpranır. Sık sürmeye başlayınca araca ayrı bir Pi 5 almak daha iyi.
 
 ## Güncellemek
 
