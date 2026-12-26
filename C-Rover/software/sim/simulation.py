@@ -71,6 +71,7 @@ class Simulation(Body):
         if self.car:
             self.car.step(0.0)                     # opens its ports
         self.max_error = 0.0
+        self.imagined = 0                          # contacts the autonomy felt that were none
         self.blind = np.zeros(3)                   # gyro + commanded speed only, never corrected
 
     @property
@@ -95,6 +96,7 @@ class Simulation(Body):
 
     def step(self):
         a = self.autonomy
+        felt = a.felt
         self.move()
         self.blind = compose(self.blind, (a._cmd[0] * 0.9 * DT, 0, a._yaw_rate * DT))
         if self.board:
@@ -108,6 +110,7 @@ class Simulation(Body):
                 a.on_tof(self.t, self.ranges)
             command = a.control(self.t)
             self.vehicle.send(self.t, command.left, command.right)
+        self.imagined += (a.felt - felt) * (self.t - self.vehicle.touched > 1)
         self.max_error = max(self.max_error, self.error()[0])
 
     def run(self, limit):

@@ -3,6 +3,9 @@ import numpy as np
 from scipy.ndimage import distance_transform_edt, label
 
 
+LOW = 0.12                       # metres, unless said otherwise
+
+
 def box(cx, cy, w, h, angle=0.0):
     c, s = np.cos(angle), np.sin(angle)
     p = np.array([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)])
@@ -12,19 +15,23 @@ def box(cx, cy, w, h, angle=0.0):
 class World:
     def __init__(self, width, height):
         self.width, self.height = width, height
-        self.shapes = []                                   # (polygon, is_low)
+        self.shapes, self.heights = [], []                 # (polygon, is_low); metres
         self.add(np.array([(0, 0), (width, 0), (width, height), (0, height)], float))
 
-    def add(self, polygon, low=False):
+    def add(self, polygon, low=False, height=LOW):
+        """`height` matters only for low things: the ToF sensors look over the lowest ones from close by."""
         self.shapes.append((np.asarray(polygon, float), low))
+        self.heights.append(height if low else np.inf)
         a = np.concatenate([p for p, _ in self.shapes])
         b = np.concatenate([np.roll(p, -1, 0) for p, _ in self.shapes])
         self.a, self.d = a, b - a
         self.low = np.concatenate([np.full(len(p), l) for p, l in self.shapes])
         self._tall = (self.a[~self.low], self.d[~self.low])
+        self.top = np.concatenate([np.full(len(p), h) for (p, _), h in zip(self.shapes, self.heights)])
 
-    def cast(self, origins, angles, low=False):
-        """Distance along each ray to the nearest segment; low=True also sees low obstacles."""
+    def cast(self, origins, angles, low=False, under=None):
+        """Distance along each ray to the nearest segment; low=True also sees low obstacles. `under`: for each ray the
+        height of its lowest edge at the start and how fast that changes; what stays below it is not seen."""
         a, d = (self.a, self.d) if low else self._tall
         ux, uy = np.cos(angles)[:, None], np.sin(angles)[:, None]
         ox, oy = a[:, 0] - origins[:, :1], a[:, 1] - origins[:, 1:]
@@ -33,6 +40,12 @@ class World:
             r = (ox * d[:, 1] - oy * d[:, 0]) / den
             s = (ox * uy - oy * ux) / den
         r = np.where((r >= 0) & (s >= -1e-9) & (s <= 1 + 1e-9), r, np.inf)
+        if under is not None:
+            with np.errstate(invalid='ignore'):
+                r = np.where(self.top > under[0][:, None] + np.where(np.isfinite(r), r, 0) * under[1], r, np.inf)
+            # looking over the near side of a low thing does not mean seeing its far side through it (box() goes round
+            # anticlockwise); its top would be seen too flat to count on
+            r = np.where((den >= 0) & self.low, np.inf, r)
         return r.min(1)
 
     def hits_box(self, pose, half_l, half_w):
@@ -66,10 +79,11 @@ class World:
         return best.reshape(x.shape)
 
 
-def random_room(seed):
+def random_room(seed, low_height=None):
     """A room with furniture, a start pose and a goal. The goal is certain to be reachable: a gap of at
-    least 60 cm leads to it, checked on the true room, which the rover never sees."""
-    rng = np.random.default_rng(seed)
+    least 60 cm leads to it, checked on the true room, which the rover never sees. Low things are 4 to 15 cm tall, or
+    all `low_height`."""
+    rng, tall = np.random.default_rng(seed), np.random.default_rng([seed, 1])
     while True:
         w, h = rng.uniform(5, 8.5), rng.uniform(4, 6.5)
         world = World(w, h)
@@ -87,7 +101,7 @@ def random_room(seed):
                 world.add(box(*leg, 0.04, 0.04, a))
         for _ in range(rng.integers(1, 4)):                              # low things on the floor
             world.add(box(rng.uniform(0.3, w - 0.3), rng.uniform(0.3, h - 0.3), rng.uniform(0.15, 0.5),
-                          rng.uniform(0.12, 0.35), rng.uniform(0, np.pi)), low=True)
+                          rng.uniform(0.12, 0.35), rng.uniform(0, np.pi)), low=True, height=low_height or tall.uniform(0.04, 0.15))
         clear = world.clearance_map()
         zones, _ = label(clear > 0.30)
         spots = np.argwhere(clear > 0.36)
@@ -100,18 +114,18 @@ def random_room(seed):
                 return world, start, np.array([(g[1] + .5) * .05, (g[0] + .5) * .05])
 
 
-def drop_in_the_way(world, pose, goal, route, low, rng):
+def drop_in_the_way(world, pose, goal, route, low, rng, height=LOW):
     """Puts a box on or right beside the route ahead of the rover, if a 60 cm wide way to the goal is left. True if it did."""
     ahead = [p for p in route if np.hypot(*(p - pose[:2])) > 0.65 and np.hypot(*(p - goal)) > 0.6]
     for _ in range(20 if len(ahead) else 0):
         at = ahead[rng.integers(len(ahead))] + rng.uniform(-0.25, 0.25, 2)
-        world.add(box(*at, rng.uniform(0.15, 0.45), rng.uniform(0.12, 0.35), rng.uniform(0, np.pi)), low)
+        world.add(box(*at, rng.uniform(0.15, 0.45), rng.uniform(0.12, 0.35), rng.uniform(0, np.pi)), low, height)
         zones, _ = label(world.clearance_map() > 0.30)
         cell = lambda p: zones[int(p[1] / 0.05), int(p[0] / 0.05)]
         if cell(pose) and cell(pose) == cell(goal):
             return True
-        shapes = world.shapes[1:-1]
+        shapes = list(zip(world.shapes, world.heights))[1:-1]
         World.__init__(world, world.width, world.height)
-        for polygon, was_low in shapes:
-            world.add(polygon, was_low)
+        for (polygon, was_low), was_high in shapes:
+            world.add(polygon, was_low, was_high)
     return False
