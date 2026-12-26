@@ -21,10 +21,10 @@ from rover.params import FITTED, HALF_L, HALF_W, SENSORS, TRACK, V_MAX
 
 HERE = Path(__file__).parent
 FILES = {'/': ('index.html', 'text/html'), '/panel.js': ('panel.js', 'text/javascript'),
-         '/scene.js': ('scene.js', 'text/javascript'), '/panel.css': ('panel.css', 'text/css'), '/login.js': ('login.js', 'text/javascript')}
+         '/scene.js': ('scene.js', 'text/javascript'), '/room.js': ('room.js', 'text/javascript'), '/panel.css': ('panel.css', 'text/css'), '/login.js': ('login.js', 'text/javascript')}
 KINDS = {'.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.bin': 'application/octet-stream'}
 LASTING = {f'/files/{f.name}': (f'files/{f.name}', KINDS[f.suffix]) for f in (HERE / 'files').iterdir() if f.suffix in KINDS}
-OPEN_TO_ALL = ('/panel.css', '/login.js', *LASTING)
+OPEN_TO_ALL = ('/panel.css', '/login.js', '/scene.js', *LASTING)      # what the login page is made of
 POLICY = "default-src 'self'; img-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 EVERY = 0.2                             # seconds between two reports to a browser
 MAP_EVERY = 1.0
@@ -38,7 +38,7 @@ def report(car, camera, seen, name=''):
         driving = a.plan is not None and a.state == 'driving'
         cm = lambda points: np.round(np.asarray(points, float).reshape(-1, 2) * 100).astype(int).ravel().tolist()
         out = dict(
-            t=round(car.t, 1), autonomy=a.state, hindrance=car.hindrance(), dropped=car.goal_dropped,
+            t=round(car.t, 3), autonomy=a.state, hindrance=car.hindrance(), dropped=car.goal_dropped,
             pose=[round(float(v), 3) for v in a.pose], goal=None if a.goal is None else np.round(a.goal, 2).tolist(),
             path=cm(a.plan.path[::2]) if driving else [], left=round(float(a.plan.along[-1]), 2) if driving else None,
             scan=cm(transform(a.pose, a.last_scan_pts[::2])), quality=round(a.match_quality, 2),

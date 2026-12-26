@@ -187,7 +187,7 @@ class Panel(unittest.TestCase):
         return self.headers['Set-Cookie'].split(';')[0].partition('=')[2]
 
     def test_nothing_without_the_password(self):
-        for path in ('/events', '/camera', '/camera?3', '/panel.js', '/scene.js', '/session', '/anything', '/../drive.py', '//events'):
+        for path in ('/events', '/camera', '/camera?3', '/panel.js', '/room.js', '/session', '/anything', '/../drive.py', '//events'):
             self.assertEqual(self.ask(path)[0], 401, path)
             self.assertEqual(self.ask(path, cookie='guess')[0], 401, path)
         for path in ('/files/', '/files/panel.js', '/files/../server.py', '/files/../../drive.py', '/files'):
