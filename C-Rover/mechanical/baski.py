@@ -3,12 +3,12 @@ into print-order folders under baski/. Run rover.py first.
 
     python C-Rover/mechanical/baski.py      -> C-Rover/mechanical/baski/NN_*/*.stl, baski/parcalar.csv
 """
+import glob
 import os
-import shutil
 
 import cadquery as cq
 
-from rover import CAM_TILT
+from rover import CAM_TILT, windscreen_angle
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "cikti")
@@ -22,7 +22,8 @@ ORDER = [  # print order: the part that answers the biggest open question first
                         "kilit_halkasi_on_sag", "kilit_halkasi_arka_sol", "kilit_halkasi_arka_sag"]),
     ("04_camurluk_tampon", ["camurluk_on_sol", "camurluk_on_sag", "camurluk_arka_sol", "camurluk_arka_sag",
                             "tampon_on", "tampon_arka", "cizgi_sensoru_tutucu"]),
-    ("05_kapak", ["kapak_on", "kapak_arka", "imu_tutucu", "yuva_stm32", "yuva_pi_kiti"]),
+    ("05_kapak", ["kapak_on", "kapak_arka", "imu_tutucu", "yuva_stm32", "yuva_pi5",
+                  "yuva_esp32", "esp32_kapagi", "direnc_tutucu"]),
     ("06_kabin", ["kabin", "cam_on", "cam_yan_buyuk_sol", "cam_yan_buyuk_sag",
                   "cam_yan_kucuk_sol", "cam_yan_kucuk_sag"]),
     ("07_ust", ["tavan_rafi", "lidar_diregi", "kamera_tabani", "kamera_plakasi"]),
@@ -44,7 +45,7 @@ def orient(name, wp):
     x = (1, 0, 0)
     if name.startswith(("jant", "lastik", "kilit")):          # wheel axis vertical, hub side down
         wp = wp.rotate((0, 0, 0), x, 90 if name.endswith("sol") else -90)
-    elif name.startswith(("kapak_", "kabin", "camurluk", "lidar_diregi", "tavan_rafi")):
+    elif name.startswith(("kapak_", "kabin", "camurluk", "lidar_diregi", "tavan_rafi", "esp32_kapagi")):
         wp = wp.rotate((0, 0, 0), x, 180)                        # lip / roof / top face on the bed
     elif name == "kamera_plakasi":                                # back upright, barrel flat on the bed
         wp = wp.rotate((0, 0, 0), (0, 1, 0), -CAM_TILT)
@@ -52,16 +53,18 @@ def orient(name, wp):
         wp = wp.rotate((0, 0, 0), (0, 1, 0), 90)
     elif name.startswith("cam_yan"):
         wp = wp.rotate((0, 0, 0), x, 90)                         # thin panel flat
+    elif name == "cam_on":
+        wp = wp.rotate((0, 0, 0), (0, 1, 0), windscreen_angle())  # sloped windscreen pane flat
     bb = wp.val().BoundingBox()
     return wp.translate((-(bb.xmin + bb.xmax) / 2, -(bb.ymin + bb.ymax) / 2, -bb.zmin))
 
 
 def main():
-    if os.path.isdir(DST):
-        shutil.rmtree(DST)
+    for old in glob.glob(os.path.join(DST, "*", "*.stl")):         # only our own output: Bambu projects (.3mf) stay
+        os.remove(old)
     rows = []
     for folder, names in ORDER:
-        os.makedirs(os.path.join(DST, folder))
+        os.makedirs(os.path.join(DST, folder), exist_ok=True)
         for name in names:
             wp = orient(name, cq.importers.importStep(os.path.join(SRC, f"{name}.step")))
             cq.exporters.export(wp, os.path.join(DST, folder, f"{name}.stl"), tolerance=0.03, angularTolerance=0.1)

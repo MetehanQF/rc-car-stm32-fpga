@@ -20,10 +20,11 @@ COLORS = [  # first matching prefix wins
     ("_pi_regulator", "#2E6DB4"), ("_stm32", "#2F7D55"),
     ("_pi", "#2F7D55"), ("_lidar", "#2A2A2A"), ("_kamera", "#111111"),
     ("imu_tutucu", "#22252A"), ("_imu", "#2E6DB4"), ("_tof", "#2F7D55"), ("_qtr", "#A0302A"), ("_lamba", "#F2EEDC"),
-    ("tabla", "#22252A"), ("yuva", "#22252A"), ("_anahtar", "#111111"), ("_sigorta", "#111111"), ("_acil_stop", "#C8302A"),
+    ("tabla", "#22252A"), ("yuva", "#22252A"), ("esp32", "#22252A"), ("direnc", "#22252A"),
+    ("_esp32", "#2F7D55"), ("_direnc", "#C9A227"), ("_anahtar", "#111111"), ("_sigorta", "#111111"), ("_acil_stop", "#C8302A"),
 ]
 
-LID = ("kapak", "kabin", "cam_", "tavan_rafi", "lidar_diregi", "_lidar", "kamera_", "_kamera", "imu_tutucu", "_imu", "yuva_")
+LID = ("kapak", "kabin", "cam_", "tavan_rafi", "lidar_diregi", "_lidar", "kamera_", "_kamera", "imu_tutucu", "_imu", "yuva_", "esp32", "_esp32", "direnc", "_direnc")
 
 EXPLODE = {  # printed parts move away from the body in the exploded view
     "kabin": (0, 0, 120), "cam_": (0, 0, 120), "tavan_rafi": (0, 0, 190), "lidar_diregi": (0, 0, 230), "_lidar": (0, 0, 230),
@@ -32,6 +33,8 @@ EXPLODE = {  # printed parts move away from the body in the exploded view
     "govde_on": (40, 0, 0), "govde_arka": (-60, 0, 0),
     "tampon_on": (110, 0, 0), "tampon_arka": (-110, 0, 0), "_tof": (110, 0, 0),
     "_lamba_on": (110, 0, 0), "_lamba_arka": (-110, 0, 0),
+    "yuva_esp32": (-60, 0, 60), "_esp32": (-60, 0, 85), "esp32": (-60, 0, 110),
+    "direnc": (40, 0, 60), "_direnc": (40, 0, 60),
     "imu_tutucu": (40, 0, 60), "_imu": (40, 0, 60), "yuva_": (40, 0, 60), "_qtr": (90, 0, -40),
     "camurluk_on_sol": (40, 70, 40), "camurluk_on_sag": (40, -70, 40),
     "camurluk_arka_sol": (-40, 70, 40), "camurluk_arka_sag": (-40, -70, 40),
@@ -138,7 +141,7 @@ if __name__ == "__main__":
     render("1_on_sol", actors(), (700, 520, 420), zoom=1.25)
     render("2_arka_sag", actors(), (-700, -520, 380), zoom=1.25)
     render("3_yandan", actors(), (0, 900, 120), focal=(0, 0, 110), zoom=1.3, ortho=True)
-    render("4_ic_alt_kat", actors(skip=LID + ("_stm32", "_pi_kiti")), (520, 420, 560), focal=(0, 0, 60), zoom=1.3)
+    render("4_ic_alt_kat", actors(skip=LID + ("_stm32", "_pi5")), (520, 420, 560), focal=(0, 0, 60), zoom=1.3)
     render("4_ic_ust_kat", actors(skip=("kabin", "cam_", "tavan_rafi", "lidar_diregi", "_lidar", "kamera_", "_kamera")),
            (520, 420, 560), focal=(0, 0, 90), zoom=1.3)
     render("5_parcalar_patlatilmis", actors(explode=True), (900, 700, 650), focal=(0, 0, 120), zoom=1.15)
@@ -154,10 +157,12 @@ if __name__ == "__main__":
     render("9_alt_govde_son", actors(keep=hull + ("tabla", "_regulator", "_pi_regulator", "_surucu", "_batarya", "_motor",
                                                   "_gobek", "_anahtar", "_sigorta", "_acil")),
            (330, 300, 420), focal=(20, 0, 60), zoom=1.45)
-    deck = ("kapak", "yuva", "imu_tutucu", "govde")
-    render("10_pi_kiti_yuvasi", actors(keep=deck), (260, 300, 560), focal=(0, 0, 140), zoom=1.55)
-    render("10_kabin_ici", actors(keep=deck + ("_stm32", "_imu", "_pi_kiti", "_acil")), (260, 300, 560),
+    deck = ("kapak", "yuva", "imu_tutucu", "govde", "direnc")
+    render("10_pi5_yuvasi", actors(keep=deck), (260, 300, 560), focal=(0, 0, 140), zoom=1.55)
+    render("10_kabin_ici", actors(keep=deck + ("_stm32", "_imu", "_pi5", "_acil", "_esp32", "_direnc")), (260, 300, 560),
            focal=(0, 0, 140), zoom=1.55)
+    render("12_esp32_yuvasi", actors(keep=("kapak", "govde", "kabin", "yuva_esp32", "_esp32", "_acil", "tampon_arka", "camurluk_arka")),
+           (-420, 300, 330), focal=(-120, 10, 140), zoom=2.6)
     render("11_kamera_lidar", actors(keep=("kabin", "cam_", "tavan_rafi", "lidar_diregi", "_lidar", "kamera_", "_kamera",
                                            "kapak", "govde", "tampon_on", "camurluk_on")),
            (290, 230, 330), focal=(30, 0, 205), zoom=2.0)

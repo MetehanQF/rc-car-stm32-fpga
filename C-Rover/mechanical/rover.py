@@ -52,10 +52,18 @@ CAN_X0, CAN_X1 = -100.0, 120.0                # canopy footprint along x (room f
 CAN_W = 156.0                                 # deck screws at y = 81 stay just outside it
 CAN_H = 58.0
 CAN_WALL = 2.4
-# the cabin bolts down through tabs outside its walls: the screws go in from above, the nuts sit in hex
-# pockets in the deck's top face under the tabs, so the cabin comes off with four screws from outside
+# the cabin bolts down through tabs outside its walls: M3 x 12 from above through the tab into a boss
+# under the deck (2.5 mm pilot), so the cabin comes off with four screws from outside
 CAN_TAB_X, CAN_TAB_Y = (CAN_X0 + 20, CAN_X1 - 25), CAN_W / 2 + 7.5
+CAN_TAB_BOSS = (4.5, 9.0)                     # boss under the deck: radius, depth below the deck
 MAST_X, MAST_H = -45.0, 32.0                  # LiDAR mast on the canopy roof
+# the mast's flange rests on the roof, 4 x M3 x 8 come up through the roof from inside the cabin
+MAST_FLANGE = (28.0, 44.0, 6.0)
+MAST_SCREWS = tuple((dx, dy) for dx in (-10.0, 10.0) for dy in (-17.0, 17.0))
+# the LiDAR cable leaves the back of its base (datasheet fig. 2-4) and ends in an XH2.54-5P plug
+# (14.9 x 5.8): it runs in a groove under the LiDAR to a passage down the mast that the plug fits through
+LIDAR_CABLE, LIDAR_GROOVE = (8.0, 17.0), (6.0, 4.0)   # passage x by y; groove width, depth
+RACK_LEG = 9.0                                # the four corner legs of the roof rack take an M3 x 12 from inside the cabin
 LIDAR = (55.6, 55.6, 41.3)                    # RPLIDAR C1 (datasheet fig. 4-1): 4 x M2.5 on 43 x 43, max 4 deep
 LIDAR_HOLES, LIDAR_SCAN_Z = 43.0, 29.8        # hole square; laser plane above the LiDAR's base
 LIDAR_PLATE = 6.5                             # mast top plate: an M2.5 x 10 from below goes 3.5 mm into the LiDAR
@@ -67,11 +75,13 @@ CAM_PIVOT = (74.0, 12.0)                      # pivot x, height above the roof
 CAM_LENS_Z = 18.0                             # lens above the pivot
 CAM_PLATE_W, CAM_EAR_T = 27.0, 3.5            # pivot grip 35 mm + lock nut: an M3 x 40 is long enough
 FENDER_T = 3.0
+FENDER_MOUTH = 53.0                           # radius of the arch cut in the outer lip: the wheel slides straight in
 
 # ------------------------------------------------------------- bumpers, sensors
 BUMP_D = 24.0                                 # bumper depth in front of the hull
 BUMP_Z0 = HULL_Z0 + 12
 BUMP_Z1 = BUMP_Z0 + 46
+BUMP_SIDE_GAP = 0.5                           # each side, to the fenders' ends
 BUMP_SCREW_Y = (-85.0, -60.0, 60.0, 85.0)     # bumper to hull, kept clear of the sensors and the XT60 opening
 # Pololu VL53L1X carrier (drawing irs11a): 12.7 x 17.8 board, chip 6.9 from the header edge, 2 x M2 holes
 # 2.5 from the other edge, 12.7 apart. The board stands upright behind the bumper face, chip forwards.
@@ -86,7 +96,8 @@ TOF_HOLE_V, TOF_HOLE_W = 3.3, 6.35            # M2 holes from the chip: sideways
 TOF_SIDE = (45.0, 13.0, 74.0, BUMP_Z0 + 19)   # look angle, chip in front of the hull end, |y|, z
 TOF_SIDE_WALL = 4.5                           # wall in front of the chip
 TOF_VIEW = 13.5                               # half of the 27 deg cone, kept clear of the whole vehicle
-POD_Z1, POD_ROOF = BUMP_Z0 + 31, 2.2          # top of the pods (the lamp holes start 2.4 above), roof thickness
+POD_Z1, POD_ROOF = BUMP_Z0 + 31, 1.6          # top of the pods (the lamp holes start 2.4 above), roof thickness
+TOF_FENDER_VIEW = 16.5                        # the front fenders' tips are cut back to this half angle around that view
 # Pololu QTR-8RC (drawing irs02a): 74.9 x 12.7 board, sensors along one long edge, header strip and
 # M2 holes along the other; the two end holes are 69.85 apart
 QTR = (74.93, 12.7, 1.6)
@@ -94,6 +105,7 @@ QTR_HOLE_Y = 34.925
 # GY-87 (MPU6050 + HMC5883L + BMP180): 22 x 17 board; no reliable hole drawing, so it drops into a pocket
 IMU = (22.0, 17.0)
 IMU_POS = (70.0, 58.0)                        # on the deck beside the STM32, away from motor and battery wires
+IMU_SCREW_DX = 18.0                           # holder screws either side of the pocket; the heads clear its walls
 # power: KCD2 rocker and the 5x20 panel fuse holder on the rear face above the bumper, the e-stop on the deck
 SWITCH = (19.2, 13.2)                         # KCD2: 21 x 15 bezel, 21.7 deep -> 19.2 x 13.2 panel cut-out (y x z)
 SWITCH_PANEL = 1.5                            # wall thinned around it so the snap clips catch
@@ -135,16 +147,31 @@ REGS = {
 TRAY_T, TRAY_EAR, TRAY_STANDOFF = 3.0, 8.0, 4.0
 # STM32F4DISCOVERY has no mounting holes (ST UM1472 fig. 5: only header pins), so it sits in a printed
 # holder screwed to the deck: 66 x 97, double-sided headers 6.33 in from the long edges -> rests on a ring
-# under its edges, held by snap tongues. (The ESP32 is temporary and rides loose on the deck.)
+# under its edges, held by snap tongues.
 STM32_BOARD, STM32_POS, STM32_LIFT = (66.0, 97.0), (70.0, -10.0), 12.0
-# Raspberry Pi 5 in the Waveshare Pi5 Module BOX-C boards, used without the case (Pi + HDMI/Type-C adapter +
-# M.2 board): 87 x 130 x 25 measured. Moved in and out of the car whole: it drops into a tray and is held by a
-# strap, or by screws through its spare M3 holes into the tray floor. HDMI, Ethernet and USB face forwards with
-# ~34 mm to the STM32 for straight plugs; power goes into the screw terminal on the rear edge at the right-hand
-# end, wired up through a deck hole just behind it.
-PI_KIT, PI_KIT_POS = (87.0, 130.0, 25.0), (-44.0, 0.0)
-KIT_TERMINAL_Y = PI_KIT_POS[1] - PI_KIT[1] / 2 + 16           # rear-edge power terminal
-KIT_TRAY_T, KIT_WALL_H, KIT_STRAP_X = 2.0, 6.0, 15.0          # floor, wall height, strap position from kit centre
+# Raspberry Pi 5 on its own (Raspberry Pi mechanical drawing RP-008347): 85 x 56 board, 4 x M2.5 holes on 58 x 49,
+# 3.5 in from the edges, starting at the microSD end. USB and Ethernet face forwards, 3 past the board, with ~37 mm
+# to the STM32 for straight plugs; the USB-C edge looks right (-y), the 40-pin header left (+y), microSD to the rear.
+# The holder uses the deck holes and the cable opening made for the earlier 87 x 130 kit, so the lid stays as printed.
+PI, PI_POS, PI_LIFT = (85.0, 56.0, 1.6), (-46.0, 4.0), 16.0   # board, its centre, underside above the deck
+PI_HOLE, PI_PITCH = 3.5, (58.0, 49.0)
+PI_COOLER = 25.0                                              # room above the board; the official Active Cooler is 13.7
+                                                              # over all (RP-008187), its two push pins stick out below
+PI_COOLER_PINS = ((3.5, 9.5), (61.5, 46.5))                   # 3 mm holes, 6 in from two of the corner holes
+PI_SCREWS = ((4.5, 64.0), (4.5, -64.0), (-77.5, 40.0), (-77.5, -40.0))
+PI_WIRE_HOLE = (-93.8, -49.0)                                 # deck opening, up from the XL4016
+PI_FLOOR = 3.0                                                # holder's floor
+PI_LATCH_T, PI_LATCH_LIP = 2.4, 2.0                           # latch beam thickness, lip over the board's edge
+# ESP32 DevKit V1 (30 pins), the radio bridge: on the deck behind the cabin, so the antenna is in the open and
+# the USB socket is reached without taking anything off. !! 28.5 x 51.5 is the common size, clones vary: measure.
+# The pins are 1.5 mm from the long edges, so the board rests on its two ends only, pins and jumpers hang down
+# between them. Antenna end towards the e-stop, USB towards the left side (+y).
+ESP, ESP_POS, ESP_LIFT = (28.5, 51.5, 1.6), (-121.5, 22.0), 22.0
+ESP_PLAY, ESP_LEDGE, ESP_END = 0.5, 4.0, 8.0                  # pocket play, support under each end, block beyond it
+ESP_LID_GAP, ESP_LID_T = 5.5, 2.0                             # room above the board, lid thickness
+ESP_SCREW_DX = 11.0                                           # lid screws, either side of the USB plug
+# Pull-down board: a 16 x 30 piece of perfboard with 5 x 10 kohm to GND (4 PWM lines, 1 EN line)
+RES, RES_POS, RES_LIFT, RES_DY = (16.0, 30.0, 1.6), (106.5, 58.0), 3.6, 12.0
 
 
 def box(lx, ly, lz, x=0.0, y=0.0, z=0.0):
@@ -315,22 +342,25 @@ def deck():
     d = d.union(box(2 * ox, 2 * oy, 4, 0, 0, HULL_Z1 - 4).cut(box(2 * ox - 6, 2 * oy - 6, 6, 0, 0, HULL_Z1 - 5)))
     # cable pass-throughs, e-stop and vents behind the canopy
     d = d.cut(box(40, 14, 20, 20, 0, HULL_Z1 - 5)).cut(box(8, 24, 20, 17, 44, HULL_Z1 - 5))
-    d = d.cut(box(6, 24, 20, PI_KIT_POS[0] - PI_KIT[0] / 2 - 6.3, KIT_TERMINAL_Y, HULL_Z1 - 5))  # Pi power, up from the XL4016
+    d = d.cut(box(6, 24, 20, *PI_WIRE_HOLE, HULL_Z1 - 5))  # Pi power, up from the XL4016
     d = d.cut(cyl(ESTOP_D / 2, 20, (*ESTOP_POS, HULL_Z1 - 5), (0, 0, 1)))
     d = d.cut(box(36, 36, 8, *ESTOP_POS, HULL_Z1 - 8))            # lip stops short of the e-stop contact block
-    for k in range(5):
+    for k in range(3, 5):                                        # vents; the rest is the opening under the ESP32
         d = d.cut(box(4, 50, 20, -118 + 7 * k, 40, HULL_Z1 - 5))
+    d = d.cut(box(24, 36, 20, *ESP_POS, HULL_Z1 - 5))            # vent, and the ESP32's wires down into the hull
+    for x, y in esp32_screws() + resistor_screws():              # M3 bolt + nut under the lid
+        d = d.cut(cyl(1.7, 20, (x, y, HULL_Z1 - 5), (0, 0, 1)))
     for x in DECK_SCREW_X:
         for y in (-DECK_SCREW_Y, DECK_SCREW_Y):
             d = d.cut(cyl(1.7, 20, (x, y, HULL_Z1 - 5), (0, 0, 1)))
-    nut = cq.Workplane("XY").polygon(6, 5.7 / math.cos(math.pi / 6)).extrude(2.5)
-    for x in CAN_TAB_X:                                          # cabin tabs: M3 x 8 from above, nut in a pocket
+    r, depth = CAN_TAB_BOSS
+    for x in CAN_TAB_X:                                          # cabin tabs: M3 x 12 from above into a boss under the lid
         for sy in (1, -1):
-            d = d.cut(cyl(1.7, 20, (x, sy * CAN_TAB_Y, HULL_Z1 - 5), (0, 0, 1)))
-            d = d.cut(nut.translate((x, sy * CAN_TAB_Y, HULL_Z1 + DECK_T - 2.5)))
-    for x, y in holder_screws() + kit_tray_screws():             # holders, M3 bolt + nut under the lid
+            d = d.union(cyl(r, depth, (x, sy * CAN_TAB_Y, HULL_Z1 - depth), (0, 0, 1)))
+            d = d.cut(cyl(PILOT / 2, 20, (x, sy * CAN_TAB_Y, HULL_Z1 - depth + 1), (0, 0, 1)))
+    for x, y in holder_screws() + list(PI_SCREWS):             # holders, M3 bolt + nut under the lid
         d = d.cut(cyl(1.7, 20, (x, y, HULL_Z1 - 5), (0, 0, 1)))
-    for dx in (-14, 14):                                         # IMU holder, M3 bolt + nut under the lid
+    for dx in (-IMU_SCREW_DX, IMU_SCREW_DX):                     # IMU holder, M3 bolt + nut under the lid
         d = d.cut(cyl(1.7, 20, (IMU_POS[0] + dx, IMU_POS[1], HULL_Z1 - 5), (0, 0, 1)))
     return d
 
@@ -361,6 +391,11 @@ def canopy():
     c = c.cut(box(4, 20, 10, CAM_PIVOT[0] - 2, 0, z1 - 6))        # camera ribbon down into the cabin
     for x, y in ((-12, 13), (-12, -13), (10, 0)):                  # camera base, M3 + nut inside
         c = c.cut(cyl(1.7, 10, (CAM_PIVOT[0] + x, y, z1 - 6), (0, 0, 1)))
+    for dx, dy in MAST_SCREWS:                                     # mast flange, M3 x 8 up from inside
+        c = c.cut(cyl(1.7, 10, (MAST_X + dx, dy, z1 - 6), (0, 0, 1)))
+    for x in (-75, 75):                                            # roof rack corner legs, M3 x 12 up from inside
+        for sy in (1, -1):
+            c = c.cut(cyl(1.7, 10, (x, sy * 52, z1 - 6), (0, 0, 1)))
     # tabs outside the walls that screw down to the deck
     for x in CAN_TAB_X:
         for sy in (1, -1):
@@ -369,12 +404,17 @@ def canopy():
     return c
 
 
+def windscreen_angle():
+    """Slope of the windscreen in the XZ plane, degrees (baski.py turns the pane back by it to print flat)."""
+    return math.degrees(math.atan2(CAN_H - 14, -30))
+
+
 def windscreen(thick):
     z0 = HULL_Z1 + DECK_T
     z1 = z0 + CAN_H
     a = (CAN_X1, z0 + 14)
     b = (CAN_X1 - 30, z1)
-    ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+    ang = windscreen_angle()
     mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
     n = (math.sin(math.radians(ang)), -math.cos(math.radians(ang)))   # outward normal in XZ
     return (cq.Workplane("XY").box(34, 104, thick).rotate((0, 0, 0), (0, 1, 0), -ang)
@@ -396,32 +436,50 @@ def roof_rack():
     for sy in (1, -1):
         parts.append(box(170, 6, 6, 0, sy * 52, z + 8))
         for x in (-75, 0, 75):
-            parts.append(box(6, 6, 8, x, sy * 52, z))
+            leg = RACK_LEG if x else 6
+            parts.append(box(leg, leg, 8, x, sy * 52, z))
     for x in (-75, 5, 40):                   # front crossbar kept behind the camera
         parts.append(box(6, 104, 6, x, 0, z + 8))                # flush with the rails: prints flat, no bridges
     r = parts[0]
     for p in parts[1:]:
         r = r.union(p)
+    for x in (-75, 75):                      # corner legs: M3 x 12 up through the roof, rails stay clear on top
+        for sy in (1, -1):
+            r = r.cut(cyl(PILOT / 2, 12, (x, sy * 52, z - 0.1), (0, 0, 1)))
     return r
 
 
 def lidar_mast():
     z = HULL_Z1 + DECK_T + CAN_H - 6
+    zr = z + 6                                                   # roof top
     m = box(19, 25, MAST_H + 6, MAST_X, 0, z)
+    fx, fy, ft = MAST_FLANGE
+    m = m.union(box(fx, fy, ft, MAST_X, 0, zr))                  # flange on the roof
+    m = m.union(cq.Workplane("XY", origin=(MAST_X, 0, zr + ft)).rect(fx, fy)        # 45 deg into the column:
+                .workplane(offset=(fy - 25) / 2).rect(19, 25).loft())                # prints upside down unsupported
     plate = box(LIDAR[0] + 10, LIDAR[1] + 10, LIDAR_PLATE, MAST_X, 0, z + MAST_H + 6)
-    m = m.union(plate).union(box(8, LIDAR[1] + 10, 18, MAST_X + 18, 0, z + MAST_H - 12))
+    # web under the plate's front, behind the front LiDAR screws so a screwdriver reaches them from below
+    m = m.union(plate).union(box(8, LIDAR[1] + 10, 18, MAST_X + 12, 0, z + MAST_H - 12))
     for dx in (-LIDAR_HOLES / 2, LIDAR_HOLES / 2):            # max 4 mm into the LiDAR (datasheet)
         for dy in (-LIDAR_HOLES / 2, LIDAR_HOLES / 2):
             m = m.cut(cyl(1.4, LIDAR_PLATE + 6, (MAST_X + dx, dy, z + MAST_H + 4), (0, 0, 1)))
-    m = m.cut(cyl(5, MAST_H + 30, (MAST_X, 0, z - 5), (0, 0, 1)))       # LiDAR cable down into the cabin
+    for dx, dy in MAST_SCREWS:
+        m = m.cut(cyl(PILOT / 2, ft + 1, (MAST_X + dx, dy, zr - 0.5), (0, 0, 1)))
+    # LiDAR cable: down the passage into the cabin (the plug goes through first), and a groove in the
+    # plate's top from the passage to the back of the LiDAR, where the cable leaves its base
+    m = m.cut(box(*LIDAR_CABLE, MAST_H + 30, MAST_X, 0, z - 5))
+    zt = z + MAST_H + 6 + LIDAR_PLATE
+    gl = LIDAR[0] / 2 + 6
+    m = m.cut(box(gl, LIDAR_GROOVE[0], LIDAR_GROOVE[1] + 1, MAST_X - gl / 2, 0, zt - LIDAR_GROOVE[1]))
     return m
 
 
 def bumper(front=True):
     s = 1 if front else -1
     x0 = s * HULL_L / 2
-    pts = [(x0, -HULL_W / 2), (x0 + s * 10, -HULL_W / 2), (x0 + s * BUMP_D * 0.85, -55), (x0 + s * BUMP_D, 0),
-           (x0 + s * BUMP_D * 0.85, 55), (x0 + s * 10, HULL_W / 2), (x0, HULL_W / 2)]
+    ye = HULL_W / 2 - BUMP_SIDE_GAP
+    pts = [(x0, -ye), (x0 + s * 10, -ye), (x0 + s * BUMP_D * 0.85, -55), (x0 + s * BUMP_D, 0),
+           (x0 + s * BUMP_D * 0.85, 55), (x0 + s * 10, ye), (x0, ye)]
     outer = cq.Workplane("XY", origin=(0, 0, BUMP_Z0)).polyline(pts).close().extrude(BUMP_Z1 - BUMP_Z0)
     cavity = cq.Workplane("XY", origin=(0, 0, BUMP_Z0 + 3)).polyline(
         [(x0 - s, -HULL_W / 2 + 4), (x0 + s * 6, -HULL_W / 2 + 4), (x0 + s * (BUMP_D * 0.85 - 4), -52),
@@ -450,6 +508,8 @@ def bumper(front=True):
             b = b.cut(cyl(1.7, 10, (x0 + 11, y, BUMP_Z0 - 2), (0, 0, 1)))
     for y in BUMP_SCREW_Y:
         b = b.cut(cyl(1.7, 30, (x0 - s * 5, y, BUMP_Z0 + 23), (s, 0, 0)))
+        xc = x0 + s * (bump_face(abs(y) + 3.2) - 0.3)              # flat seat for the head on the sloped face
+        b = b.cut(cyl(3.2, 10, (xc, y, BUMP_Z0 + 23), (s, 0, 0)))
     return b
 
 
@@ -530,13 +590,14 @@ def tof_views():
 
 def tof_seat():
     """VL53L1X seat in the sensor frame: a thickened wall, a 30 deg cone window in front of the
-    chip, two 2 mm bosses (clear the parts on the board) with M2 self-tap pilots."""
+    chip, two 2 mm bosses (clear the parts on the board) with M2 self-tap pilots. The bosses are
+    4 mm across: the resistor beside the lower hole is 2.6 mm from its centre (Pololu irs11a)."""
     seat = cq.Workplane("XY").box(30, 18, 22, centered=(False, True, True))
     cone = cq.Workplane("XY").add(cq.Solid.makeCone(2.8, 2.8 + 14 * math.tan(math.radians(15)), 14,
                                                     cq.Vector(-0.1, 0, 0), cq.Vector(1, 0, 0)))
     bosses = pilots = None
     for w in (-TOF_HOLE_W, TOF_HOLE_W):
-        bo = cyl(2.4, 2.05, (-2, TOF_HOLE_V, w), (1, 0, 0))
+        bo = cyl(2.0, 2.05, (-2, TOF_HOLE_V, w), (1, 0, 0))
         pi = cyl(0.8, 5.6, (-2.1, TOF_HOLE_V, w), (1, 0, 0))
         bosses = bo if bosses is None else bosses.union(bo)
         pilots = pi if pilots is None else pilots.union(pi)
@@ -570,6 +631,10 @@ def fender(sx, sy):
     f = f.union(box(48, 4, 26, x, y0 + sy * 2, top - 26))             # bracket onto the hull side
     for dx in (-14, 14):
         f = f.cut(cyl(1.7, 20, (x + dx, y0 - sy * 5, top - 14), (0, sy, 0)))
+    f = f.cut(cyl(FENDER_MOUTH, 20, (x, y0 + sy * (w - FENDER_T - 1), AXLE_Z), (0, sy, 0)))   # wheel on and off
+    if sx > 0:                                                         # clear view for the corner sensor
+        f = f.cut(tof_side_place(cq.Workplane("XY").add(cq.Solid.makeCone(
+            1.5, 1.5 + 200 * math.tan(math.radians(TOF_FENDER_VIEW)), 200, cq.Vector(0, 0, 0), cq.Vector(1, 0, 0))), sy))
     return f
 
 
@@ -649,38 +714,86 @@ def holder_screws():
     return [(scx + sx * (sl / 2 + 6.5), scy + dy) for sx in (1, -1) for dy in (-25, 25)]
 
 
-def kit_tray_screws():
-    (lx, ly, _), (cx, cy) = PI_KIT, PI_KIT_POS
-    return [(cx + lx / 2 + 5, cy + sy * 64) for sy in (1, -1)] + [(cx - lx / 2 + 10, cy + sy * 40) for sy in (1, -1)]
+def pi_xy(bx, by):
+    """A point of the Pi's own drawing (microSD end left, USB-C edge at the bottom) on the car."""
+    return PI_POS[0] - PI[0] / 2 + bx, PI_POS[1] - PI[1] / 2 + by
 
 
-def pi_kit_tray():
-    """Tray the Pi kit drops into: open front for the plugs, low walls at the back and ends, a gap in
-    the back wall for the power wires, a belt loop on each end for a strap over the boards, 4 x M3 into
-    the deck (the two under the kit countersunk so it sits flat). The kit can also be screwed down
-    through its spare M3 holes into the floor frame (mark, drill 2.5 mm)."""
-    (lx, ly, _), (cx, cy) = PI_KIT, PI_KIT_POS
-    z0 = HULL_Z1 + DECK_T
-    kx, ky = lx + 0.8, ly + 0.8
-    w = 2.4
-    tr = box(kx + 2 * w, ky + 2 * w, KIT_TRAY_T, cx, cy, z0)
-    tr = tr.cut(box(kx - 24, ky - 34, 10, cx, cy, z0 - 1))                         # saves weight, lets air in
-    tr = tr.union(box(w, ky + 2 * w, KIT_WALL_H + KIT_TRAY_T, cx - kx / 2 - w / 2, cy, z0))
-    tr = tr.cut(box(w + 2, 30, KIT_WALL_H + 1, cx - kx / 2 - w / 2, KIT_TERMINAL_Y, z0 + KIT_TRAY_T))  # power wires
-    for sy in (1, -1):
-        tr = tr.union(box(kx + w, w, KIT_WALL_H + KIT_TRAY_T, cx - w / 2, cy + sy * (ky / 2 + w / 2), z0))
-        yo = cy + sy * (ky / 2 + w)                                                  # outer face of the end wall
-        sx = cx + KIT_STRAP_X
-        for dx in (-12, 12):
-            tr = tr.union(box(2, 2.6, 8, sx + dx, yo + sy * 1.3, z0))
-        tr = tr.union(box(26, 2, 8, sx, yo + sy * (2.5 + 1), z0))
-    for x, y in kit_tray_screws():
-        if x > cx + lx / 2:
-            tr = tr.union(box(9, 9, KIT_TRAY_T, x - 0.5, y, z0))
-        tr = tr.cut(cyl(1.7, 10, (x, y, z0 - 1), (0, 0, 1)))
-        if x < cx:
-            tr = tr.cut(cq.Workplane("XY").add(cq.Solid.makeCone(1.7, 3.4, 1.8, cq.Vector(x, y, z0 + KIT_TRAY_T - 1.8))))
-    return tr
+def pi_box(bx0, bx1, by0, by1, z0, z1):
+    (xa, ya), (xb, yb) = pi_xy(bx0, by0), pi_xy(bx1, by1)
+    return box(xb - xa, yb - ya, z1 - z0, (xa + xb) / 2, (ya + yb) / 2, z0)
+
+
+def pi_profile(pts, bx0, bx1):
+    """A (by, z) outline drawn out along the board from bx0 to bx1."""
+    x0, y0 = pi_xy(bx0, 0)
+    return (cq.Workplane("YZ").polyline([(y0 + by, z) for by, z in pts]).close().extrude(bx1 - bx0).translate((x0, 0, 0)))
+
+
+def pi_holder():
+    """Holder for a bare Raspberry Pi 5, in and out by hand. The header edge goes under two fixed hooks, the other
+    edge is pressed down onto two pins (they fill the board's M2.5 holes) and one latch clicks over it; pull the
+    latch's tab away from the board to take the Pi out. The latch is a wall standing on the bed that bends sideways,
+    along its layers, so it survives being used; the ledge behind it stops it before it bends too far."""
+    d = HULL_Z1 + DECK_T
+    f, zb = d + PI_FLOOR, d + PI_LIFT
+    zt = zb + PI[2]
+    h = pi_box(0, 80, 47, 59.3, d, f).union(pi_box(0, 80, 0.5, 9, d, f))                # rails under the long edges
+    h = h.union(pi_box(5.5, 16.5, -21, 69, d, f))                                      # rear bar, between the rear screws
+    h = h.union(box(12, 138, PI_FLOOR, -8, 0, d))                                       # front bar
+    for x, y in PI_SCREWS[:2]:
+        h = h.union(box(14, 10, PI_FLOOR, x - 2, y, d))
+    for bx in (PI_HOLE, PI_HOLE + PI_PITCH[0]):
+        x, y = pi_xy(bx, PI_HOLE)                                                      # posts with a pin
+        h = h.union(cq.Workplane("XY").add(cq.Solid.makeCone(4.5, 3, PI_LIFT - PI_FLOOR, cq.Vector(x, y, f)))
+                    .intersect(pi_box(-5, 80, 0.5, 20, d, zt)))
+        h = h.union(cyl(1.2, 0.9, (x, y, zb), (0, 0, 1)))
+        h = h.union(cq.Workplane("XY").add(cq.Solid.makeCone(1.2, 0.8, 0.5, cq.Vector(x, y, zb + 0.9))))
+        # posts with a hook: its underside climbs 45 deg from just above the board, so it prints without support
+        a, b = max(bx - 3, 0.7), bx + 3
+        h = h.union(pi_box(a, b, 49.5, 59.3, d, zb))
+        h = h.union(pi_profile([(56.3, d), (59.3, d), (59.3, zt + 4.2), (54.4, zt + 4.2), (54.4, zt + 2.1), (56.3, zt + 0.2)], a, b))
+    # latch: root on the rail, beam below the plugs, a stub with the lip at its free end
+    bt = -0.2 - PI_LATCH_T                                                             # outer face
+    h = h.union(pi_box(18, 24, bt, 3, d, zb - 4)).union(pi_box(18, 64.5, bt, -0.2, d, zb - 4))
+    lip = PI_LATCH_LIP
+    h = h.union(pi_profile([(bt, d), (-0.2, d), (-0.2, zt - 0.1), (lip, zt + 0.5), (lip, zt + 1.1), (-0.2, zt + 4.5),
+                            (-0.2, zt + 10), (bt, zt + 10)], 59.5, 64.5))
+    h = h.union(pi_box(55, 64.5, bt, -0.2, d, zb))                                      # wider foot under the stub
+    h = h.union(pi_box(54, 76, bt - 6.2, bt - 2.8, d, zt + 4))                          # stop behind the latch, up to the tab
+    for x, y in PI_SCREWS:
+        h = h.cut(cyl(1.7, 10, (x, y, d - 1), (0, 0, 1)))
+    # cable tie for the USB-C cable: two slots joined by a groove underneath
+    for bx in (6.7, 15.0):
+        h = h.cut(pi_box(bx - 1, bx + 1, -10.5, -6.5, d - 1, f + 1))
+    return h.cut(pi_box(5.7, 16.0, -10.5, -6.5, d - 1, d + 1.4))
+
+
+def pi_standin():
+    """Raspberry Pi 5: board, connectors, cooler, the plugs on the header, and what hangs under the board."""
+    zb = HULL_Z1 + DECK_T + PI_LIFT
+    zt = zb + PI[2]
+    s = pi_box(0, 85, 0, 56, zb, zt)
+    for bx in (PI_HOLE, PI_HOLE + PI_PITCH[0]):
+        for by in (PI_HOLE, PI_HOLE + PI_PITCH[1]):
+            s = s.cut(cyl(1.35, 5, (*pi_xy(bx, by), zb - 1), (0, 0, 1)))
+    for bx0, bx1, by0, by1, z0, z1 in (
+            (70, 88, 39.5, 54.5, zt, zt + 16), (70, 88, 21.6, 36.6, zt, zt + 16), (66.7, 88, 2.2, 18.2, zt, zt + 13.6),  # USB, Ethernet
+            (6.7, 15.7, -1, 7, zt, zt + 3.2), (22.3, 29.3, -1.5, 7, zt, zt + 3.4), (35.7, 42.7, -1.5, 7, zt, zt + 3.4),   # USB-C, HDMI
+            (47.5, 57, 0.8, 17, zt, zt + 4.1),                                                                            # camera
+            (7.1, 57.9, 50, 55.1, zt, zt + 22), (7.1, 57.9, 50, 55.1, zb - 2.5, zb),                                     # header with plugs
+            (7, 65, 9, 48, zt, zt + PI_COOLER),                                                                           # cooler
+            (-2.5, 13, 22, 35, zb - 2, zb)):                                                                              # microSD
+        s = s.union(pi_box(bx0, bx1, by0, by1, z0, z1))
+    for bx, by in PI_COOLER_PINS:                                # cooler: spring head above, clip below
+        s = s.union(cyl(3.3, 13, (*pi_xy(bx, by), zt), (0, 0, 1))).union(cyl(2.0, 4, (*pi_xy(bx, by), zb), (0, 0, -1)))
+    return s
+
+
+def pi_power_plug():
+    """USB-C plug with its strain relief; the cable then turns back to the deck opening."""
+    z = HULL_Z1 + DECK_T + PI_LIFT + PI[2] + 1.6
+    return pi_box(5.2, 17.2, -29, -1, z - 3.5, z + 3.5)
 
 
 def stm32_standin():
@@ -701,10 +814,90 @@ def imu_holder():
     h = box(IMU[0] + 12 + 16, IMU[1] + 8, 2, x, y, z)
     h = h.union(box(IMU[0] + 4.6, IMU[1] + 4.6, 4, x, y, z).cut(box(IMU[0] + 0.6, IMU[1] + 0.6, 4, x, y, z + 2))
                 .cut(box(IMU[0] - 4, 4, 4, x, y - IMU[1] / 2 - 1, z + 2)))
-    for dx in (-14, 14):
+    for dx in (-IMU_SCREW_DX, IMU_SCREW_DX):
         h = h.cut(cyl(1.7, 10, (x + dx, y, z - 1), (0, 0, 1)))
     arrow = cq.Workplane("XY").polyline([(x + 5, y), (x - 3, y + 4), (x - 3, y - 4)]).close().extrude(1)
     return h.cut(arrow.translate((0, 0, z + 1.5)))
+
+
+def esp32_screws():
+    (_, ly, _), (cx, cy) = ESP, ESP_POS
+    return [(cx, cy + sy * (ly / 2 + ESP_PLAY / 2 + ESP_END + 4)) for sy in (1, -1)]
+
+
+def esp32_lid_screws():
+    (_, ly, _), (cx, cy) = ESP, ESP_POS
+    return [(cx + sx * ESP_SCREW_DX, cy + sy * (ly / 2 + ESP_PLAY / 2 + ESP_END / 2)) for sx in (1, -1) for sy in (1, -1)]
+
+
+def esp32_holder():
+    """Two blocks the ends of the board rest in, on a frame bolted to the deck with 2 x M3 (nuts under the
+    lid). The long sides stay open for the jumpers; a slot in the left block takes the USB plug."""
+    (lx, ly, lt), (cx, cy) = ESP, ESP_POS
+    z0 = HULL_Z1 + DECK_T
+    px, py = lx + ESP_PLAY, ly + ESP_PLAY
+    zb = z0 + ESP_LIFT
+    ox = px + 4.8
+    h = box(ox, py + 2 * ESP_END, 3, cx, cy, z0).cut(box(ox - 8, py - 2 * ESP_LEDGE, 5, cx, cy, z0 - 1))
+    for sy in (1, -1):
+        h = h.union(box(ox, ESP_END + ESP_LEDGE, ESP_LIFT + lt, cx, cy + sy * (py / 2 + (ESP_END - ESP_LEDGE) / 2), z0))
+    h = h.cut(box(px, py, 10, cx, cy, zb))
+    h = h.cut(box(14, ESP_END + 2, 10, cx, cy + py / 2 + ESP_END / 2 + 1, zb - 4))       # USB plug
+    for x, y in esp32_lid_screws():
+        h = h.cut(cyl(PILOT / 2, 14, (x, y, zb + lt - 13), (0, 0, 1)))
+    for x, y in esp32_screws():
+        sy = 1 if y > cy else -1
+        h = h.union(box(12, 9, 3, x, y - sy * 0.5, z0)).cut(cyl(1.7, 10, (x, y, z0 - 1), (0, 0, 1)))
+    return h
+
+
+def esp32_lid():
+    """Cover over the ESP32: 4 x M3 into the blocks; four corner pads keep the board down (0.2 play)."""
+    (lx, ly, lt), (cx, cy) = ESP, ESP_POS
+    px, py = lx + ESP_PLAY, ly + ESP_PLAY
+    zt = HULL_Z1 + DECK_T + ESP_LIFT + lt                         # top of the blocks and of the board
+    ox, oy = px + 4.8, py + 2 * ESP_END
+    c = box(ox, oy, ESP_LID_T, cx, cy, zt + ESP_LID_GAP)
+    for sx in (1, -1):
+        c = c.union(box(2, oy, ESP_LID_GAP, cx + sx * (ox / 2 - 1), cy, zt))              # long sides
+        for sy in (1, -1):
+            x, y = cx + sx * ESP_SCREW_DX, cy + sy * (py / 2 + ESP_END / 2)
+            c = c.union(box(7.2, ESP_END, ESP_LID_GAP, cx + sx * (ox / 2 - 3.6), y, zt))  # screw pillars on the blocks
+            c = c.union(box(3, 3, ESP_LID_GAP - 0.2, cx + sx * (px / 2 - 1), cy + sy * (py / 2 - 0.5), zt + 0.2))
+    c = c.union(box(ox, 2, ESP_LID_GAP, cx, cy - oy / 2 + 1, zt))                         # closed at the antenna end
+    for x, y in esp32_lid_screws():
+        c = c.cut(cyl(1.7, 20, (x, y, zt - 1), (0, 0, 1)))
+    return c
+
+
+def esp32_standin():
+    """Board, radio module and USB socket on top, header pins with jumper plugs underneath."""
+    (lx, ly, lt), (cx, cy) = ESP, ESP_POS
+    zb = HULL_Z1 + DECK_T + ESP_LIFT
+    s = box(lx, ly, lt, cx, cy, zb).union(box(18, 25.5, 3.2, cx, cy - ly / 2 + 12.75, zb + lt))
+    s = s.union(box(8, 6, 2.8, cx, cy + ly / 2 - 2.5, zb + lt))
+    for sx in (1, -1):
+        s = s.union(box(2.6, 38.1, 17, cx + sx * 12.7, cy, zb - 17))
+    return s
+
+
+def resistor_screws():
+    return [(RES_POS[0], RES_POS[1] + sy * RES_DY) for sy in (1, -1)]
+
+
+def resistor_holder():
+    """Spacer under the pull-down board: two feet on a thin bar, clear of the solder joints. The same two
+    M3 x 12 go through board, spacer and deck (nuts under the lid)."""
+    (cx, cy), z0 = RES_POS, HULL_Z1 + DECK_T
+    h = box(7, 2 * RES_DY, 1.2, cx, cy, z0)
+    for x, y in resistor_screws():
+        h = h.union(cyl(3.5, RES_LIFT, (x, y, z0), (0, 0, 1))).cut(cyl(1.7, 10, (x, y, z0 - 1), (0, 0, 1)))
+    return h
+
+
+def resistor_standin():
+    z = HULL_Z1 + DECK_T + RES_LIFT
+    return box(*RES, *RES_POS, z).union(box(12, 16, 4, *RES_POS, z + RES[2])).union(box(12, 16, 2, *RES_POS, z - 2))
 
 
 def cam_place(wp, tilt=True):
@@ -856,9 +1049,10 @@ def electronics():
         "acil_stop": cyl(15, 45, (*ESTOP_POS, HULL_Z1 - 45), (0, 0, 1)).union(
             cyl(20, 30, (*ESTOP_POS, HULL_Z1 + DECK_T), (0, 0, 1))),          # contact block below, mushroom above
         "stm32": stm32_standin(),
-        "pi_kiti": box(*PI_KIT, *PI_KIT_POS, HULL_Z1 + DECK_T + KIT_TRAY_T),
+        "pi5": pi_standin(), "pi5_fisi": pi_power_plug(),
         "lidar": cyl(LIDAR[0] / 2, LIDAR[2], (MAST_X, 0, HULL_Z1 + DECK_T + CAN_H + MAST_H + LIDAR_PLATE), (0, 0, 1)),
         "kamera": cam_place(camera_standin()),
+        "esp32": esp32_standin(), "direnc_karti": resistor_standin(),
         "imu": box(IMU[0], IMU[1], 3, IMU_POS[0], IMU_POS[1], HULL_Z1 + DECK_T + 2),
         "qtr8rc": box(QTR[1], QTR[0], QTR[2] + 1.5, HULL_L / 2 + 12, 0, 8 - QTR[2] - 1.5),
         "lamba_on": lamps(True), "lamba_arka": lamps(False),
@@ -887,7 +1081,8 @@ def build():
         "cizgi_sensoru_tutucu": line_sensor_bracket(), "kamera_tabani": cam_place(camera_base(), tilt=False),
         "kamera_plakasi": cam_place(camera_plate()),
         "cam_on": windscreen(1.0), "alt_kapak": battery_hatch(), "imu_tutucu": imu_holder(),
-        "yuva_stm32": stm32_holder(), "yuva_pi_kiti": pi_kit_tray(),
+        "yuva_stm32": stm32_holder(), "yuva_pi5": pi_holder(),
+        "yuva_esp32": esp32_holder(), "esp32_kapagi": esp32_lid(), "direnc_tutucu": resistor_holder(),
         "tabla_lm2596": reg_tray("lm2596"), "tabla_xl4016": reg_tray("xl4016"),
     }
     printed.update(windows())
@@ -909,7 +1104,7 @@ def build():
     solids["kapak"] = d_front.union(d_rear)
     solids["alt_kapak"] = printed["alt_kapak"]
     for k in ("tampon_on", "tampon_arka", "cizgi_sensoru_tutucu", "imu_tutucu", "tabla_lm2596", "tabla_xl4016",
-              "yuva_stm32", "yuva_pi_kiti", "kamera_tabani", "kamera_plakasi", "tavan_rafi", "lidar_diregi"):
+              "yuva_stm32", "yuva_pi5", "yuva_esp32", "esp32_kapagi", "direnc_tutucu", "kamera_tabani", "kamera_plakasi", "tavan_rafi", "lidar_diregi"):
         solids[k] = printed[k]
     pairs = []
     names = list(solids)
@@ -969,7 +1164,8 @@ COLORS = [  # first matching prefix wins; also used by render.py
     ("pi_regulator", "#2E6DB4"), ("stm32", "#2F7D55"),
     ("pi", "#2F7D55"), ("lidar", "#2A2A2A"), ("kamera", "#111111"),
     ("imu_tutucu", "#22252A"), ("imu", "#2E6DB4"), ("tof", "#2F7D55"), ("qtr", "#A0302A"),
-    ("lamba", "#F2EEDC"), ("tabla", "#22252A"), ("yuva", "#22252A"), ("anahtar", "#111111"), ("sigorta", "#111111"), ("acil_stop", "#C8302A"),
+    ("lamba", "#F2EEDC"), ("tabla", "#22252A"), ("yuva", "#22252A"), ("esp32_kapagi", "#22252A"), ("direnc_tutucu", "#22252A"),
+    ("esp32", "#2F7D55"), ("direnc", "#C9A227"), ("anahtar", "#111111"), ("sigorta", "#111111"), ("acil_stop", "#C8302A"),
 ]
 
 

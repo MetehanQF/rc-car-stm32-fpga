@@ -261,6 +261,9 @@ P0–3 dört tuş. Ekranın dokunmatik pinleri (T_*) bağlanmıyor; menü düğm
 | `03_tutamaklar` | iki tutamak, taban tablada | turuncu | kubbenin içine ağaç destek (yalnız tepede) |
 | `04_kucuk_parcalar` | stop koruma, gimbal çerçeveleri, enkoder düğmesi, difüzör | turuncu / gri / doğal | yok |
 
+Bambu projesi hazır: `kumanda/baski/kumanda.3mf` (5 tabla, ev denemeleri için PLA).
+Difüzör geniş yüzü tablada basılır. Ön kabuk en son: joystick ölçülmeden basma.
+
 Ayarlar rover'la aynı: 3 duvar, %15 gyroid. Difüzör doğal (şeffaf) PETG ile,
 %100 dolguyla basılmalı ki ışığı eşit dağıtsın.
 

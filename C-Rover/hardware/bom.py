@@ -20,20 +20,22 @@ PRICES = os.path.join(HERE, "fiyatlar.csv")
 # aşama, parça, gerekli, elde, nereden, not
 ROWS = [
     ("1 - Gövde", "STM32F407 Discovery", 1, 1, "", "Mevcut"),
-    ("1 - Gövde", "ESP32 DevKit V1", 1, 1, "", "Mevcut; geçici, kapakta açıkta durur"),
+    ("1 - Gövde", "ESP32 DevKit V1", 1, 1, "", "Mevcut; radyo köprüsü. Kabinin arkasındaki kapaklı yuvada (yuva_esp32)"),
     ("1 - Gövde", "BTS7960 (IBT-2) motor sürücü", 2, 2, "", "Mevcut; her biri bir taraftaki iki motoru sürer"),
     ("1 - Gövde", "LM2596 regülatör (12 V → 5 V)", 1, 1, "", "Mevcut"),
     ("1 - Gövde", "3S2P 18650 batarya + BMS + XT60", 1, 1, "", "Mevcut; 85 × 55 × 80 mm"),
     ("1 - Gövde", "JGB37-520 12 V 66 rpm redüktörlü motor", 4, 2, "Robotistan", "Sepette 2 adet; dördü aynı hızda olmalı"),
     ("1 - Gövde", "6 mm motor bağlantı elemanı çifti PL-1999 (1 paket = 2 adet)", 2, 1, "Robotistan", "Sepette 1 paket; jant 6 × M3 ile bağlanır"),
     ("1 - Gövde", "TPU filament 1 kg", 1, 1, "", "Mevcut; lastikler için"),
-    ("1 - Gövde", "M3 vida seti (8 / 10 / 12 / 30 mm) + 40 M3 somun", 1, 1, "", "Mevcut; hangi vidanın nereye gittiği montaj sayfasında"),
+    ("1 - Gövde", "M3 vida seti (8 / 10 / 12 / 30 mm) + 40 M3 somun", 1, 1, "", "Mevcut; hangi vidanın nereye gittiği docs/yapilacaklar.md, Vida listesi"),
+    ("1 - Gövde", "M3 × 20 vida", 4, 0, "", "Tamponların dış vidaları (y = ±85); 30 mm motor yuvasına değer, M3 × 16 ya da × 25 de olur"),
     ("1 - Gövde", "M2 × 6 vida + M2 somun", 1, 1, "", "Mevcut; 5 × VL53L1X (10), QTR-8RC (2), kamera (4)"),
     ("1 - Gövde", "KCD2 anahtar ON-OFF", 1, 1, "", "Mevcut; arka yüze, iki kutbu paralel bağla"),
     ("1 - Gövde", "IC-235 sigorta yuvası 5x20 mm, panel Ø12–13 mm", 1, 0, "Komponentci.net", "Sipariş verildi. Arka yüze, anahtarın yanına"),
     ("1 - Gövde", "5x20 mm 10 A cam sigorta", 3, 0, "Komponentci.net", "Sipariş verildi; yedekli"),
     ("1 - Gövde", "Gwest A5-01ZS 22 mm kalıcı acil stop, 40 mm mantar, 1NC", 1, 0, "Komponentci.net", "Sipariş verildi. Arka kapağa; çevirerek açılır. NC kontağı sürücülerin EN hattına seri"),
-    ("1 - Gövde", "10 kΩ direnç (1/4 W)", 1, 1, "", "Mevcut; acil stop: EN hattını GND'ye çeker"),
+    ("1 - Gövde", "10 kΩ direnç (1/4 W)", 10, 1, "", "4 PWM hattı + acil stop EN hattı (GND'ye) + batarya ölçüm bölücüsü (4 + 1); eldeki sayıyı kontrol et"),
+    ("1 - Gövde", "Delikli kart parçası 16 × 30 mm", 1, 0, "", "10 kΩ dirençler için (direnc_tutucu); herhangi bir delikli karttan kesilir"),
     ("1 - Gövde", "Bataryadaki XT60'a uyan kablolu XT60", 1, 1, "", "Mevcut; bataryanın önündeki boşlukta takılır"),
     ("1 - Gövde", "Silikon güç kablosu 16 AWG (kırmızı + siyah)", 1, 1, "", "Mevcut; batarya, sigorta, anahtar, sürücüler, motorlar"),
     ("1 - Gövde", "Dişi-dişi jumper kablo", 1, 1, "", "Mevcut; sensörler ve STM32 erkek pinli"),
@@ -43,11 +45,13 @@ ROWS = [
     ("3 - IMU (enkodersiz)", "MPU6050 + HMC5883L + BMP180 10DOF (GY-87)", 1, 0, "Robotistan", "Sepette; kapaktaki tutucuya, ince çift taraflı bantla"),
     ("4 - Çizgi / şerit", "QTR-8RC çizgi sensörü (Pololu PL-961)", 1, 0, "Robotistan", "Sepette; ön tamponun altındaki tutucuya, 2 × M2"),
     ("4 - Çizgi / şerit", "XL4016 ayarlı voltaj düşürücü (dijital göstergeli)", 1, 0, "Robotistan", "Sepette; Pi 5'i besler (5,1 V)"),
-    ("4 - Çizgi / şerit", "Raspberry Pi 5 (Waveshare Pi5 Module BOX-C kartları, M.2 NVMe)", 1, 1, "", "Mevcut; sunucu olarak çalışıyor, kasasız tepsiye oturur, sistemi bozmadan takılıp çıkar"),
+    ("4 - Çizgi / şerit", "Raspberry Pi 5", 1, 1, "", "Mevcut; Waveshare seti ve SSD olmadan, tek başına yuva_pi5'e takılır, mandalla sökülür"),
+    ("4 - Çizgi / şerit", "Raspberry Pi Active Cooler (Pi 5 için, resmî)", 1, 0, "", "63,5 × 42,5 × 13,7 mm; yuva_pi5'e sığar. Fan fişi kartın FAN girişine. Bir kez takılınca sökülmesi önerilmiyor"),
+    ("4 - Çizgi / şerit", "microSD kart", 1, 0, "", "Araçtaki sistem buradan açılır"),
     ("4 - Çizgi / şerit", "Raspberry Pi Camera Module 3 NoIR", 1, 1, "", "Mevcut; tavandaki eğilebilen tutucuya, ters takılır (görüntü yazılımda çevrilir)"),
     ("4 - Çizgi / şerit", "Pi 5 kamera kablosu 22-15 pin", 1, 1, "", "Mevcut"),
-    ("4 - Çizgi / şerit", "Pi kiti güç bağlantısı (XL4016 → kitin arka kenarındaki vidalı klemens, 2 tel)", 1, 1, "", "16 AWG kablodan; kapakta kitin hemen arkasında delik var. config.txt: usb_max_current_enable=1"),
-    ("4 - Çizgi / şerit", "Cırt bant 20 mm ya da kablo bağı (isteğe bağlı)", 1, 0, "", "Kit boştaki M3 deliklerinden tepsiye vidalanırsa gerek yok"),
+    ("4 - Çizgi / şerit", "USB-C güç kablosu, ucu açık, kısa (~30 cm), kalın telli", 1, 0, "", "XL4016 (5,1 V) → Pi 5'in USB-C girişi; en az 20 AWG, 5 A. Açık ucu kapaktaki delikten aşağı iner"),
+    ("4 - Çizgi / şerit", "Kablo bağı 2,5 mm (USB-C kablosu için)", 1, 0, "", "yuva_pi5'teki iki yarıktan geçer, kabloyu tutar"),
     ("4 - Çizgi / şerit", "M3 × 40 YSB vida DIN7985 (10'lu)", 1, 0, "Komponentci.net", "Sipariş verildi. Kamera ekseni; ekseni gevşetince kamera 0–35° eğilir"),
     ("4 - Çizgi / şerit", "M3 fiberli somun DIN985 (10'lu)", 1, 0, "Komponentci.net", "Sipariş verildi. Kamera ekseni; sıkılığı eğimi tutar"),
     ("5 - Harita", "Slamtec RPLIDAR C1 (C1M1-R2)", 1, 0, "Robotsepeti", "Sipariş verildi. USB adaptör ve kablo pakette"),
@@ -94,7 +98,7 @@ def write(path, prices):
     wb = Workbook()
     ws = wb.active
     ws.title = "BOM"
-    ws.append(["Rover BOM — STM32, enkodersiz (güncelleme: 19.12.2026)"])
+    ws.append(["Rover BOM — STM32, enkodersiz (güncelleme: 26.12.2026)"])
     ws["A1"].font = Font(bold=True, size=14)
     ws.append(["Fiyatlı sürüm yalnızca bu bilgisayarda." if prices is not None else "Fiyatlar bu dosyada yok."])
     ws["A2"].font = Font(italic=True, color="666666")

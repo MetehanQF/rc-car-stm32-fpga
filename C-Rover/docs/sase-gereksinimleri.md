@@ -105,5 +105,6 @@ aşamaları için uygun; yavaş araç sensörlere tepki süresi bırakır.
    ([prototip-03-plani.md](prototip-03-plani.md)).
 
 Gereksinimden ayrılan yerler: ön tamponda 5 VL53L1X yuvası var ama
-dıştakiler ±60° değil ±45° (±60°'de sensör kendi çamurluğunu görüyor); IMU olarak GY-87 (MPU6050 + HMC5883L) seçildi; Pi 5 tek kart
-değil, Waveshare Pi5 Module BOX-C'nin kartlarıyla birlikte kabine giriyor.
+dıştakiler ±60° değil ±45° (±60°'de sensör kendi çamurluğunu görüyor); IMU
+olarak GY-87 (MPU6050 + HMC5883L) seçildi; Pi 5 kabine tek başına giriyor
+(yuva_pi5).
