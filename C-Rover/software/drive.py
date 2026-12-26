@@ -15,6 +15,8 @@ from panel.server import serve
 from rover import camera, lidar
 from rover.car import Car
 from rover.serialport import SerialPort
+from rover.store import FILE as MAP
+from rover.store import Keeper
 
 PERIOD = 0.02
 
@@ -27,6 +29,7 @@ def main():
     p.add_argument('--host', default='127.0.0.1', help='address the panel listens on (default: this computer only)')
     p.add_argument('--port', type=int, default=8091)
     p.add_argument('--no-password', action='store_true', help='anybody who reaches the panel may use it; for trying things out')
+    p.add_argument('--map', default=str(MAP), help='file the map of the house is kept in; "" to begin afresh at every start')
     p.add_argument('--name', default='', help='shown in the panel beside the title')
     a = p.parse_args()
     try:
@@ -34,7 +37,7 @@ def main():
     except FileNotFoundError:
         raise SystemExit(f'Panelin parolası yok ({FILE}). Önce: python3 -m panel.access')
 
-    car = Car(lambda: SerialPort(a.stm32), lambda: SerialPort(a.lidar, lidar.BAUD))
+    car = Car(lambda: SerialPort(a.stm32), lambda: SerialPort(a.lidar, lidar.BAUD), Keeper(a.map) if a.map else None)
     eye = camera.Camera(shlex.split(a.camera)) if a.camera else None
     serve(car, eye, access, a.host, a.port, a.name)
     print(f'Panel: http://{a.host}:{a.port}', flush=True)
@@ -42,14 +45,17 @@ def main():
 
     began = due = time.monotonic()
     told = 0
-    while True:
-        car.step(time.monotonic() - began)
-        for number, _, what, value in list(car.events):
-            if number > told:
-                told = number
-                print(f'{time.strftime("%H:%M:%S")} {what}: {value or "yok"}', flush=True)
-        due = max(due + PERIOD, time.monotonic() - PERIOD)      # after a long step, do not rush through the missed ones
-        time.sleep(max(0, due - time.monotonic()))
+    try:
+        while True:
+            car.step(time.monotonic() - began)
+            for number, _, what, value in list(car.events):
+                if number > told:
+                    told = number
+                    print(f'{time.strftime("%H:%M:%S")} {what}: {value or "yok"}', flush=True)
+            due = max(due + PERIOD, time.monotonic() - PERIOD)      # after a long step, do not rush through the missed ones
+            time.sleep(max(0, due - time.monotonic()))
+    finally:
+        car.save(now=True)                                          # switched off in the proper way
 
 
 if __name__ == '__main__':

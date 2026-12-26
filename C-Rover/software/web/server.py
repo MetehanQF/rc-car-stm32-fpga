@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from rover.geometry import compose, inverse, transform
-from rover.grid import ORIGIN, RES
+from rover.grid import RES
 from sim.simulation import DT, Simulation
 from sim.world import box, random_room
 
@@ -111,8 +111,8 @@ class Runner:
                 rows, cols = np.nonzero(cells.any(1))[0], np.nonzero(cells.any(0))[0]
                 if len(rows):
                     r0, r1, c0, c1 = rows[0], rows[-1] + 1, cols[0], cols[-1] + 1
-                    out['map'] = dict(w=int(c1 - c0), h=int(r1 - r0), res=RES, x=ORIGIN + float(c0) * RES,
-                                      y=ORIGIN + float(r0) * RES,
+                    out['map'] = dict(w=int(c1 - c0), h=int(r1 - r0), res=RES, x=(g.c0 + float(c0)) * RES,
+                                      y=(g.r0 + float(r0)) * RES,
                                       cells=base64.b64encode(cells[r0:r1, c0:c1].tobytes()).decode())
         return out
 

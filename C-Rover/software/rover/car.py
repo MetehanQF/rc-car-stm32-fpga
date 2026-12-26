@@ -17,10 +17,11 @@ STM32_SAYS = {0: 'release_sticks', 1: 'switch', 2: 'switch', 4: 'phone', 5: 'sto
 
 
 class Car:
-    """The two arguments open a port, or raise OSError."""
-    def __init__(self, open_stm32, open_lidar):
+    """The first two arguments open a port, or raise OSError; the third (store.py) keeps the map."""
+    def __init__(self, open_stm32, open_lidar, keeper=None):
         self.lock = threading.RLock()
-        self.autonomy = Autonomy()
+        self.keeper = keeper
+        self.autonomy = Autonomy(keeper.load() if keeper else None)
         self.stm32 = self.lidar = None
         self.events = deque(maxlen=200)         # (number, wall clock, what, detail)
         self.goal_dropped = False
@@ -59,6 +60,12 @@ class Car:
             self._use('stm32', lambda: self.stm32.send(command))
             self._watch_goal(t)
             self._note(t)
+            self.save()
+
+    def save(self, now=False):
+        with self.lock:
+            if self.keeper and self.autonomy.worth_saving():
+                self.keeper.tend(self.autonomy.grid, self.t, now)
 
     def _keep_open(self, name, t):
         if name in self._ports or t - self._retry[name] < REOPEN:
@@ -123,6 +130,8 @@ class Car:
     def _note(self, t):
         """Writes down what changed."""
         now = {'autonomy': self.autonomy.state, 'hindrance': self.hindrance()}
+        if self.autonomy.place:
+            now['place'] = self.autonomy.place
         for what, value in now.items():
             if self._told.get(what, '') != value:
                 self._told[what] = value
@@ -136,6 +145,8 @@ class Car:
                 raise ValueError(self.autonomy.state)
             self.goal_dropped = False
             self._engaged_at = self.t
+            if not self.autonomy.grid.near(x, y):
+                raise ValueError('outside the map')
             self.autonomy.set_goal(x, y)
 
     def stop(self):
@@ -144,8 +155,10 @@ class Car:
             self.autonomy.cancel()
 
     def forget_map(self):
-        """Starts afresh: where the car stands now becomes the origin of an empty map."""
+        """Starts afresh: where the car stands now becomes the origin of an empty map. The saved one is put aside."""
         with self.lock:
+            if self.keeper:
+                self.keeper.forget()
             limit, motors = self.autonomy.limit, self.autonomy._motors
             self.autonomy = Autonomy()
             self.autonomy.limit, self.autonomy._motors = limit, motors

@@ -77,7 +77,7 @@ class LowThings(unittest.TestCase):
             ranges = [np.inf] * len(TOF)
             ranges[2] = gap if gap > seen_from else np.inf
             grid.add_tof((-gap - TOF[2][1], 0, 0), ranges)
-        return bool(grid.low_obstacles[GridMap.cells(np.array([0.01, 0.0]))])
+        return bool(grid.low_obstacles[grid.at(np.array([0.01, 0.0]))])
 
     def test_are_remembered_when_they_vanish(self):
         nearer = np.arange(0.55, 0.20, -0.0125)
@@ -90,7 +90,7 @@ class LowThings(unittest.TestCase):
         grid = GridMap()
         grid.log[:] = -1
         grid.bump((0, 0, 0), 10.0)
-        spot = GridMap.cells(np.array([HALF_L + 0.03, 0.0]))
+        spot = grid.at(np.array([HALF_L + 0.03, 0.0]))
         self.assertTrue(grid.obstacles[spot])
         for _ in range(100):
             grid.add_tof((-0.3, 0, 0), [np.inf] * len(TOF))

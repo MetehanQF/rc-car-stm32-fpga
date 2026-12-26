@@ -27,11 +27,13 @@ const STATES = {
   arrived: ['Hedefe ulaştı', 'Yeni bir hedef seçebilirsin.', 'ok'],
   unreachable: ['Yol yok', 'Araç hedefe giden, sığabileceği bir yol bulamadı.', 'bad'],
   stuck: ['Sıkıştı', 'Uzun süre ilerleyemediği için durdu. Başka bir hedef dene.', 'bad'],
-  lost: ['Yerini kaybetti', 'LiDAR’ın gördüğü haritaya uymuyor. Haritayı silip yeniden başlat.', 'bad'],
+  lost: ['Yerini arıyor', 'LiDAR’ın gördüğü haritaya uymuyor. Biraz bekle ya da kumandayla gezdir.', 'wait'],
+  searching: ['Yerini arıyor', 'Evin kayıtlı haritasında nerede olduğuna bakıyor. Bulamazsa kumandayla biraz gezdir.', 'wait'],
 };
 const PARTS = { stm32: 'STM32', lidar: 'LiDAR', gyro: 'Jiroskop', ranges: 'Mesafe sensörleri' };
 const CAMERA = { off: ['kapalı', ''], starting: ['açılıyor', 'wait'], on: ['çalışıyor', 'ok'], missing: ['görüntü yok', 'bad'], none: ['takılı değil', ''] };
-const PROBLEMS = { calibrating: 'Araç hazırlanıyor, birkaç saniye sonra dene.', lost: 'Araç yerini kaybetti. Önce haritayı sil.', 'outside the map': 'Orası haritanın dışında.' };
+const PROBLEMS = { calibrating: 'Araç hazırlanıyor, birkaç saniye sonra dene.', lost: 'Araç yerini arıyor. Bulunca yeniden dene.', 'outside the map': 'Orası haritanın dışında.' };
+const PLACES = { searching: 'Kayıtlı harita açıldı', found: 'Haritada yerini buldu' };
 const BATTERY_LOW = 10.2, BATTERY_FULL = 12.6, BATTERY_EMPTY = 9.6;          // three cells
 
 let s = null, shape = null, chosen = null, heard = 0, noteTimer = 0;
@@ -367,7 +369,7 @@ function changed(what, value) {
 }
 
 function show() {
-  let [title, detail, kind] = HINDRANCES[s.hindrance] || STATES[s.autonomy];
+  let [title, detail, kind] = HINDRANCES[s.hindrance] || STATES[s.autonomy === 'idle' && s.place === 'searching' ? 'searching' : s.autonomy];
   if (s.hindrance && s.autonomy === 'driving') detail += ' Hedef duruyor; araç sırası gelince gider.';
   if (s.dropped) detail += ' Son hedef, araca beş dakika sürme izni verilmediği için iptal edildi.';
   set('title', title); set('detail', detail); $('status').className = 'status ' + kind;
@@ -406,7 +408,7 @@ function show() {
 
 function log(events) {
   for (const [, when, what, value] of events) {
-    const text = what === 'autonomy' ? STATES[value][0] : value ? HINDRANCES[value][0] : 'Araç kendi sürebilir';
+    const text = what === 'place' ? PLACES[value] : what === 'autonomy' ? STATES[value][0] : value ? HINDRANCES[value][0] : 'Araç kendi sürebilir';
     const row = document.createElement('li'), time = document.createElement('time'), span = document.createElement('span');
     time.textContent = new Date(when * 1000).toLocaleTimeString('tr-TR'); span.textContent = text;
     row.append(time, span);
@@ -416,7 +418,7 @@ function log(events) {
 }
 
 /* ---- connection ---- */
-let source = null;
+let source = null, frameOf = 0;
 function connect() {
   if (source) source.close();
   source = new EventSource('/events');
@@ -429,6 +431,7 @@ function connect() {
     heard = Date.now();
     $('offline').hidden = true;
     if (s.shape) { shape = s.shape; set('name', s.name); }
+    if (s.frame !== frameOf) { frameOf = s.frame; mason.postMessage({ map: null }); reports = [s]; trail = []; pose = eye = null; choose(null); }
     if ('map' in s) readMap(s.map);
     log(s.events);
     show();
@@ -583,7 +586,7 @@ $('go').addEventListener('click', async () => {
 });
 $('stop').addEventListener('click', async () => { choose(null); if (await send({ do: 'stop' })) note('Hedef iptal edildi.'); });
 $('forget').addEventListener('click', async () => {
-  if (confirm('Harita silinsin mi? Araç şu an durduğu yerden yeni bir haritaya başlar.')) await send({ do: 'forget' });
+  if (confirm('Evin kayıtlı haritası silinsin mi? Araç şu an durduğu yerden yeni bir haritaya başlar.')) await send({ do: 'forget' });
 });
 fetch('/session').then(r => r.json()).then(a => { $('logout').hidden = !a.password; });
 $('logout').addEventListener('click', async () => {

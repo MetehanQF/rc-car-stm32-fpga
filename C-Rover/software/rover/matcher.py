@@ -17,11 +17,12 @@ class Surface:
         w = ok.astype(float)[..., None]
         mean = (nb * w).sum(1) / w.sum(1)
         q = (nb - mean[:, None]) * w
-        cov = np.einsum('nki,nkj->nij', q, q)
-        val, vec = np.linalg.eigh(cov)
-        self.normal = vec[:, :, 0]                                # across the wall
-        self.tangent = vec[:, :, 1]
-        self.is_line = (ok.sum(1) >= 3) & (val[:, 0] < 0.15 * val[:, 1])
+        xx, yy, xy = (q[..., 0] ** 2).sum(1), (q[..., 1] ** 2).sum(1), (q[..., 0] * q[..., 1]).sum(1)
+        along = 0.5 * np.arctan2(2 * xy, xx - yy)                 # of the line through each point's neighbours
+        self.tangent = np.stack([np.cos(along), np.sin(along)], -1)
+        self.normal = np.stack([-self.tangent[:, 1], self.tangent[:, 0]], -1)      # across the wall
+        middle, off = (xx + yy) / 2, np.hypot((xx - yy) / 2, xy)
+        self.is_line = (ok.sum(1) >= 3) & (middle - off < 0.15 * (middle + off))
 
 
 SIGMA = 0.06          # per-beam weight; far above the range noise because neighbouring beams share errors

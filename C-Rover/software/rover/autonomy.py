@@ -3,7 +3,7 @@ from collections import deque
 
 import numpy as np
 
-from . import controller, matcher, planner
+from . import controller, locate, matcher, planner
 from .geometry import compose, inverse, transform, wrap
 from .grid import GridMap
 from .interface import TrackCommand
@@ -25,12 +25,23 @@ HELD = 0.25                  # and getting less than this share of the way: some
 BUMP_KEPT = 180              # seconds such a place stays on the map
 BUMPS = 6                    # more than this on the way to one goal, and it gives up
 
+DOUBT, AFTER = 0.85, 5       # standing still, less than this share of a scan fits, so many scans long: was it carried off?
+SURE = 30.0                  # seconds it then stops wondering when nothing better was found: the room has changed
+TO_PROVE = 1.0               # metres to drive on a map it has just found itself on before that map is saved again
+
 DONE = ('idle', 'arrived', 'unreachable', 'stuck', 'lost')
 
 
 class Autonomy:
-    def __init__(self):
+    def __init__(self, saved=None):
         self.grid = GridMap()
+        self.saved = saved                      # the map of an earlier day, until the car has found itself on it
+        self.place = 'searching' if saved else None      # or 'found'
+        self.frame = 0                          # counts up when the coordinates change with the map
+        self._search = self._search_from = None # the search going on, and the pose it started from
+        self._tried = (-np.inf, np.full(3, np.inf))      # when and where the last one began
+        self._unproved = 0.0
+        self._doubts, self._sure_until = 0, -np.inf
         self.pose = np.zeros(3)                 # in the map frame: the start pose is the origin
         self.state = 'calibrating'
         self.goal = None
@@ -72,6 +83,7 @@ class Autonomy:
     # ------------------------------------------------------------------ goals
     def set_goal(self, x, y):
         self.goal = np.array([x, y], float)
+        self.grid.make_room(self.goal + np.array([[-1.0, -1.0], [1.0, 1.0]]))
         self.plan = None
         self._no_route = self._recoveries = 0
         self._recover_until = self._still = self._area = self._bump_at = None
@@ -152,12 +164,12 @@ class Autonomy:
         self._scans += 1
 
         pose = predicted
-        if self._surface is not None:
+        if self._surface is not None and self.state != 'lost':
             sigma = (0.03 + 0.5 * abs(self._travel), 0.03 + 0.2 * abs(self._travel), 0.02)
             pose, _, d = matcher.match(self._surface, pts, predicted, sigma)
-            rows, cols = GridMap.cells(transform(pose, pts))
-            seen = self.grid.known[rows, cols]
+            seen = self.grid.known_at(transform(pose, pts))
             self._judge(float(np.isfinite(d[seen]).mean()) if seen.sum() > 40 else 0.0)
+            self._wonder(scan.t)
             if self.match_quality > 0.5:
                 self._learn(predicted, pose)
             now = compose(pose, compose(inverse(predicted), self.pose))
@@ -170,16 +182,80 @@ class Autonomy:
 
         moved = self._mapped_at is None or np.hypot(*(pose[:2] - self._mapped_at[:2])) > 0.04 \
             or abs(wrap(pose[2] - self._mapped_at[2])) > 0.05
-        if (moved or self._scans % 4 == 0) and self.match_quality > 0.5:
+        if moved and self._mapped_at is not None and self.match_quality > 0.7:
+            self._unproved = max(0.0, self._unproved - np.hypot(*(pose[:2] - self._mapped_at[:2])))
+        if (moved or self._scans % 4 == 0) and self.match_quality > 0.5 and self.state != 'lost' and not self._doubts:
             self.grid.add_scan(transform(pose, origin), transform(pose, pts))
-            self._surface = matcher.Surface(self.grid.surface_points())
+            self._surface = matcher.Surface(self.grid.surface_points(pose, float(r.max()) + 1))
             self._mapped_at = pose
 
     def _judge(self, quality):
         self.match_quality = quality
         self._bad = self._bad + 1 if quality < 0.35 else 0
-        if self._bad >= 10 and self.state not in ('calibrating', 'idle'):
+        if self._bad >= 10 and self.state != 'calibrating':
+            if self.state != 'lost':                      # lifted and put down elsewhere, or led astray
+                self._search, self._tried = None, (-np.inf, np.full(3, np.inf))
             self.state = 'lost'
+
+    # ------------------------------------------------------------- where on the map?
+    def _wonder(self, t):
+        """Carried to another room, the car sees walls that fit here and there. It must not draw the rest onto the map: then
+        everything would fit. So while it stands still and little fits, nothing is drawn until it has looked for its place."""
+        still = abs(self._want) < 0.02 and self._cmd == (0.0, 0.0)
+        if self.saved is not None or not still or t < self._sure_until and self.match_quality > 0.5 or self.match_quality > DOUBT:
+            self._doubts = 0
+        else:
+            self._doubts += 1
+
+    def worth_saving(self):
+        """Is this the map of the house, and the car where it thinks it is?"""
+        return self.saved is None and self.state not in ('calibrating', 'lost') and self.match_quality > 0.6 and self._unproved == 0
+
+    def _find_place(self, t):
+        """On the saved map after a start, on its own when lost. A little at every
+        call: the car may be driving, and the STM32 stops it when nothing is heard for 0.3 s."""
+        lost, doubt = self.state == 'lost', self._doubts >= AFTER
+        if self._search is None:
+            if not (lost or doubt or self.saved is not None) or self._scans < 3 or not len(self.last_scan_pts):
+                return
+            since, where = self._tried
+            moved = np.hypot(*(self.pose[:2] - where[:2])) > 0.4 or abs(wrap(self.pose[2] - where[2])) > 0.8
+            if t - since < (1.0 if moved else 5.0):
+                return
+            seen = self.last_scan_pts
+            if self.saved is not None and not lost:       # what was seen since the start tells more than one look
+                seen = np.concatenate([seen, transform(inverse(self.pose), self.grid.surface_points(self.pose, 8.0))])
+            self._tried, self._search_from = (t, self.pose.copy()), self.pose.copy()
+            self._search = locate.search(self.saved or self.grid, seen, self.last_scan_pts, locate.STRANGE if self.saved else locate.GOOD)
+        try:
+            next(self._search)
+        except StopIteration as end:
+            self._search = None
+            if end.value[0] is not None:
+                there = compose(end.value[0], compose(inverse(self._search_from), self.pose))
+                if lost or self.saved is not None or np.hypot(*(there[:2] - self.pose[:2])) > 0.3 or abs(wrap(there[2] - self.pose[2])) > 0.3:
+                    return self._settle(self.saved or self.grid, there)
+            if doubt:
+                self._doubts, self._sure_until = 0, t + (SURE if self.match_quality > 0.5 else 5.0)
+
+    def _settle(self, grid, pose):
+        """This is where the car is, on this map. A goal it is on its way to stays the same place in the room."""
+        shift = compose(pose, inverse(self.pose))
+        if self.state == 'lost':
+            self.state, self.goal = 'idle', None
+        elif self.goal is not None:
+            self.goal = transform(shift, self.goal)
+            grid.make_room(self.goal + np.array([[-1.0, -1.0], [1.0, 1.0]]))
+        self._history = deque(((t, compose(shift, p)) for t, p in self._history), maxlen=60)
+        self.frame += grid is not self.grid
+        self.pose, self.grid = pose, grid
+        self._surface = matcher.Surface(grid.surface_points(pose, 9.0))
+        self.plan = self._mapped_at = self._still = self._area = self._recover_until = self._bump_at = None
+        self._retreat_from, self._next_plan, self._bad, self.match_quality = None, 0.0, 0, 1.0
+        self._push.clear()
+        self._doubts, self._unproved = 0, TO_PROVE
+        if self.saved is not None:
+            self.saved, self.place = None, 'found'
 
     def _learn(self, predicted, pose):
         """The LiDAR shows how far we really went: use it to correct the guessed speed and gyro offset."""
@@ -259,7 +335,7 @@ class Autonomy:
     def _may_retreat(self, t, since, start):
         """Still away from `start`? Only over ground that was driven on or looked at."""
         return t - since < RETREAT_TIME and np.hypot(*(self.pose[:2] - start)) < RETREAT \
-            and controller.reverse_ok(self.plan, self.pose, -0.10, self.grid.checked)
+            and controller.reverse_ok(self.plan, self.pose, -0.10, self.grid.was_checked)
 
     def _drive(self, t):
         if np.hypot(*(self.pose[:2] - (self.plan.goal if self.plan else self.goal))) < ARRIVE:
@@ -302,7 +378,7 @@ class Autonomy:
                 return
             self._retreat_from, self._retreated = None, True
         caution = float(np.clip((7 - (t - self._area[0])) / 3, 0, 1))      # full for 4 s in one place, gone after 7
-        self._cmd = controller.steer(self.plan, self.grid.checked, soon, self._cmd, clear, caution, self.limit) or (0.0, 0.0)
+        self._cmd = controller.steer(self.plan, self.grid.was_checked, soon, self._cmd, clear, caution, self.limit) or (0.0, 0.0)
 
     def may_drive(self, t):
         """Is it us who drives, and do we see where we are going?"""
@@ -310,6 +386,8 @@ class Autonomy:
         return engaged and t - min(self._heard.values()) < SENSOR_QUIET
 
     def control(self, t):
+        if self.state != 'calibrating':
+            self._find_place(t)
         if self.state == 'driving':
             if self.may_drive(t):
                 self._drive(t)

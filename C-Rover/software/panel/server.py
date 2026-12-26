@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 from rover.geometry import transform
-from rover.grid import ORIGIN, RES
+from rover.grid import RES
 from rover.params import FITTED, HALF_L, HALF_W, SENSORS, TRACK, V_MAX
 
 HERE = Path(__file__).parent
@@ -46,7 +46,7 @@ def report(car, camera, seen, name=''):
             stm32=link.state if link else None, battery=link.battery if link else None,
             ranges=[None if r is None else -1 if r == math.inf else round(r, 2) for r in (link.ranges if link else [None] * 5)],
             working={'stm32': car.hindrance() not in ('stm32_missing', 'stm32_silent'), **{n: car.working(n) for n in ('lidar', 'gyro', 'ranges')}},
-            camera=camera.state if camera else 'none',
+            place=a.place, frame=a.frame, camera=camera.state if camera else 'none',
             events=[e for e in car.events if e[0] > seen.get('event', 0)][-40:])
         if out['events']:
             seen['event'] = out['events'][-1][0]
@@ -60,8 +60,8 @@ def report(car, camera, seen, name=''):
             rows, cols = np.nonzero(cells.any(1))[0], np.nonzero(cells.any(0))[0]
             if len(rows):
                 r0, r1, c0, c1 = rows[0], rows[-1] + 1, cols[0], cols[-1] + 1
-                out['map'] = dict(w=int(c1 - c0), h=int(r1 - r0), res=RES, x=round(ORIGIN + float(c0) * RES, 3),
-                                  y=round(ORIGIN + float(r0) * RES, 3),
+                out['map'] = dict(w=int(c1 - c0), h=int(r1 - r0), res=RES, x=round((g.c0 + float(c0)) * RES, 3),
+                                  y=round((g.r0 + float(r0)) * RES, 3),
                                   cells=base64.b64encode(zlib.compress(cells[r0:r1, c0:c1].tobytes(), 5)).decode())
             else:
                 out['map'] = None
@@ -210,10 +210,7 @@ def make_handler(car, camera, access, name):
         def obey(self, asked):
             what = asked['do']
             if what == 'goal':
-                x, y = float(asked['x']), float(asked['y'])
-                if not (abs(x) < -ORIGIN - 0.5 and abs(y) < -ORIGIN - 0.5):       # also catches nan
-                    raise ValueError('outside the map')
-                car.set_goal(x, y)
+                car.set_goal(float(asked['x']), float(asked['y']))
             elif what == 'stop':
                 car.stop()
             elif what == 'forget':
