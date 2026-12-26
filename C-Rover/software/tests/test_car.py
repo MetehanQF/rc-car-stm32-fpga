@@ -187,9 +187,13 @@ class Panel(unittest.TestCase):
         return self.headers['Set-Cookie'].split(';')[0].partition('=')[2]
 
     def test_nothing_without_the_password(self):
-        for path in ('/events', '/camera', '/camera?3', '/panel.js', '/session', '/anything', '/../drive.py', '//events'):
+        for path in ('/events', '/camera', '/camera?3', '/panel.js', '/scene.js', '/session', '/anything', '/../drive.py', '//events'):
             self.assertEqual(self.ask(path)[0], 401, path)
             self.assertEqual(self.ask(path, cookie='guess')[0], 401, path)
+        for path in ('/files/', '/files/panel.js', '/files/../server.py', '/files/../../drive.py', '/files'):
+            self.assertEqual(self.ask(path)[0], 401, path)
+        self.assertEqual(self.ask('/files/rover.webp')[1][:4], b'RIFF')     # the login page's own picture and letters
+        self.assertEqual(self.headers['Content-Type'], 'image/webp')
         status, page = self.ask('/')
         self.assertIn(b'/login.js', page)
         self.assertNotIn(b'/panel.js', page)
