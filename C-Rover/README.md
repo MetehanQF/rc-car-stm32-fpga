@@ -37,15 +37,15 @@ What is done and left in each stage: [`../ROADMAP.md`](../ROADMAP.md).
 | Drive | 4 × JGB37-520 12 V 66 rpm, skid steer, one BTS7960 per side |
 | Wheels | printed: PETG rim, TPU tyre (Ø100 × 40), bead-lock ring, on Pololu 1999 hubs |
 | Power | 3S2P 18650 pack with BMS → 10 A fuse → switch; LM2596 5 V for the logic, XL4016 5.1 V for the Pi |
-| Controllers | STM32F407 Discovery (motors, sensors, safety), Raspberry Pi 5 in Waveshare Pi5 Module BOX-C boards (camera, LiDAR, mapping) |
+| Controllers | STM32F407 Discovery (motors, sensors, safety), Raspberry Pi 5 (camera, LiDAR, mapping) |
 | Emergency stop | latching mushroom button in series with both drivers' enable lines: pressing it stops the motors in hardware while the Pi keeps running |
 | Controller | printed RC-transmitter style handheld over ESP-NOW: two JH-D202X joysticks, 2.8" TFT telemetry, guarded stop, vibration; the rover stops 300 ms after the link drops ([`docs/kumanda.md`](docs/kumanda.md)) |
 
 The hull is printed in two pieces that fit a 256 mm bed (Bambu Lab P2S). Splice
 plates on the rear piece reach into the front piece and every joint screw goes
-in from outside. The battery drops in from below through a hatch; the Pi kit
-sits in a tray held by a few screws, so the same Pi can go back to its other
-job without touching its system.
+in from outside. The battery drops in from below through a hatch; the
+Raspberry Pi 5 clicks into a holder with a latch, so the same Pi can go back to
+its other job without touching a screw.
 
 ![Front left](mechanical/gorseller/1_on_sol.png)
 

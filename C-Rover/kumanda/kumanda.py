@@ -15,9 +15,9 @@ marked !! come from shop listings rather than a drawing; check them on the real 
 Three main printed pieces, each flat on the bed with no supports except inside the grip domes:
 the front shell (face down), the back plate (outside down) and the two grips (base down).
 """
+import glob
 import math
 import os
-import shutil
 import sys
 
 import cadquery as cq
@@ -482,20 +482,21 @@ MATERIAL = {"isik": "PETG (dogal / seffaf)"}
 def orient(name, wp):
     """Turns a part the way it sits on the bed: the face, the outside of the plate, the grip base,
     the cap tops and the knob top go down."""
-    if name in ("on_kabuk", "isik_difuzoru") or name.startswith("enkoder"):
+    if name == "on_kabuk" or name.startswith("enkoder"):          # the diffuser stays as is: its flange goes down
         wp = wp.rotate((0, 0, 0), (1, 0, 0), 180)
     elif name.startswith("tutamak"):
         wp = wp.rotate((0, 0, 0), (1, 0, 0), 180)
     bb = wp.val().BoundingBox()
-    return wp.translate((-(bb.xmin + bb.xmax) / 2, -(bb.ymin + bb.ymax) / 2, -bb.zmin))
+    z0 = min(v.z for v in wp.val().tessellate(0.03, 0.1)[0])       # the box around the splines is up to 0.2 too deep
+    return wp.translate((-(bb.xmin + bb.xmax) / 2, -(bb.ymin + bb.ymax) / 2, -z0))
 
 
 def export_print(printed):
-    if os.path.isdir(PRINT):
-        shutil.rmtree(PRINT)
+    for old in glob.glob(os.path.join(PRINT, "*", "*.stl")):       # only our own output: Bambu projects (.3mf) stay
+        os.remove(old)
     rows = []
     for folder, names in PRINT_ORDER:
-        os.makedirs(os.path.join(PRINT, folder))
+        os.makedirs(os.path.join(PRINT, folder), exist_ok=True)
         for name in names:
             wp = orient(name, printed[name])
             cq.exporters.export(wp, os.path.join(PRINT, folder, f"{name}.stl"), tolerance=0.03, angularTolerance=0.1)
@@ -521,7 +522,6 @@ EXPLODE = {
 
 
 def render_all():
-    import glob
     import vtk
 
     def rgb(h):
