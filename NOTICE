@@ -35,6 +35,42 @@ Copyright: STMicroelectronics
 Licence:   see A-STM32/firmware/stm32/Drivers/CMSIS/Device/ST/STM32F4xx/LICENSE.txt
 
 
+The rover's firmware adds one more part of the same HAL release (1.8.5):
+Path:      C-Rover/firmware/stm32/vendor/
+Source:    https://github.com/STMicroelectronics/stm32f4xx-hal-driver
+Licence:   BSD-3-Clause. Redistributed unmodified.
+
+
+3b. STMicroelectronics VL53L1X Ultra Lite Driver, configuration table
+----------------------------------------------------------------------
+Path:      C-Rover/firmware/stm32/logic/sensing.c, the tables `tof_defaults`
+           and `tuning` only
+Copyright: (c) 2018 STMicroelectronics
+Licence:   BSD-3-Clause:
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+  1. Redistributions of source code must retain the above copyright notice,
+     this list of conditions and the following disclaimer.
+  2. Redistributions in binary form must reproduce the above copyright notice,
+     this list of conditions and the following disclaimer in the documentation
+     and/or other materials provided with the distribution.
+  3. Neither the name of STMicroelectronics nor the names of its contributors
+     may be used to endorse or promote products derived from this software
+     without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
 4. STM32CubeMX generated application scaffolding
 -------------------------------------------------
 Path:      A-STM32/firmware/stm32/Core/          (partially)
@@ -53,6 +89,15 @@ The application logic written for this project sits between the
 
 markers, which STM32CubeMX preserves across regeneration. Only those sections
 are covered by the MIT licence in LICENSE.
+
+
+5. Inter and Space Grotesk typefaces
+------------------------------------
+Path:      C-Rover/software/panel/files/*.woff2
+Copyright: The Inter Project Authors; The Space Grotesk Project Authors
+Licence:   SIL Open Font License 1.1, see C-Rover/software/panel/files/OFL.txt
+Source:    https://github.com/rsms/inter
+           https://github.com/floriankarsten/space-grotesk
 
 
 Trademarks

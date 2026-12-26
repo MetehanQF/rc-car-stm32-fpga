@@ -80,6 +80,13 @@ TOF_Z = BUMP_Z0 + 23                          # 70 above the ground
 TOF_TILT = 6.0                                # looks slightly up so the 27 deg cone stays off the floor
 TOF_WALL = 7.5                                # printed wall in front of the chip; a cone-shaped window opens through it
 TOF_HOLE_V, TOF_HOLE_W = 3.3, 6.35            # M2 holes from the chip: sideways, up/down
+# Second pair, for the floor beside the front corners that the three above miss (the LiDAR looks over anything
+# lower than 256 mm). They sit in small pods between the bumper screws at y = 60 and 85, below the lamps.
+# 45 deg is the widest clear view: at 50 the cone brushes the fender's front tip, at 60 it looks right at it.
+TOF_SIDE = (45.0, 13.0, 74.0, BUMP_Z0 + 19)   # look angle, chip in front of the hull end, |y|, z
+TOF_SIDE_WALL = 4.5                           # wall in front of the chip
+TOF_VIEW = 13.5                               # half of the 27 deg cone, kept clear of the whole vehicle
+POD_Z1, POD_ROOF = BUMP_Z0 + 31, 2.2          # top of the pods (the lamp holes start 2.4 above), roof thickness
 # Pololu QTR-8RC (drawing irs02a): 74.9 x 12.7 board, sensors along one long edge, header strip and
 # M2 holes along the other; the two end holes are 69.85 apart
 QTR = (74.93, 12.7, 1.6)
@@ -416,15 +423,22 @@ def bumper(front=True):
     pts = [(x0, -HULL_W / 2), (x0 + s * 10, -HULL_W / 2), (x0 + s * BUMP_D * 0.85, -55), (x0 + s * BUMP_D, 0),
            (x0 + s * BUMP_D * 0.85, 55), (x0 + s * 10, HULL_W / 2), (x0, HULL_W / 2)]
     outer = cq.Workplane("XY", origin=(0, 0, BUMP_Z0)).polyline(pts).close().extrude(BUMP_Z1 - BUMP_Z0)
-    b = outer.cut(cq.Workplane("XY", origin=(0, 0, BUMP_Z0 + 3)).polyline(
+    cavity = cq.Workplane("XY", origin=(0, 0, BUMP_Z0 + 3)).polyline(
         [(x0 - s, -HULL_W / 2 + 4), (x0 + s * 6, -HULL_W / 2 + 4), (x0 + s * (BUMP_D * 0.85 - 4), -52),
          (x0 + s * (BUMP_D - 4), 0), (x0 + s * (BUMP_D * 0.85 - 4), 52), (x0 + s * 6, HULL_W / 2 - 4),
-         (x0 - s, HULL_W / 2 - 4)]).close().extrude(BUMP_Z1 - BUMP_Z0 - 6))
+         (x0 - s, HULL_W / 2 - 4)]).close().extrude(BUMP_Z1 - BUMP_Z0 - 6)
+    b = outer.cut(cavity)
     if front:
         for a, y in TOF:
             seat, cone, bosses, pilots = tof_seat()
             b = b.union(tof_place(seat, a, y).intersect(outer)).cut(tof_place(cone, a, y))
             b = b.union(tof_place(bosses, a, y)).cut(tof_place(pilots, a, y))
+        for sy in (1, -1):
+            pod, hollow = tof_pod(sy)
+            seat, cone, bosses, pilots = tof_seat()
+            b = b.union(pod.cut(cavity)).cut(hollow)              # no shelf inside: the LEDs go in above it
+            b = b.union(tof_side_place(seat, sy).intersect(outer.union(pod))).cut(tof_side_place(cone, sy))
+            b = b.union(tof_side_place(bosses, sy)).cut(tof_side_place(pilots, sy))
         b = b.cut(box(8, 20, 10, x0 + 10, 0, BUMP_Z0 - 2))                # line sensor cable up into the bumper
     else:
         b = b.cut(box(30, 40, 22, x0 - 10, 0, BUMP_Z0 + 6))           # XT60 / charge access
@@ -473,6 +487,45 @@ def tof_place(wp, a, y):
         wp = wp.rotate((0, 0, 0), (1, 0, 0), 180)
     wp = wp.rotate((0, 0, 0), (0, 1, 0), -TOF_TILT).rotate((0, 0, 0), (0, 0, 1), a)
     return wp.translate((x_face - TOF_WALL * d[0], y - TOF_WALL * d[1], TOF_Z - TOF_WALL * d[2]))
+
+
+def tof_side_place(wp, sy):
+    """Moves a shape from the sensor's frame to the left (sy = 1) or right corner sensor."""
+    a, dx, y, z = TOF_SIDE
+    if sy < 0:
+        wp = wp.rotate((0, 0, 0), (1, 0, 0), 180)
+    wp = wp.rotate((0, 0, 0), (0, 1, 0), -TOF_TILT).rotate((0, 0, 0), (0, 0, 1), sy * a)
+    return wp.translate((HULL_L / 2 + dx, sy * y, z))
+
+
+def tof_pod(sy):
+    """Corner sensor housing: the solid added to the bumper, and the hollow behind the sensor that opens
+    into the bumper, so the board goes in from the back like the others."""
+    a, dx, y, _ = TOF_SIDE
+    c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+
+    def at(u, v):                                       # u = looking direction, v = along the pod's face
+        return dx + u * c - v * s, y + u * s + v * c
+
+    def prism(pts, z0, z1):
+        return cq.Workplane("XY", origin=(HULL_L / 2, 0, z0)).polyline([(px, sy * py) for px, py in pts]).close() \
+            .extrude(z1 - z0)
+
+    y0 = 63.3                                           # leaves the screw head at y = 60 its flat face
+    solid = prism([(0, y0), (bump_face(y0), y0), at(TOF_SIDE_WALL, -9.2), at(TOF_SIDE_WALL, 5), (0, 80.7)],
+                  BUMP_Z0, POD_Z1)
+    hollow = prism([(-1, 60), (bump_face(60, inner=True), 60), at(0, -8), at(0, 6.6), (-1, at(0, 6.6)[1])],
+                   BUMP_Z0 + 3, POD_Z1 - POD_ROOF)
+    return solid, hollow
+
+
+def tof_views():
+    """What each sensor looks through, from its chip to 200 mm out."""
+    view = cq.Workplane("XY").add(cq.Solid.makeCone(1.5, 1.5 + 200 * math.tan(math.radians(TOF_VIEW)), 200,
+                                                    cq.Vector(0, 0, 0), cq.Vector(1, 0, 0)))
+    views = {n: tof_place(view, a, y) for (a, y), n in zip(TOF, ("sag", "orta", "sol"))}
+    views.update(kose_sol=tof_side_place(view, 1), kose_sag=tof_side_place(view, -1))
+    return views
 
 
 def tof_seat():
@@ -812,6 +865,7 @@ def electronics():
     }
     for (a, y), n in zip(TOF, ("sag", "orta", "sol")):
         parts[f"tof_{n}"] = tof_place(tof_board(), a, y)
+    parts["tof_kose_sol"], parts["tof_kose_sag"] = tof_side_place(tof_board(), 1), tof_side_place(tof_board(), -1)
     return parts
 
 
@@ -877,6 +931,12 @@ def build():
             clashes.append((a, b, round(v)))
     for c in clashes:
         print("CAKISMA", c)
+    for n, view in tof_views().items():       # a sensor that sees its own vehicle always reports an obstacle
+        for part, wp in {**printed, "qtr8rc": other["qtr8rc"]}.items():
+            common = view.intersect(wp)
+            v = common.val().Volume() if common.vals() else 0
+            if v > 0.5:
+                print("GORUS KAPALI", (f"tof_{n}", part, round(v, 1)))
 
     report = []
     for name, wp in printed.items():

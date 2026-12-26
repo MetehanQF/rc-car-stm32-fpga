@@ -9,7 +9,8 @@ motoru ve buzzer var. Tutamakların her birinde bir 18650 pil duruyor.
 Model: [`kumanda/kumanda.py`](../kumanda/kumanda.py). Baskı dosyaları
 `kumanda/baski/`, görseller `kumanda/gorseller/` klasöründe.
 
-Durum: tasarım. Parçalar alınmadı, hiçbir şey basılmadı, yazılım yazılmadı.
+Durum: tasarım. Parçalar alınmadı, hiçbir şey basılmadı. Yazılım yazıldı ve bilgisayarda sınandı
+([`firmware/controller`](../firmware/controller/)), kartta denenmedi.
 Ekranın ölçüleri üreticinin çiziminden (LCDWIKI MSP2807_Size), ESP32-S3
 kartınınki Espressif'in çiziminden alındı. Joystick'in panel deliği, vida
 aralığı ve gövde ölçüsü satıcı sayfalarından. `kumanda.py`'de `!!` ile
@@ -100,23 +101,64 @@ araç için kabul edilemez. FPGA sürümündeki gibi davranılacak, birkaç ekle
   satır olarak iletir:
   `K,<sıra>,<sol_x>,<sol_y>,<sağ_x>,<sağ_y>,<anahtarlar>,<tuşlar>*<crc>\n`.
   Karışım (araba / tank) ve hız sınırı STM32'de yapılır, FPGA sürümündeki
-  `diff_mixer` gibi.
+  `diff_mixer` gibi. Satırların tam biçimi aşağıda.
 - **Rover → kumanda (10 Hz):** batarya gerilimi, durum (MANUEL / YARDIMLI /
-  OTONOM / DURDU / BAĞLANTI YOK / ACİL STOP), üç ToF mesafesi, yön (IMU), Pi
-  bağlı mı, sinyal gücü.
-- Eski `x,y` satırı yeni STM32 yazılımında kaldırılacak.
+  OTONOM / DURDU / BAĞLANTI YOK / ACİL STOP), beş ToF mesafesi, Pi bağlı mı.
+  Sinyal gücünü kumanda kendi ölçer.
+- **Eşleştirme yok:** iki taraf da sabit bir adres kullanır ve paketleri ortak
+  `RADIO_KEY` ile şifreler. Anahtar iki taraftaki `config.h`'ye elle yazılır.
+- Eski `x,y` satırı yeni STM32 yazılımında yok.
+
+### STM32'nin seri satırları
+
+Yazılım: [`firmware/stm32`](../firmware/stm32/). Bütün satırlar `<harf>,<sayılar>*<crc>\n` biçiminde, 115200
+baud. CRC-16/CCITT-FALSE, `*`'dan önceki her karakter üzerinden, dört büyük onaltılık hane. Bir alanı eksik,
+fazla ya da sınır dışı olan satır tümüyle atılır.
+
+| Satır | Yön | Alanlar |
+|---|---|---|
+| `K` | kumanda (ESP32) → STM32 | sıra, sol_x, sol_y, sağ_x, sağ_y (−1000…1000; sağ ve yukarı artı), anahtarlar, tuşlar |
+| `T` | telefon sayfası (ESP32) → STM32 | sıra, gaz, direksiyon (−1000…1000), hız (0–2) |
+| `P` | Raspberry Pi → STM32 | sıra, sol, sağ (−1000…1000, tam hızın binde biri) |
+| `S` | STM32 → ESP32 ve Pi, 10 Hz | sıra, durum, sol, sağ, Pi bağlı mı (0/1), kumandanın hız sınırı (300, 600, 1000), batarya (mV; 0 = ölçülmüyor) |
+| `D` | STM32 → Pi (20 Hz) ve ESP32 (10 Hz) | sıra, sonra sağdan sola beş mesafe (mm): −45°, −30°, 0°, 30°, 45°. 9999 = menzilde (yaklaşık 1,3 m) bir şey yok, **−1 = sensör çalışmıyor** |
+| `G` | STM32 → Pi, 50 Hz | sıra, dönüş hızı (binde bir rad/s, sola artı). Jiroskop susarsa satır da kesilir |
+
+- **Anahtarlar:** bit 0–1 HIZ (0 yavaş, 1 orta, 2 hızlı), 2 FAR, 3–4 MOD (0 MANUEL, 1 YARDIMLI, 2 OTONOM),
+  5 TANK, 6 OTONOM anahtarı, 7 STOP.
+- **Tuşlar:** bit 0 sol sinyal, 1 dörtlü, 2 korna, 3 sağ sinyal. (Lambalar gelene kadar kullanılmıyor.)
+- **Durum:** 0 bekliyor (çubukları bırak), 1 MANUEL, 2 YARDIMLI, 3 OTONOM, 4 telefon, 5 DURDU,
+  6 BAĞLANTI YOK, 7 ACİL STOP.
+- **Köprü bir satırı yalnızca bir kez iletir.** Aynı sıra numarası ikinci kez gelirse sayılmaz.
+
+Yazarken netleştirilen kurallar (yukarıda açık kalan yerlerde güvenli taraf seçildi):
+
+- **Kumanda kapanıp açılırsa** sıra numarası sıfırdan başlar. Bağlantı kopuk sayıldıktan sonra yeni numara
+  kabul edilir, ama ilk paket sadece başlangıcı belirler; ikincisi ondan ileri olmalıdır.
+- **STOP ve acil stop bırakılınca** da çubuklar 0,5 saniye ortada durmalı. "Ortada" ±60 demek (binde).
+- **Otonomi, OTONOM anahtarı açıldığı anda** her şey hazırsa başlar: MOD = OTONOM, kilit yok, Pi komut
+  gönderiyor. Biri eksikse anahtar kapatılıp yeniden açılmalı.
+- **Pi susarsa** (300 ms) araç durur ve otonomi bırakılır. Pi geri gelse de kendiliğinden sürmez.
+- **HIZ anahtarı otonomide üst sınırdır:** Pi'nin komutu sınırı aşarsa iki taraf aynı oranda küçülür.
+- **YARDIMLI modda** ileri bakan üç sensör (−30°, 0°, 30°) sayılır. Biri bile çalışmıyorsa araç ileri gitmez; olmayan
+  korumayı varmış gibi göstermez.
+- **Cevap vermeyen sensör** kapatılıp yeniden başlatılır, saniyede bir, düzelene kadar. Bu sırada sürüş kararları
+  beklemez; ölçüsü "engel yok" değil "bilinmiyor" sayılır.
+- **Telefon,** kumanda hiç açılmamışken de kullanılabilir, ama önce onun da 0,5 saniye bırakılması gerekir.
+  Kumandadan STOP'a basılıp kumanda kapatıldıysa telefon sürmez; durum 6 değil 5 (DURDU) olur ki telefon nedenini
+  gösterebilsin.
 
 ## Ekran, ışık, titreşim, ses
 
 Ekranda (240 × 320, yatay):
 
 - **Üst şerit:** mod, iki pil (rover ve kumanda), sinyal gücü.
-- **Orta:** üç ToF sensörünün radar görünümü. Aracın önünde üç dilim var;
-  her biri yeşilden kırmızıya renk değiştiriyor ve üstünde santimetre yazıyor.
-  Ortada pusula (IMU varsa).
+- **Orta:** beş ToF sensörünün radar görünümü. Aracın önünde beş dilim var;
+  her biri yeşilden kırmızıya renk değiştiriyor ve santimetre yazıyor. Araç
+  sürülemiyorsa burada nedeni ve ne yapılacağı yazar.
 - **Alt şerit:** hız seviyesi, karışım (araba / tank), lambalar.
 - **Menü (düğmeye basınca):** çubuk kalibrasyonu, ekran parlaklığı, titreşim
-  açık/kapalı, ses açık/kapalı, eşleştirme.
+  açık/kapalı, ses açık/kapalı.
 
 | Olay | Işık çubuğu | Titreşim | Buzzer |
 |---|---|---|---|

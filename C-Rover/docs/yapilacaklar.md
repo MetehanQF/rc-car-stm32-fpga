@@ -35,6 +35,9 @@ düzeltilecek ya da kontrol edilecek.
 - [x] Acil stop Gwest A5-01ZS oldu (22 mm, 40 mm mantar, kalıcı, çevirerek açılır, 1NC): kapakta 22,5 mm delik, x = -122
 - [ ] Gwest gelince kontak bloğunun ölçüsünü kontrol et (modelde Ø30 × 45 mm ayrıldı)
 - [x] Ön tampon: 3 VL53L1X yuvası (-30°, 0°, 30°), 2 × M2 vida, 6° yukarı eğik, konik pencere; boş ±60° delikleri kaldırıldı
+- [x] Ön tampon: köşelere 2 VL53L1X yuvası daha (±45°, yerden 66 mm). LiDAR 256 mm'den alçak engelleri, öndeki üç sensör de burnun yanını görmüyor; araç dönerken köşesini alçak bir engele sürtebiliyordu. Simülasyonda bu durumda 60 denemenin 14'ünde temas vardı, köşe sensörleriyle 0. Yuvalar y = 60 ve 85 vidalarının arasında, lambaların altında; tamponun dış ölçüsü, vidaları ve gövde değişmedi. Açı ±60° değil, çünkü orada koni çamurluğa çarpıyor; ±50°'de de ucuna değiyor
+- [x] rover.py artık her mesafe sensörünün görüş konisini araçla karşılaştırıyor; kapanan varsa GORUS KAPALI yazar
+- [ ] Köşe yuvası: baskıdan sonra kartı dene (kartla tavan arasında yaklaşık 1 mm var); vidalara arkadan, 45° açıyla ince tornavidayla ulaşılır
 - [x] Lamba yuvaları (prototip 03 için şimdiden): tamponlardaki 22 × 8 mm'lik boş yarıklar yerine her köşede 4 × Ø5,2 mm LED deliği (y = 58, 66, 74, 82; yerden 83 mm). 5 mm LED içeriden itilir, flanşı duvarda durur, kubbesi ~2 mm dışarı çıkar; gevşekse bir damla sıcak tutkal. Dıştan içe ön: sarı sinyal, beyaz, beyaz, 850 nm IR; arka: sarı sinyal, kırmızı, kırmızı, beyaz geri vites. Bağlantıları prototip 03'te ([prototip-03-plani.md](prototip-03-plani.md))
 - [x] Ön tampon vidaları 4 tane oldu (y = ±60, ±85); ortadaki vida orta sensörün içinden geçiyordu. Arkadaki orta vida da XT60 deliğine denk geliyordu, o da kaldırıldı
 - [x] Gövdenin ön duvarında sensör kabloları için delik (tamponun arkasında, görünmez)
@@ -93,7 +96,7 @@ Ayarlar: 3 duvar, %15 gyroid. Destek gereken parçalar: arka gövde (taban bindi
 ## Alınacaklar
 
 Elde var: TPU, KCD2 anahtar, dişi-dişi jumper, M2 ve M3 vidalar, kablolu XT60, 16 AWG kablo, Pi 5 kamera kablosu, 10 kΩ direnç.
-Sepette: 2 motor, PL-1999, 3 × VL53L1X, GY-87, QTR-8RC, XL4016.
+Sepette: 2 motor, PL-1999, 3 × VL53L1X (köşe yuvaları için 2 tane daha eklenecek), GY-87, QTR-8RC, XL4016.
 
 Fiyatlar repoda tutulmuyor: hardware/fiyatlar.csv'de, sadece bu bilgisayarda (BOM_fiyatli.xlsx ondan yazılır).
 
@@ -107,7 +110,18 @@ Fiyatlar repoda tutulmuyor: hardware/fiyatlar.csv'de, sadece bu bilgisayarda (BO
 - [ ] Pi kitini tepsiye bağla: boştaki M3 deliklerinden tepsinin taban çerçevesine işaretle, 2,5 mm del, M3 vidala. Delik çerçeveye denk gelmezse kablo bağı ya da cırt bant uçlardaki halkalardan geçer
 - [ ] Pi kiti gücü: XL4016'yı 5,1 V'a ayarla, iki teli kapakta kitin hemen arkasındaki delikten çıkarıp kitin arka kenarındaki vidalı klemense bağla (USB-C kablosu gerekmez; tepsinin arka duvarı orada açık). Güç kaynağı USB-PD konuşmadığı için /boot/firmware/config.txt'ye usb_max_current_enable=1 ekle, yoksa Pi USB portlarının akımını kısar (LiDAR USB'den beslenir)
 - [ ] Acil stop bağlantısı: küçük buton motor akımını taşıyamaz. NC kontağı iki BTS7960'ın R_EN ve L_EN hattına seri bağla (5 V → buton → EN'ler, EN'lerden GND'ye 10 kΩ). Basınca iki sürücü de anında durur; STM32 aynı hattı bir girişten okur
-- [ ] STM32 yazılımı: [kumanda.md](kumanda.md)'deki öncelik sırası ve bağlantı bekçisi (300 ms'de dur, dörtlüler, çubuklar ortaya gelmeden kalkma yok). Eski sürüm bağlantı kopunca son komutu uyguluyordu; rover'ı ilk sürmeden önce bu yapılmalı
+- [ ] Masa denemesi: STM32, ESP32, sürücüler ve iki motorla, gövdeyi beklemeden. Adımlar [masa-denemesi.md](masa-denemesi.md)'de
+- [ ] STM32 yazılımı: yazıldı ([`firmware/stm32`](../firmware/stm32/)), kartta denenmedi. [kumanda.md](kumanda.md)'deki öncelik sırası ve bağlantı bekçisi (300 ms'de dur, çubuklar ortaya gelmeden kalkma yok); dörtlüler lambalarla gelecek. İlk deneme adımları README'sinde. Eski sürüm bağlantı kopunca son komutu uyguluyordu; rover'ı ilk sürmeden önce bu yapılmalı
+- [ ] ESP32 radyo köprüsü: telefon sayfası yazıldı ([`firmware/esp32`](../firmware/esp32/)), `T` satırını gönderiyor; kartta ve gerçek Wi-Fi'da denenmedi. İlk deneme adımları README'sinde
+- [ ] Kumanda yazılımı: yazıldı ([`firmware/controller`](../firmware/controller/)), köprüdeki alıcısıyla (`K` satırı, ESP-NOW) birlikte bilgisayarda denendi. Parçalar gelince: iki `config.h`'ye aynı `RADIO_KEY`, sonra çubuk ayarı
+- [ ] Pi ↔ STM32 seri bağlantısı: Pi tarafı yazıldı ([`software`](../software/)) ve simülatörde gerçek STM32 programıyla denendi; kabloyla denenmedi. Adımlar [`firmware/stm32`](../firmware/stm32/README.md) README'sinde. Otonomi yalnız kumanda açıkken sürer, yani kumanda bitmeden araçta tam denenemez
+- [ ] Sensör okuma: yazıldı (jiroskop, beş ToF, batarya; STM32'den Pi'ye `G` ve `D` satırları) ve sahte sensörlerle denendi; gerçek sensörle denenmedi. Bağlantılar ve deneme adımları [`firmware/stm32`](../firmware/stm32/README.md) README'sinde
+- [ ] Pi programı (LiDAR, otonomi, kontrol paneli): yazıldı, sanal araçta denendi. Araçta deneme adımları [`software`](../software/README.md) README'sinde. Panel dışarıya açılacaksa önce parola ver
+- [ ] Evin haritası: büyür, kaydedilir, araç açılışta yerini bulur; yalnız simülatörde denendi. Gerçek evde bakılacaklar: kapı eşikleri, cam ve ayna, uzun koridorda kayma
+- [ ] Araç kartı: Pi 5 evde sunucu, microSD kart takılınca rover. Kurulum ve denetim betikleri yazıldı, boş bir Debian 13'te denendi; gerçek kartta denenmedi. Adımlar [`arac-karti.md`](arac-karti.md)'de
+- [ ] Batarya ölçümü için bölücü: artı uçtan (anahtardan sonra) PC1'e 4 × 10 kΩ, PC1'den GND'ye 1 × 10 kΩ
+- [ ] STM32 ile sürücüler arasındaki dört PWM hattına GND'ye 10 kΩ koy: STM32 açılırken ve sıfırlanırken pinleri boşta kalıyor
+- [ ] EN hattını STM32'nin PD1 pinine bağla (acil stop okuması)
 - [ ] Kumanda: ekran ve S3 ölçüleri çizimlerden alındı. Joystick gelince panelin altındaki derinliğini ölç (36 mm'yi geçmemeli) ve vida karesinin 32,5 mm olduğunu doğrula; sonra ön kabuğu bas
 - [ ] Sensörlerin pinlerini lehimle: VL53L1X ve QTR-8RC başlıksız gelir; tamponun içinde yer dar, kabloları doğrudan karta lehimle
 - [ ] Enkoderli JGB37 60 rpm için Direnc.net stok takibi (3. aşama)

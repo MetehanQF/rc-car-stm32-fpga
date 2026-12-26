@@ -1,0 +1,17 @@
+# The rover's program as a service. setup.sh puts it into /etc/systemd/system/ with the right user and folder.
+# What it says: journalctl -u rover -f
+[Unit]
+Description=Rover autonomy and control panel
+After=network.target
+
+[Service]
+User=KULLANICI
+SupplementaryGroups=dialout video
+WorkingDirectory=/home/KULLANICI/rc-car-stm32-fpga/C-Rover/software
+ExecStart=/usr/bin/python3 drive.py --stm32 /dev/ttyAMA0 --lidar /dev/lidar --name "Gerçek araç"
+Restart=always
+RestartSec=2
+Nice=-5
+
+[Install]
+WantedBy=multi-user.target

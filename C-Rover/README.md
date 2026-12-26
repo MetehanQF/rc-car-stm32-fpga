@@ -5,10 +5,11 @@ Prototype 02: a new, larger vehicle that grows from the RC car in
 real-time controller; a Raspberry Pi 5 is added on top for the camera, the
 LiDAR and mapping.
 
-**Current status: design complete, first hull printed and tested.** The test
-print confirmed the motor mounts and the battery bay; the hull joint and the
-driver mounts were redesigned from what it showed. Parts are being bought;
-wheels, bumpers and the upper body are not printed yet.
+**Current status: design complete, first hull printed and tested, software
+written and tested in simulation only.** The test print confirmed the motor
+mounts and the battery bay; the hull joint and the driver mounts were
+redesigned from what it showed. Parts are being bought; wheels, bumpers and the
+upper body are not printed yet. No part of the software has run on the car.
 
 ---
 
@@ -19,7 +20,7 @@ Autonomy is added one stage at a time, each on a working car.
 | Stage | Adds | Sensors | Status |
 |---|---|---|---|
 | 1 — chassis | four-wheel skid steer, power, emergency stop | — | 🛠 hull test-printed, parts arriving |
-| 2 — obstacle avoidance | stops and steers around obstacles ahead | 3 × VL53L1X time-of-flight | 📐 mounts drawn |
+| 2 — obstacle avoidance | stops and steers around obstacles ahead | 5 × VL53L1X time-of-flight | 📐 mounts drawn |
 | 3 — heading | holds a heading without wheel encoders | GY-87 (MPU6050 + HMC5883L) | 📐 mount drawn |
 | 4 — line and lane following | follows a line close up, a lane further ahead | QTR-8RC, Camera Module 3 NoIR | 📐 mounts drawn, camera and Pi on hand |
 | 5 — mapping | 2D map and navigation | RPLIDAR C1 | 📐 mast drawn, LiDAR ordered |
@@ -64,6 +65,11 @@ mechanical/      parametric CAD (CadQuery) and its outputs
 kumanda/         the handheld controller: kumanda.py (parametric CAD, clash and bed checks, renders),
                  baski/ print-ready STLs, gorseller/ views, cikti/kumanda_montaj.step
 hardware/        BOM.xlsx and bom.py, which writes it (rover and controller)
+software/        the Raspberry Pi's program: mapping, navigation, control panel; and a virtual car to try it on
+firmware/stm32/  motor control, command priority, link watchdog, gyro and distance sensors
+firmware/esp32/  radio bridge: the phone page, and the receiver for the handheld controller
+firmware/controller/  the handheld controller
+                 (software and firmware are tested on a PC only, none of it on the car yet)
 docs/            requirements, the build checklist, the prototype 03 plan and the controller (in Turkish)
 ```
 

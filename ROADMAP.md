@@ -2,18 +2,18 @@
 
 Written down rather than kept as empty directories, so the repository shows
 what exists instead of implying capabilities that do not. Status as of
-20 December 2026.
+26 December 2026.
 
 | | Step | Status |
 |---|---|---|
 | 01 A | STM32 car | ✅ done |
 | 01 B | FPGA car | ✅ done |
 | 02 · 1 | Rover chassis: hull, power, emergency stop | 🛠 designed, hull test-printed, parts arriving |
-| 02 · 2 | Obstacle avoidance | 📐 mounts drawn, sensors in the basket |
-| 02 · 3 | Heading | 📐 mount drawn, IMU in the basket |
+| 02 · 2 | Obstacle avoidance | 📐 mounts drawn, sensors in the basket, software simulated |
+| 02 · 3 | Heading | 📐 mount drawn, IMU in the basket, software simulated |
 | 02 · 4 | Line and lane following | 📐 mounts drawn, camera and Pi on hand, line sensor in the basket |
-| 02 · 5 | Mapping | 📐 mast drawn, LiDAR ordered |
-| 02 · K | Handheld controller | 📐 designed, nothing bought or printed |
+| 02 · 5 | Mapping | 📐 mast drawn, LiDAR ordered, software simulated |
+| 02 · K | Handheld controller | 📐 designed, firmware simulated, nothing bought or printed |
 | 03 | Payload modules | 📝 plan on paper only |
 
 ✅ done · 🛠 being built · 📐 designed, not built · 📝 written down only
@@ -62,16 +62,21 @@ emergency stop that cuts both drivers in hardware.
 - [ ] Print the second hull, wheels, bumpers, fenders, lid and cabin
 - [ ] STM32 firmware for the rover: a 300 ms link watchdog and command
   priority. Version A kept the last command when the link dropped; that has
-  to change before the rover is first driven
+  to change before the rover is first driven. Written and tested on a PC and in
+  QEMU ([`C-Rover/firmware/stm32`](C-Rover/firmware/stm32/)), not yet on the board
+- [ ] ESP32 bridge and phone page for the new firmware. Written and tested on a
+  PC against the STM32 logic and in a browser
+  ([`C-Rover/firmware/esp32`](C-Rover/firmware/esp32/)), not yet on the board
 - [ ] Wire it, then measure the motor torque against what turning in place needs
 
 ### Stage 2 — obstacle avoidance 📐
 
-Stops and steers around obstacles ahead with 3 × VL53L1X time-of-flight
-sensors in the front bumper (−30°, 0°, 30°).
+Stops and steers around obstacles ahead with 5 × VL53L1X time-of-flight
+sensors in the front bumper (−45°, −30°, 0°, 30°, 45°).
 
 - [x] Sensor slots in the bumper, cable path into the hull
-- [ ] Sensors (in the basket), avoidance logic on the STM32
+- [ ] Sensors (three in the basket, two more needed). Reading them on the STM32 and stopping in assisted mode is
+  written and tested on a PC with model sensors, not yet with real ones
 
 ### Stage 3 — heading 📐
 
@@ -79,7 +84,8 @@ Holds a heading without wheel encoders, with a GY-87 (MPU6050 + HMC5883L)
 on the lid.
 
 - [x] IMU holder
-- [ ] IMU (in the basket), heading hold on the STM32
+- [ ] IMU (in the basket). The STM32 reads its gyro and passes it on; the Pi holds the heading while it drives.
+  Tested in simulation only
 - [ ] Encoder motors (JGB37 60 rpm) once in stock, for odometry
 
 ### Stage 4 — line and lane following 📐
@@ -97,7 +103,9 @@ further ahead with a Camera Module 3 NoIR on the Raspberry Pi 5.
 A 2D map and navigation with an RPLIDAR C1 on a mast above the cabin.
 
 - [x] LiDAR mast and roof rack
-- [ ] LiDAR (ordered), mapping and navigation on the Pi
+- [ ] LiDAR (ordered)
+- [ ] Mapping, navigation and a web control panel on the Pi: written ([`C-Rover/software`](C-Rover/software/)) and
+  tested with a virtual car that runs the STM32's real program, not yet on the car
 
 ### Handheld controller 📐
 
@@ -107,7 +115,9 @@ after the link drops. See [`C-Rover/docs/kumanda.md`](C-Rover/docs/kumanda.md)
 (in Turkish).
 
 - [x] Parametric CAD, print-ready parts, BOM
-- [ ] Parts, print, firmware
+- [ ] Parts, print
+- [ ] Firmware: written ([`C-Rover/firmware/controller`](C-Rover/firmware/controller/)) and tested on a PC together
+  with the bridge and the STM32's program, not yet on a board
 
 The full build checklist, in print order: [`C-Rover/docs/yapilacaklar.md`](C-Rover/docs/yapilacaklar.md)
 (in Turkish).
