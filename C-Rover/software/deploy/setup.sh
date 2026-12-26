@@ -41,8 +41,10 @@ if ! grep -q '^# rover begin' $BOOT/config.txt; then
 [all]
 # the STM32, on GPIO 14 and 15: /dev/ttyAMA0
 dtparam=uart0=on
-# the home server's disk stays in its slot while the car drives; without PCIe this system does not see it
+# should the home server's disk be connected all the same, this system does not see it
 dtparam=pciex1=off
+# the 5.1 V converter cannot tell the Pi over USB-C how much it gives; without this the USB ports get 0.6 A in all
+usb_max_current_enable=1
 # rover end
 END
 fi
