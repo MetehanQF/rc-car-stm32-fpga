@@ -3,23 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14121c">
+<meta name="theme-color" content="#4a1f9e">
 <title>Rover kontrol paneli</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="/files/icon.svg">
 <link rel="stylesheet" href="/panel.css">
 </head>
 <body>
 <main class="panel">
-  <header class="top">
-    <h1>Rover</h1>
-    <span id="name" class="name"></span>
-    <span id="battery" class="battery"></span>
-    <button id="logout" hidden>Çıkış yap</button>
+  <header id="status" class="status">
+    <div class="who"><img src="/files/icon.svg" alt="" width="36" height="36"><div><h1>C-Rover</h1><span id="name"></span></div></div>
+    <div class="says" role="status"><h2 id="title">Bağlanıyor</h2><p id="detail"></p></div>
+    <div class="right">
+      <span id="power" class="power" hidden><i><b id="charge"></b></i><span id="battery"></span></span>
+      <button id="logout" hidden>Çıkış yap</button>
+    </div>
   </header>
 
   <section class="map" aria-label="Harita">
     <canvas id="view" aria-label="Aracın çıkardığı harita. Hedef seçmek için dokun."></canvas>
-    <p id="hint" class="note">Hedef seçmek için haritaya dokun.</p>
+    <canvas id="world" aria-label="Haritanın ve aracın üç boyutlu görünüşü. Hedef seçmek için zemine dokun, döndürmek için sürükle." hidden></canvas>
+    <div id="views" class="views" role="group" aria-label="Haritanın görünüşü" hidden><button id="solid">3B</button><button id="flat">Üstten</button></div>
+    <p id="hint" class="note">Hedef için dokun, bakmak için sürükle.</p>
     <div id="confirm" class="note" hidden>
       <button id="go" class="primary">Buraya git</button>
       <button id="never">Vazgeç</button>
@@ -29,44 +33,31 @@
 
   <aside class="side">
     <div class="scroll">
-      <div id="status" class="status wait" role="status"><i></i><h2 id="title">Bağlanıyor</h2><p id="detail"></p></div>
-
       <div class="camera">
         <img id="picture" alt="Araç kamerasının görüntüsü" hidden>
         <p id="noPicture">Kamera açılıyor</p>
         <button id="watch">Kamerayı kapat</button>
       </div>
 
-      <section>
-        <h3>Öndeki engeller, soldan sağa (m)</h3>
-        <div id="ranges" class="ranges"></div>
+      <section class="dash" aria-label="Öndeki engeller ve sürüş">
+        <canvas id="front" aria-hidden="true"></canvas>
+        <div id="ranges" class="ranges" aria-label="Öndeki engellerin uzaklığı, soldan sağa, metre"></div>
+        <dl class="speed"><dt>Hız</dt><dd><b id="speed">–</b> m/s</dd><dd class="bar"><i id="fast"></i></dd><dd class="small">en çok <span id="limit">–</span></dd></dl>
+        <dl class="left"><dt>Kalan yol</dt><dd><b id="left">–</b> m</dd><dd class="bar"><i id="sure"></i></dd><dd class="small">konum <span id="quality">–</span></dd></dl>
       </section>
 
-      <section>
-        <h3>Sürüş</h3>
-        <dl>
-          <div><dt>Hız</dt><dd id="speed">–</dd></div>
-          <div><dt>İzin verilen en yüksek hız</dt><dd id="limit">–</dd></div>
-          <div><dt>Hedefe kalan yol</dt><dd id="left">–</dd></div>
-          <div><dt>Konumdan eminlik</dt><dd id="quality">–</dd></div>
-        </dl>
-      </section>
+      <dl id="parts" class="parts" aria-label="Parçalar"></dl>
 
-      <section>
-        <h3>Parçalar</h3>
-        <dl id="parts"></dl>
-      </section>
-
-      <section>
+      <section class="log">
         <h3>Olaylar</h3>
         <ol id="events" class="events"></ol>
+        <button id="forget">Haritayı sil</button>
       </section>
-
-      <button id="forget">Haritayı sil</button>
     </div>
     <div class="stopbar"><button id="stop" class="stop">DUR</button></div>
   </aside>
 </main>
+<script src="/scene.js"></script>
 <script src="/panel.js"></script>
 </body>
 </html>

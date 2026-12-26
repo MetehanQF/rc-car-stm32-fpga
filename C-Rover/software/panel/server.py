@@ -17,12 +17,14 @@ import numpy as np
 
 from rover.geometry import transform
 from rover.grid import ORIGIN, RES
-from rover.params import FITTED, HALF_L, HALF_W, SENSORS, V_MAX
+from rover.params import FITTED, HALF_L, HALF_W, SENSORS, TRACK, V_MAX
 
 HERE = Path(__file__).parent
 FILES = {'/': ('index.html', 'text/html'), '/panel.js': ('panel.js', 'text/javascript'),
-         '/panel.css': ('panel.css', 'text/css'), '/login.js': ('login.js', 'text/javascript')}
-OPEN_TO_ALL = ('/panel.css', '/login.js')
+         '/scene.js': ('scene.js', 'text/javascript'), '/panel.css': ('panel.css', 'text/css'), '/login.js': ('login.js', 'text/javascript')}
+KINDS = {'.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.bin': 'application/octet-stream'}
+LASTING = {f'/files/{f.name}': (f'files/{f.name}', KINDS[f.suffix]) for f in (HERE / 'files').iterdir() if f.suffix in KINDS}
+OPEN_TO_ALL = ('/panel.css', '/login.js', *LASTING)
 POLICY = "default-src 'self'; img-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 EVERY = 0.2                             # seconds between two reports to a browser
 MAP_EVERY = 1.0
@@ -66,7 +68,7 @@ def report(car, camera, seen, name=''):
     if 'greeted' not in seen:           # what does not change
         seen['greeted'] = True
         out['name'] = name
-        out['shape'] = dict(length=2 * HALF_L, width=2 * HALF_W,
+        out['shape'] = dict(length=2 * HALF_L, width=2 * HALF_W, fastest=V_MAX, track=TRACK,
                             sensors=[dict(look=SENSORS[i][0], x=SENSORS[i][1], y=SENSORS[i][2], fitted=i in FITTED) for i in range(5)])
     return out
 
@@ -96,7 +98,7 @@ def make_handler(car, camera, access, name):
 
         def common(self, kind):
             self.send_header('Content-Type', kind + ('; charset=utf-8' if kind.startswith('text') else ''))
-            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Cache-Control', 'max-age=86400' if self.path in LASTING else 'no-store')
             self.send_header('Content-Security-Policy', POLICY)
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.send_header('Referrer-Policy', 'no-referrer')
@@ -125,8 +127,8 @@ def make_handler(car, camera, access, name):
                 return self.reply(200, (HERE / 'login.html').read_bytes(), 'text/html')
             if path not in OPEN_TO_ALL and not self.allowed():
                 return self.reply(401, {'error': 'login'})
-            if path in FILES:
-                name, kind = FILES[path]
+            if path in FILES or path in LASTING:
+                name, kind = FILES.get(path) or LASTING[path]
                 self.reply(200, (HERE / name).read_bytes(), kind)
             elif path == '/session':
                 self.reply(200, {'password': access is not None})
