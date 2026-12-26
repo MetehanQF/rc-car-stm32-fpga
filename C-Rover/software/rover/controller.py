@@ -4,7 +4,6 @@ import functools
 import numpy as np
 
 from .geometry import wrap
-from .grid import GridMap
 from .params import HALF_L, HALF_W, SCRUB, TRACK, V_MAX
 
 HORIZON, STEPS = 1.2, 8
@@ -58,7 +57,8 @@ def clearance(plan, poses):
 
 
 def steer(plan, checked, pose, last, forward_ok=True, caution=1.0, limit=1.0):
-    """Best (v, w) towards the goal, or None when every arc is blocked.
+    """Best (v, w) towards the goal, or None when every arc is blocked. `checked` tells for points of the floor whether a
+    front sensor has looked there.
 
     caution (0..1) weighs the price of unchecked floor; it fades when the rover is getting nowhere.
     limit (0..1) is the fastest a wheel may turn."""
@@ -72,7 +72,7 @@ def steer(plan, checked, pose, last, forward_ok=True, caution=1.0, limit=1.0):
     clear = plan.look(plan.dist, swept).min(-1)
     # The three front sensors do not see what is beside the front corners. An arc that swings a corner over
     # floor they never looked at may hit something low, so turning on the spot first is preferred.
-    blind = 1 - checked[GridMap.cells(swept)].mean((1, 2))
+    blind = 1 - checked(swept).mean((1, 2))
     now = clearance(plan, pose[None])[0]
     # when the map says we already touch something, any move that does not make it worse is allowed
     ok &= clear.min(1) > min(TOUCH, now - 0.005)
@@ -98,6 +98,6 @@ def reverse_ok(plan, pose, v, checked=None):
     """Room to back up for a moment? With `checked`, only over floor that was driven on or looked at: there is no
     sensor for low obstacles at the back."""
     arc = rollout(pose, np.array([v]), np.zeros(1))
-    if checked is not None and checked[GridMap.cells(outline(arc))].mean() < 0.97:
+    if checked is not None and checked(outline(arc)).mean() < 0.97:
         return False
     return clearance(plan, arc).min() > min(TOUCH, clearance(plan, pose[None])[0] - 0.005)

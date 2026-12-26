@@ -127,6 +127,12 @@ Pi'yi setten her söküşte kablo ve yuvalar biraz yıpranır. Sık sürmeye ba�
 cd ~/rc-car-stm32-fpga && git pull && sudo C-Rover/software/deploy/setup.sh && sudo systemctl restart rover
 ```
 
+## Evi tanıtmak
+
+İlk açılışta aracı kumandayla bütün odalarda yavaşça gezdir; harita sitede büyürken görürsün. Bir metre gittikten sonra
+kendiliğinden kaydedilir. Sonraki açılışlarda aracı evin herhangi bir yerine koyabilirsin, birkaç saniyede nerede olduğunu
+bulur. Yeni eve taşınırsan ya da harita bozulursa panelden "Haritayı sil" de ve yeniden gezdir.
+
 ## Aklında olsun
 
 - **Kart kaybolursa** tünelin anahtarını Cloudflare'den yenile, yeni anahtarı sunucuya da koy.

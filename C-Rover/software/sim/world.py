@@ -114,6 +114,56 @@ def random_room(seed, low_height=None):
                 return world, start, np.array([(g[1] + .5) * .05, (g[0] + .5) * .05])
 
 
+def random_house(seed):
+    """A flat 13 to 17 m long: rooms on both sides of a corridor, with doors and furniture. Returns the world, a start pose
+    and a reachable place in every room, the corridor's far end last."""
+    rng = np.random.default_rng([seed, 2])
+    while True:
+        w, h, hall = rng.uniform(13, 17), rng.uniform(8, 10), rng.uniform(1.25, 1.6)
+        low, high = (h - hall) / 2 + rng.uniform(-0.6, 0.6), 0
+        high = low + hall
+        world, rooms = World(w, h), []
+        for y0, y1, wall in ((0, low, low), (high, h, high)):
+            cuts = [0, *np.sort(rng.uniform(0.28, 0.72, 2) * w), w] if rng.random() < 0.7 else [0, rng.uniform(0.4, 0.6) * w, w]
+            if min(np.diff(cuts)) < 2.6:
+                break
+            for x in cuts[1:-1]:
+                world.add(box(x, (y0 + y1) / 2, 0.1, y1 - y0))
+            for x0, x1 in zip(cuts, cuts[1:]):
+                door, wide = rng.uniform(x0 + 0.7, x1 - 0.7), rng.uniform(0.8, 0.95)
+                for a, b in ((x0, door - wide / 2), (door + wide / 2, x1)):
+                    world.add(box((a + b) / 2, wall, b - a, 0.1))
+                rooms.append((x0, y0, x1, y1))
+        else:
+            for x0, y0, x1, y1 in rooms:
+                for _ in range(rng.integers(2, 5)):                      # along the walls, mostly
+                    a, b = rng.uniform(0.5, 1.8), rng.uniform(0.35, 0.8)
+                    if rng.random() < 0.5:
+                        world.add(box(rng.uniform(x0 + a / 2, x1 - a / 2), rng.choice([y0 + b / 2, y1 - b / 2]), a, b))
+                    else:
+                        world.add(box(rng.choice([x0 + b / 2, x1 - b / 2]), rng.uniform(y0 + a / 2, y1 - a / 2), b, a))
+                if rng.random() < 0.5:                                   # a table
+                    at, turned = (rng.uniform(x0 + 1, x1 - 1), rng.uniform(y0 + 1, y1 - 1)), rng.uniform(0, np.pi)
+                    for leg in box(*at, rng.uniform(0.9, 1.4), 0.8, turned):
+                        world.add(box(*leg, 0.04, 0.04, turned))
+            clear = world.clearance_map()
+            zones, _ = label(clear > 0.30)
+            in_hall = (w - 0.9, (low + high) / 2)
+            home = zones[int(in_hall[1] / 0.05), int(in_hall[0] / 0.05)]
+            places = []
+            for x0, y0, x1, y1 in rooms:
+                rows, cols = np.nonzero((zones == home) & (clear > 0.36))
+                x, y = (cols + 0.5) * 0.05, (rows + 0.5) * 0.05
+                inside = (x > x0 + 0.5) & (x < x1 - 0.5) & (y > y0 + 0.6) & (y < y1 - 0.6)
+                if home and inside.any():
+                    k = rng.choice(np.nonzero(inside)[0])
+                    places.append(np.array([x[k], y[k]]))
+            if home and len(places) == len(rooms):
+                start = np.array([rng.uniform(0.9, 2.0), (low + high) / 2, rng.uniform(-0.4, 0.4)])
+                if zones[int(start[1] / 0.05), int(start[0] / 0.05)] == home:
+                    return world, start, [*places, np.array(in_hall)]
+
+
 def drop_in_the_way(world, pose, goal, route, low, rng, height=LOW):
     """Puts a box on or right beside the route ahead of the rover, if a 60 cm wide way to the goal is left. True if it did."""
     ahead = [p for p in route if np.hypot(*(p - pose[:2])) > 0.65 and np.hypot(*(p - goal)) > 0.6]

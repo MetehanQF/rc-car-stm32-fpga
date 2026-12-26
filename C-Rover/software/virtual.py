@@ -30,7 +30,7 @@ def main():
         serve(car, a.remote_port)
         command = [sys.executable, 'drive.py', '--stm32', f'{folder}/stm32', '--lidar', f'{folder}/lidar',
                    '--camera', shlex.join([sys.executable, '-m', 'sim.watch', f'{folder}/camera']),
-                   '--port', str(a.port), '--name', 'Sanal araç', *([] if a.password else ['--no-password'])]
+                   '--port', str(a.port), '--map', f'{folder}/map.npz', '--name', 'Sanal araç', *([] if a.password else ['--no-password'])]
         print(f'Sanal oda ve kumanda: http://127.0.0.1:{a.remote_port}', flush=True)
         while True:
             program = subprocess.Popen(command, cwd=os.path.dirname(os.path.abspath(__file__)))
@@ -39,6 +39,7 @@ def main():
                     raise SystemExit(1)
             finally:
                 program.terminate()
+                program.wait()                  # it saves its map first
             time.sleep(2)                       # as deploy/rover.service does
 
 

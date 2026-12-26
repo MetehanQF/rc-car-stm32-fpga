@@ -83,9 +83,38 @@ Kabloyla ilk deneme adımları [`firmware/stm32`](../firmware/stm32/README.md) i
 
 1. **Konum:** Araçta enkoder yok. Yön jiroskoptan, hız verilen komuttan tahmin edilir. Her LiDAR turu haritayla
    eşleştirilip bu tahmin düzeltilir. Araç dönerken eğrilen tarama da burada düzeltilir.
-2. **Harita:** 5 cm'lik hücreler. LiDAR'ın göremediği alçak engeller ayrı katmanda, ön ToF sensörlerinden gelir.
+2. **Harita:** 5 cm'lik hücreler. Araç ilerledikçe dörder metre büyür, en çok 80 × 80 m. LiDAR'ın göremediği alçak engeller ayrı katmanda, ön ToF sensörlerinden gelir.
 3. **Rota:** Hedefe en ucuz yol 0,6 saniyede bir yeniden hesaplanır. Bilinmeyen yerden geçmek pahalıdır ama serbesttir.
 4. **Direksiyon:** Saniyede 10 kez kısa yaylar denenir, bir şeye değecek olanlar elenir, en iyisi seçilir.
+
+## Evin haritası
+
+- **Kaydedilir:** 20 saniyede bir ve program kapanırken `~/.local/share/rover/map.npz` dosyasına (bir daire yaklaşık
+  60 kB). Elektrik yazarken kesilirse bir önceki kayıt (`map.npz.before`) kalır. `--map ""` kaydetmeyi kapatır.
+- **Açılışta:** Araç kayıtlı haritayı yükler ve gördüğünü evin her yeriyle, her yönde karşılaştırır; bu birkaç saniye
+  sürer, araç o sırada kımıldamak zorunda değildir. Bulana kadar panelde "Yerini arıyor" yazar. İki yer birbirine
+  benziyorsa seçmez; kumandayla biraz gezdirmek yeter. O arada geçici bir haritayla yine sürülebilir.
+- **Kayıt korunur:** Araç yerini bulmadan ve bulduktan sonra bir metre gidip doğrulamadan dosyanın üstüne yazmaz. Başka
+  bir evde açılırsa eski harita durur.
+- **Elle taşınırsa:** Dururken gördüğü haritaya uymuyorsa çizmeyi bırakır ve yerini yeniden arar.
+- **"Haritayı sil"** dosyayı silmez, `map.npz.old` adıyla kenara koyar ve yeni bir haritaya başlar.
+
+`python3 house.py` bunu 13–17 metrelik, 4–6 odalı dairelerde dener: önce bütün odaları gezer, sonra çıkardığı haritayla
+rastgele yerlerde yeniden açılır ve elle başka yere taşınır.
+
+Simülatörde (26 Aralık 2026, ayar yapılırken kullanılmamış evler):
+
+| Deneme | Sonuç |
+|---|---|
+| Hiç bilmediği 9 dairede oda oda gezme | 53 / 53 oda, temas yok, konum hatası en çok 4,8 cm |
+| Kayıtlı haritayla açılış | 27 / 27, ortalama 4 saniye |
+| Elle başka yere taşınma | 72 / 72 |
+| Mobilyaların bir kısmı değişmiş ev, tek bakış | 346 denemede yanılma yok; ilk bakışta %96'sında bulur, kalanında biraz gezince |
+| Harita daha eksikken kapanıp yeniden açılma | 60 denemede 57; kalanında gezince |
+| Bambaşka bir ev | 336 denemenin hiçbirinde kendini eski evde sanmadı |
+
+Gerçek evde denenmedi. Birbirinin aynısı odalar, büyük aynalar ve açık kapılar bunu zorlaştırabilir. Büyük bir dairede
+rota hesabı bu Pi 5'te bir kerede 80 ms tutar; STM32 300 ms susunca durduğu için bu sınır izlenmeli.
 
 ## Ölçüler nereden geldi
 

@@ -63,11 +63,13 @@ class Body:
 
 
 class Simulation(Body):
-    """With `stm32`, the car's whole program (rover/car.py) runs in here too, wired to the STM32's."""
-    def __init__(self, *arguments, **options):
+    """With `stm32`, the car's whole program (rover/car.py) runs in here too, wired to the STM32's. `saved` is a map from
+    earlier, `origin` where in the room that began; or `keeper` has it."""
+    def __init__(self, *arguments, saved=None, origin=None, keeper=None, **options):
         super().__init__(*arguments, **options)
-        self.car = Car(lambda: self.board, lambda: self.laser) if self.board else None
-        self._autonomy = None if self.board else Autonomy()
+        self.old_origin = origin
+        self.car = Car(lambda: self.board, lambda: self.laser, keeper) if self.board else None
+        self._autonomy = None if self.board else Autonomy(saved)
         if self.car:
             self.car.step(0.0)                     # opens its ports
         self.max_error = 0.0
@@ -79,16 +81,21 @@ class Simulation(Body):
         return self._autonomy or self.car.autonomy
 
     @property
+    def origin(self):
+        """Where in the room the map's own frame lies."""
+        return self.old_origin if self.autonomy.place == 'found' else self.start
+
+    @property
     def link(self):
         return self.car.stm32
 
     def set_goal(self, x, y):
         """Goal in room coordinates; the autonomy only knows its own map, which starts at the start pose."""
-        self.autonomy.set_goal(*compose(inverse(self.start), (x, y, 0))[:2])
+        self.autonomy.set_goal(*compose(inverse(self.origin), (x, y, 0))[:2])
 
     def error(self):
         """Distance (m) and heading (rad) between where the rover is and where it thinks it is."""
-        e = compose(self.start, self.autonomy.pose) - self.vehicle.pose
+        e = compose(self.origin, self.autonomy.pose) - self.vehicle.pose
         return float(np.hypot(e[0], e[1])), float(abs(wrap(e[2])))
 
     def scanned(self, scan):
