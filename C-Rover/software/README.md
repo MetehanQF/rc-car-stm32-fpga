@@ -31,12 +31,15 @@ derlenir.
 
 ## Araçta çalıştır
 
+Pi'yi baştan kurmak için hazır betik var: `sudo deploy/setup.sh`, sonra `deploy/check.sh`. Adımları
+[`docs/arac-karti.md`](../docs/arac-karti.md)'de. Tek tek denemek için:
+
 1. Seri hattı aç ve STM32'yi dene: [`firmware/stm32`](../firmware/stm32/README.md).
 2. LiDAR'ı tek başına dene. Dört yöndeki en yakın mesafeleri yazar; önüne geçince `front` küçülmeli:
    `python3 -m rover.lidar /dev/ttyUSB0`
 3. Panele parola ver: `python3 -m panel.access`. Parola yoksa program açılmaz.
 4. `python3 drive.py --stm32 /dev/ttyAMA0 --lidar /dev/ttyUSB0`
-5. Kendiliğinden açılması için `deploy/rover.service`.
+5. Kendiliğinden açılması için `deploy/rover.service`; `setup.sh` yerine koyar.
 
 Panel yalnız Pi'nin kendisini dinler (`127.0.0.1:8091`). Dışarıdan Cloudflare tüneliyle açılır.
 

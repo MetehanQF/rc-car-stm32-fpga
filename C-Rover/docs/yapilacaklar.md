@@ -117,6 +117,7 @@ Fiyatlar repoda tutulmuyor: hardware/fiyatlar.csv'de, sadece bu bilgisayarda (BO
 - [ ] Pi ↔ STM32 seri bağlantısı: Pi tarafı yazıldı ([`software`](../software/)) ve simülatörde gerçek STM32 programıyla denendi; kabloyla denenmedi. Adımlar [`firmware/stm32`](../firmware/stm32/README.md) README'sinde. Otonomi yalnız kumanda açıkken sürer, yani kumanda bitmeden araçta tam denenemez
 - [ ] Sensör okuma: yazıldı (jiroskop, beş ToF, batarya; STM32'den Pi'ye `G` ve `D` satırları) ve sahte sensörlerle denendi; gerçek sensörle denenmedi. Bağlantılar ve deneme adımları [`firmware/stm32`](../firmware/stm32/README.md) README'sinde
 - [ ] Pi programı (LiDAR, otonomi, kontrol paneli): yazıldı, sanal araçta denendi. Araçta deneme adımları [`software`](../software/README.md) README'sinde. Panel dışarıya açılacaksa önce parola ver
+- [ ] Araç kartı: Pi 5 evde sunucu, microSD kart takılınca rover. Kurulum ve denetim betikleri yazıldı, boş bir Debian 13'te denendi; gerçek kartta denenmedi. Adımlar [`arac-karti.md`](arac-karti.md)'de
 - [ ] Batarya ölçümü için bölücü: artı uçtan (anahtardan sonra) PC1'e 4 × 10 kΩ, PC1'den GND'ye 1 × 10 kΩ
 - [ ] STM32 ile sürücüler arasındaki dört PWM hattına GND'ye 10 kΩ koy: STM32 açılırken ve sıfırlanırken pinleri boşta kalıyor
 - [ ] EN hattını STM32'nin PD1 pinine bağla (acil stop okuması)
