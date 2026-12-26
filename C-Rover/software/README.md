@@ -150,6 +150,34 @@ gerçek programından, LiDAR kendi protokolünden geçerek):
 | Kötüleştirilmiş (`--harsh`) | 15 / 15 |
 | En yavaş hız (`--slow`) | 10 / 10 |
 
+### Çok alçak cisimler
+
+Ön sensörler yerden 66–69 mm'de ve 6° yukarı bakar; yaklaşınca alçak cisimlerin üstünden bakarlar. Orta sensör 5 cm'lik
+bir cismi 27, 4 cm'liği 42, 3 cm'liği 56 cm'den yakında göremez (dikey görüş ±10° varsayılarak). Simülatör 26 Aralık
+2026'dan beri cisimlerin boyunu bilir; yukarıdaki tablolar ondan önce, her alçak cismin hep görüldüğü modelle ölçüldü.
+
+Araç bir cismi haritadan ancak onu son gördüğü kadar uzaktan bakıp göremezse siler. Sürüş sırasında rotaya düşen cisimle,
+kullanılmamış 30 odada (`--drop --low=0.03` gibi), temas edilen oda sayısı:
+
+| Cismin boyu | Eski silme kuralı | Şimdi |
+|---|---|---|
+| 3 cm | 16 | 3 |
+| 3,5 cm | 2 | 2 |
+| 4 cm | 2 | 2 |
+
+**3 cm'den alçak şeyler (kablo, halı kenarı, eşik) hiç görülmeyebilir**; sürmeden önce yerden kaldır.
+
+**Değince ne yapar:** Araçta tampon düğmesi yok. Tekerlekler 0,8 saniyedir ileri sürerken LiDAR odanın yerinde durduğunu
+görüyorsa (istenen yolun dörtte birinden azı) araç bir şeye takılmıştır. 15 cm geri çekilir, burnunun önünü 3 dakikalığına
+engel sayar ve dolaşır. Bir hedefe giderken yedincisinde vazgeçer: "sıkıştı". Hafif bir cismi itip götürürse bunu fark
+etmez, çünkü ilerlemektedir. Rotaya 2 cm'lik, yani hiç görülmeyen bir cisim düşen 30 odada hedefe varan: eskiden 3, şimdi
+26. Araç takıldığı yerin çevresinde dönebildiğinde (`--gives`) 29'da 27. Yanlış alarm
+sayısı 80 olağan odada (rastgele, `--harsh`, `--harsh --drop`, `--slow`) sıfır. Gerçek araçta 0,8 saniye ve dörtte bir
+sınırları denenmeli: kalın halıda motorlar zorlanırsa araç takıldığını sanabilir.
+
+Yeni kuralla ve STM32'nin gerçek programı aradayken, yine kullanılmamış odalarda: rastgele 40 / 40, rotaya 12 cm'lik kutu
+40 / 40, `--harsh` 15 / 15, `--harsh --drop` 15 / 15, `--slow` 10 / 10 hedefe değmeden ulaştı.
+
 Konum hatası sürüş sonunda ortanca 0,5 cm. LiDAR düzeltmesi olmadan 26 cm olurdu. Gerçek araçta hata daha
 büyük çıkacaktır, çünkü gürültü değerleri varsayım.
 

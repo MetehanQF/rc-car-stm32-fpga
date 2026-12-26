@@ -12,6 +12,7 @@ HIT, MISS, LIMIT = 0.85, -0.35, 4.0
 OCCUPIED, FREE = 0.6, -0.3
 TOF_USE = 0.60                   # beyond this the cone is wide and starts to graze the floor
 LOW_SEEN, LOW_LIMIT = 2.0, 8.0
+SAME_THING = 0.25                # low cells this close together belong to one thing
 HALF_CELL = RES * 0.7             # centre to corner
 BODY = np.stack(np.meshgrid(np.linspace(-HALF_L, HALF_L, 10), np.linspace(-HALF_W, HALF_W, 9)), -1).reshape(-1, 2)
 
@@ -20,6 +21,9 @@ class GridMap:
     def __init__(self):
         self.log = np.zeros((SIZE, SIZE), np.float32)      # row = y, column = x
         self.low = np.zeros((SIZE, SIZE), np.float32)
+        self.low_from = np.full((SIZE, SIZE), np.inf, np.float32)      # the nearest a sensor was when it still saw it
+        self.bumped = np.zeros((SIZE, SIZE), bool)         # where the car ran into something nobody had seen
+        self._bumps = []                                   # (t, rows, columns)
         self.count = np.zeros((SIZE, SIZE), np.float32)    # hits averaged into each cell's centroid
         self.cx = np.zeros((SIZE, SIZE), np.float32)
         self.cy = np.zeros((SIZE, SIZE), np.float32)
@@ -43,7 +47,7 @@ class GridMap:
 
     @property
     def low_obstacles(self):
-        return self.low >= LOW_SEEN
+        return (self.low >= LOW_SEEN) | self.bumped
 
     @property
     def obstacles(self):
@@ -101,9 +105,26 @@ class GridMap:
                 self._wall_dist[near] = distance_transform_edt(~walls[near]) * RES
         return self._wall_dist
 
+    def bump(self, pose, t):
+        """Something stands before the front bumper. Where along it is not known, so all of it counts."""
+        x, y = np.meshgrid(HALF_L + np.array([0.02, 0.05]), np.linspace(-HALF_W, HALF_W, 9))
+        self._bumps.append((t, *self.cells(transform(pose, np.stack([x, y], -1).reshape(-1, 2)))))
+        self.forget_bumps(-np.inf)
+
+    def forget_bumps(self, before):
+        """Drops those felt before then. No sensor can tell that such a thing is gone."""
+        self._bumps = [b for b in self._bumps if b[0] >= before]
+        self.bumped[:] = False
+        for _, rows, cols in self._bumps:
+            self.bumped[rows, cols] = True
+        self.version += 1
+
     def add_tof(self, pose, ranges):
         """A ToF reading says "something at this distance, somewhere across the cone". Readings the LiDAR
-        map already explains are walls; the rest are low obstacles and get marked across the arc."""
+        map already explains are walls; the rest are low obstacles and get marked across the arc.
+
+        The sensors look up a little, so what is low vanishes under their sight from close by: "nothing there" takes a
+        low obstacle off the map only from at least as far away as it was last seen from."""
         wall_dist = self.wall_distance()
         changed = False
         self.checked[self.cells(transform(pose, BODY))] = True              # nothing can be where we stand
@@ -125,9 +146,15 @@ class GridMap:
                     to = self.centre(held // SIZE, held % SIZE) - o
                     far = np.maximum(np.hypot(to[:, 0], to[:, 1]), HALF_CELL)
                     off = np.abs(wrap(np.arctan2(to[:, 1], to[:, 0]) - pose[2] - look))
-                    held = held[(off + np.arcsin(HALF_CELL / far) < TOF_HALF_FOV) & (far + HALF_CELL < seen)]
-                    self.low.ravel()[held] = np.maximum(self.low.ravel()[held] - 0.5, 0)
-                    changed |= len(held) > 0
+                    inside = (off + np.arcsin(HALF_CELL / far) < TOF_HALF_FOV) & (far + HALF_CELL < seen)
+                    held, far = held[inside], far[inside]
+                    # at about the distance where it vanished it may be either, so that takes longer
+                    beyond = far - self.low_from.ravel()[held]
+                    sure = (beyond > 0.02) | (self.low.ravel()[held] < LOW_SEEN)
+                    less = np.where(sure, 0.5, np.where(beyond > -0.04, 0.1, 0))
+                    self.low.ravel()[held] = np.maximum(self.low.ravel()[held] - less, 0)
+                    self.low_from.ravel()[held[self.low.ravel()[held] == 0]] = np.inf
+                    changed |= bool(less.any())
             if rng < TOF_USE:
                 a = pose[2] + look + np.linspace(-1, 1, 9) * TOF_HALF_FOV
                 arc = o + (rng + 0.01) * np.stack([np.cos(a), np.sin(a)], -1)
@@ -136,6 +163,10 @@ class GridMap:
                     m = np.zeros_like(self.low, bool)
                     m[rows, cols] = True
                     self.low[m] = np.minimum(self.low[m] + 1, LOW_LIMIT)
+                    # seen from here, it is tall enough to be seen from here: that goes for all of it
+                    n = int(SAME_THING / RES)
+                    near = np.s_[max(rows.min() - n, 0):rows.max() + n + 1, max(cols.min() - n, 0):cols.max() + n + 1]
+                    self.low_from[near] = np.where(self.low[near] > 0, np.minimum(self.low_from[near], rng), np.inf)
                     changed = True
         if changed:
             self.version += 1

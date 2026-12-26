@@ -25,7 +25,9 @@ class Vehicle:
         self.command = np.zeros(2)
         self.heard = -1.0
         self.touching = False
+        self.touched = -np.inf                                           # when last
         self.collisions = 0
+        self.gives = False                                               # held by something, does it still turn about it?
 
     def send(self, t, left, right):
         self.queue.append((t + COMMAND_DELAY, left, right))
@@ -48,8 +50,13 @@ class Vehicle:
         if world.hits_box(new, HALF_L, HALF_W):
             if not self.touching:
                 self.collisions += 1
-            self.touching = True
+            self.touching, self.touched = True, t
             self.yaw_rate = 0.0
+            if self.gives:                                               # pushed at one corner, the car swings round it
+                swing = w + 0.4 * np.sign(np.sin(3 * t)) * abs(v) / 0.3
+                turned = self.pose + (0, 0, swing * dt)
+                if not world.hits_box(turned, HALF_L, HALF_W):
+                    self.pose, self.yaw_rate = turned, swing
         else:
             self.touching = False
             self.pose = new

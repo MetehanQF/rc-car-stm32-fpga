@@ -10,7 +10,9 @@ import numpy as np
 import corner
 from rover import matcher
 from rover.geometry import inverse, transform
-from rover.params import HALF_L, HALF_W, V_MAX
+from rover.grid import GridMap
+from rover.params import HALF_L, HALF_W, TOF, V_MAX
+from sim.sensors import Sensors
 from sim.simulation import DT, Simulation
 from sim.vehicle import WATCHDOG, Vehicle
 from sim.world import World, box, random_room
@@ -54,6 +56,57 @@ class Physics(unittest.TestCase):
         self.assertLess(v.pose[0] - 5, V_MAX * (WATCHDOG + 0.4))
 
 
+class LowThings(unittest.TestCase):
+    """The front sensors look up 6 degrees: from close by they look over what is low."""
+    def ahead(self, gap, height):
+        world = World(6, 3)
+        world.add(box(3, 1.5, 0.2, 0.4), low=True, height=height)
+        sensors = Sensors(np.random.default_rng(0))
+        sensors.tof_noise = 0
+        return sensors.tof((2.9 - TOF[2][1] - gap, 1.5, 0), world)[2]
+
+    def test_vanish_under_the_sight_of_the_front_sensors(self):
+        for height, seen, not_seen in ((0.03, 0.58, 0.54), (0.04, 0.44, 0.38), (0.05, 0.30, 0.24), (0.06, 0.15, 0.10)):
+            self.assertAlmostEqual(self.ahead(seen, height), seen, 2)
+            self.assertEqual(self.ahead(not_seen, height), np.inf, 'and its far side is not seen through it')
+        self.assertAlmostEqual(self.ahead(0.05, 0.12), 0.05, 2)
+
+    def look(self, grid, gaps, seen_from):
+        """Straight at something at x = 0, from each of these distances, 20 times a second."""
+        for gap in gaps:
+            ranges = [np.inf] * len(TOF)
+            ranges[2] = gap if gap > seen_from else np.inf
+            grid.add_tof((-gap - TOF[2][1], 0, 0), ranges)
+        return bool(grid.low_obstacles[GridMap.cells(np.array([0.01, 0.0]))])
+
+    def test_are_remembered_when_they_vanish(self):
+        nearer = np.arange(0.55, 0.20, -0.0125)
+        for seen_from in (0.50, 0.415, 0.27):
+            grid = GridMap()
+            self.assertTrue(self.look(grid, nearer, seen_from))
+            self.assertTrue(self.look(grid, [0.3] * 100, 1), 'standing before it for five seconds')
+
+    def test_contacts_stay_on_the_map_for_a_while(self):
+        grid = GridMap()
+        grid.log[:] = -1
+        grid.bump((0, 0, 0), 10.0)
+        spot = GridMap.cells(np.array([HALF_L + 0.03, 0.0]))
+        self.assertTrue(grid.obstacles[spot])
+        for _ in range(100):
+            grid.add_tof((-0.3, 0, 0), [np.inf] * len(TOF))
+        self.assertTrue(grid.obstacles[spot], 'no sensor sees it, so none can say that it is gone')
+        grid.forget_bumps(9.0)
+        self.assertTrue(grid.obstacles[spot])
+        grid.forget_bumps(11.0)
+        self.assertFalse(grid.obstacles[spot])
+
+    def test_are_forgotten_when_they_were_taken_away(self):
+        for seen_from in (0.415, 0.0):
+            grid = GridMap()
+            self.assertTrue(self.look(grid, np.arange(0.55, 0.40, -0.0125), seen_from))
+            self.assertFalse(self.look(grid, [0.5] * 40, 1), 'seen from there before, and now it is not')
+
+
 class Localisation(unittest.TestCase):
     def test_scan_is_matched_back_to_the_true_pose(self):
         world = World(5, 4)
@@ -91,6 +144,40 @@ class Driving(unittest.TestCase):
             sim, state = self.reach(world, start, (5, 1.5), seed)
             self.assertEqual((state, sim.vehicle.collisions), ('arrived', 0))
             self.assertTrue(sim.autonomy.grid.low_obstacles.any())
+
+    def test_goes_round_something_as_low_as_a_book(self):
+        for seed, y in enumerate((1.5, 1.42, 1.6)):
+            world, start = corridor()
+            world.add(box(2.8, y, 0.2, 0.3), low=True, height=0.035)
+            sim, state = self.reach(world, start, (5, 1.5), seed)
+            self.assertEqual((state, sim.vehicle.collisions), ('arrived', 0), seed)
+
+    def test_finds_its_way_round_what_no_sensor_sees(self):
+        """It runs into it, notices that it gets nowhere, backs away and goes round."""
+        for seed, (y, gives) in enumerate(((1.5, False), (1.38, True), (1.64, True))):
+            world, start = corridor()
+            world.add(box(2.8, y, 0.2, 0.3), low=True, height=0.02)
+            sim = Simulation(world, start, seed)
+            sim.vehicle.gives = gives
+            sim.set_goal(5, 1.5)
+            self.assertEqual(sim.run(90), 'arrived', seed)
+            self.assertGreater(sim.autonomy.felt, 0)
+            self.assertLess(sim.vehicle.collisions, 7)
+            self.assertEqual(sim.imagined, 0)
+
+    def test_does_not_go_on_ramming_what_it_cannot_pass(self):
+        world, start = corridor()
+        world.add(box(3, 1.5, 0.1, 3), low=True, height=0.02)
+        sim, state = self.reach(world, start, (5, 1.5), limit=120)
+        self.assertIn(state, ('unreachable', 'stuck'), 'and it does not back away for ever either')
+        self.assertLess(sim.autonomy.felt, 8)
+
+    def test_weak_motors_are_no_contact(self):
+        world, start = corridor()
+        sim = Simulation(world, start)
+        sim.vehicle.gain = np.array([0.45, 0.42])
+        sim.set_goal(5, 1.5)
+        self.assertEqual((sim.run(120), sim.autonomy.felt), ('arrived', 0))
 
     def test_the_low_box_is_hit_without_the_tof_sensors(self):
         """Shows the test above means something."""
