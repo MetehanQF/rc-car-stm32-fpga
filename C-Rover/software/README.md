@@ -101,7 +101,7 @@ python3 test.py
 Panel gerçek bir tarayıcıda da sınanır (`browser.py flat` ve `browser.py 3d`; `node` ve `playwright-core` gerekir).
 Haritanın 3B görünüşündeki araç CAD parçalarından gelir (`model.py` → `panel/files/rover.bin`); tekerlekleri haritadaki
 harekete göre döner. Duvar yüksekliği gerçek değildir: LiDAR tek yükseklikte görür, hepsi 28 cm çizilir. Aracın dışı
-değişirse `python3 model.py` çalıştırılmalı; `panel/files/top.webp` ve `rover.webp` de `C-Rover/mechanical/gorseller`
+değişirse önce `C-Rover/mechanical/rover.py` (parçaların STL'leri depoda durmaz), sonra `python3 model.py` çalıştırılmalı; `panel/files/top.webp` ve `rover.webp` de `C-Rover/mechanical/gorseller`
 içindeki `6_ustten.png` ve `1_on_sol.png` çizimlerinden yeniden kesilmeli.
 
 ```bash
