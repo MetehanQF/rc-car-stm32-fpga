@@ -14,7 +14,7 @@ const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   async function open(options, view, from = browser) {
     const context = await from.newContext(options), page = await context.newPage();
     if (view) await page.addInitScript(v => localStorage.setItem('view', v), view);
-    page.on('pageerror', e => problems.push(e.message));
+    page.on('pageerror', e => problems.push(e.message + (e.stack || '').split('\n')[1]));
     await page.goto(PANEL);
     return page;
   }
@@ -28,6 +28,53 @@ const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     check('no script errors', !problems.length, problems);
     console.log(`${part}: ${failed} failed`);
     process.exit(failed ? 1 : 0);
+  }
+
+  if (part === 'line' || part === 'lane') {
+    const page = await open({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+    await page.fill('#password', PASSWORD);
+    await page.press('#password', 'Enter');
+    await page.waitForSelector('#stop');
+    const until = (what, f, arg, ms = 8000) => page.waitForFunction(f, arg, { timeout: ms }).then(() => check(what, true), () => check(what, false));
+    await until('offers both ways to go, and what the eyes see', () => s && s.eyes && !$('following').hidden && !$('alongLine').hidden && !$('inLane').hidden && $('eyes').children.length === 8, null, 15000);
+    await until('and is ready', () => s.autonomy === 'idle' && !s.hindrance);
+    if (part === 'line') {
+      check('the darkest eye is where the line is', await page.evaluate(() => {
+        const e = [...$('eyes').children].map(x => parseFloat(x.style.filter.slice(11))), k = e.indexOf(Math.min(...e));
+        return Math.max(...e) > 0.8 && e[k] < 0.4 && k > 0 && k < 7;
+      }));
+      await page.click('#alongLine');
+      check('follows the line', await says(page, 'Çizgiyi izliyor'));
+      const from = (await truth()).pose;
+      await page.waitForTimeout(4000);
+      check('and really goes', far((await truth()).pose, from) > 0.3 && await page.getAttribute('#alongLine', 'aria-pressed') === 'true', from);
+      await shot(page, 'line');
+      await room({ do: 'box', gap: 0.35, low: false });
+      check('waits for something on it', await says(page, 'Bekliyor', 9000), [await text(page, 'title'), await page.evaluate(() => [s.autonomy, s.follow, s.hindrance, s.speed])]);
+      check('without touching it', (await truth()).collisions === 0);
+    } else {
+      await page.click('#alongLine');
+      await until('refuses where no line is under it', () => $('hint').textContent.includes('altında çizgi yok') && !$('hint').hidden);
+      await page.fill('#laneWidth', '30');
+      await page.click('#inLane');
+      await until('and a lane it does not fit into', () => $('hint').textContent.includes('38 ile 90'));
+      await page.fill('#laneWidth', '53');
+      await page.click('#inLane');
+      check('drives in the lane', await says(page, 'Şeritte gidiyor'));
+      const from = (await truth()).pose;
+      await page.waitForTimeout(6000);
+      check('and really goes', far((await truth()).pose, from) > 0.4, from);
+      check('with its way in the picture', await page.evaluate(() => { const c = $('ahead'); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v > 0); }));
+      await shot(page, 'lane');
+      await page.click('#watch');
+      await page.waitForTimeout(7000);
+      check('also when nobody looks at the camera', await page.evaluate(() => s.autonomy === 'following' && !s.follow.held && s.speed > 0.05), await page.evaluate(() => [s.autonomy, s.follow]));
+    }
+    await page.click('#stop');
+    check('DUR ends it', await says(page, 'Hazır'));
+    await page.waitForTimeout(700);
+    check('at once', await page.evaluate(() => s.speed < 0.03 && !s.follow && s.goal === null));
+    await done();
   }
 
   if (part === 'house') {

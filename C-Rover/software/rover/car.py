@@ -9,11 +9,12 @@ from collections import deque
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from . import house_file
+from . import house_file, lane
 from .autonomy import Autonomy
 from .battery import Battery
 from .home import Home
 from .lidar import Rplidar
+from .line import LineFollower
 from .stm32 import AUTONOMOUS, Stm32
 
 REOPEN = 1.0                # seconds between attempts to open a port
@@ -29,10 +30,10 @@ STM32_SAYS = {0: 'release_sticks', 1: 'switch', 2: 'switch', 4: 'phone', 5: 'sto
 class Car:
     """The first two arguments open a port, or raise OSError; the others keep the map (store.py), what the owner told
     about the house (home.py) and photos (album.py)."""
-    def __init__(self, open_stm32, open_lidar, keeper=None, home=None, album=None):
+    def __init__(self, open_stm32, open_lidar, keeper=None, home=None, album=None, camera=None):
         self.lock = threading.RLock()
         self.keeper = keeper
-        self.home, self.album = home or Home(), album
+        self.home, self.album, self.camera = home or Home(), album, camera
         saved = keeper.load() if keeper else None
         if saved is None and (self.home.places or self.home.zones):
             self.home.set_aside()               # its map is gone, and without that it means nothing
@@ -67,6 +68,9 @@ class Car:
 
     def on_floor(self, t, floor):
         self.autonomy.on_floor(t, floor)
+
+    def on_eyes(self, t, took):
+        self.autonomy.on_eyes(t, took)
 
     def on_motors(self, *report):
         self.autonomy.on_motors(*report)
@@ -124,7 +128,7 @@ class Car:
                 self.lidar = None
 
     def _watch_goal(self, t):
-        if self.autonomy.goal is None or self._engaged() or self._engaged_at is None:
+        if self.autonomy.goal is None and self.autonomy.follower is None or self._engaged() or self._engaged_at is None:
             self._engaged_at = t
         elif t - self._engaged_at > GOAL_WAITS:
             self.autonomy.cancel()
@@ -188,6 +192,45 @@ class Car:
         self.goal_dropped = False
         self._engaged_at = self.t
         self.autonomy.set_goal(x, y)
+
+    def follow(self, kind, width=0.55):
+        """Along the line it stands on ('line'), or between two lines so far apart that lie before it ('lane')."""
+        with self.lock:
+            if kind == 'line':
+                if self.stm32 is None or self.stm32.eyes is None:
+                    raise ValueError('no line sensor')
+                follower = LineFollower()
+                follower.sees(self.t, self.stm32.eyes)
+                if not follower.begin():
+                    raise ValueError('no line')
+            elif kind == 'lane':
+                if self.camera is None:
+                    raise ValueError('no camera')
+                follower = lane.LaneFollower(width)
+            else:
+                raise ValueError('unknown')
+            self.autonomy.follow(follower)
+            self.goal_dropped, self.tour, self._engaged_at = False, None, self.t
+            if kind == 'lane':
+                threading.Thread(target=self._look_out, args=(follower,), daemon=True).start()
+
+    def _look_out(self, follower):
+        """Passes on what the camera sees for as long as this follower drives."""
+        number = self.camera.number
+        while self.autonomy.follower is follower:
+            got = self.camera.picture(number, wait=1.0)
+            if got:
+                number = got[0]
+                self.see(got[1])
+
+    def see(self, jpeg):
+        t = self.t
+        try:
+            spots = lane.candidates(jpeg)
+        except OSError:                         # a picture that broke off
+            return
+        with self.lock:
+            self.autonomy.on_lines(self.t, t - lane.DELAY, spots)
 
     def stop(self):
         with self.lock:
@@ -286,7 +329,7 @@ class Car:
 
     # ------------------------------------------------------------------- what it does without being asked
     def _free(self):
-        return self.knows_house() and self.hindrance() is None and self.autonomy.state != 'driving' and (self.tour is None or self.tour['over'])
+        return self.knows_house() and self.hindrance() is None and not self.autonomy.busy and (self.tour is None or self.tour['over'])
 
     def _by_itself(self, t):
         if t - self._looked_at_clock < 2:
@@ -332,7 +375,7 @@ class Car:
         """A house from a file instead of the one it knows, which is put aside. It then looks for its place in it."""
         grid, told = house_file.read(data)
         with self.lock:
-            if self.autonomy.state == 'driving' or abs(self.autonomy._v) > 0.03:
+            if self.autonomy.busy or abs(self.autonomy._v) > 0.03:
                 raise ValueError('driving')
             if self.keeper:
                 self.keeper.forget()

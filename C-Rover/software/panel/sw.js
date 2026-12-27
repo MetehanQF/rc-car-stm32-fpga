@@ -1,7 +1,7 @@
 'use strict';
 /* Runs on the phone even when the panel is closed. A push says only that there is something; what, it asks the car. */
 const NEWS = {
-  autonomy: { arrived: 'Hedefe ulaştı.', unreachable: 'Hedefe giden bir yol bulamadı.', stuck: 'Sıkıştı ve durdu.', lost: 'Yerini kaybetti.' },
+  autonomy: { arrived: 'Hedefe ulaştı.', unreachable: 'Hedefe giden bir yol bulamadı.', stuck: 'Sıkıştı ve durdu.', lost: 'Yerini kaybetti.', off_track: 'Çizgi bitti, durdu.' },
   tour: { done: 'Turu bitirdi.', missed: 'Turu bitirdi, bazı yerlere ulaşamadı.' },
   plan: { missed: 'Planlı turu atladı.', low: 'Bataryası azaldı, eve dönüyor.' },
   battery: { low: 'Bataryası azaldı.', empty: 'Bataryası bitmek üzere.' },

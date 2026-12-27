@@ -50,6 +50,7 @@ def main():
     eye = camera.Camera(shlex.split(a.camera)) if a.camera else None
     data = Path(a.data) if a.data else None
     kept = dict(keeper=Keeper(data / 'map.npz'), home=Home(data / 'home.json'), album=Album(data / 'photos', eye) if eye else None) if data else {}
+    kept['camera'] = eye
     car = Car(lambda: SerialPort(a.stm32), lambda: SerialPort(a.lidar, lidar.BAUD), **kept)
     recorder = Recorder(car, data / 'drives') if data else None
     bell = Bell(data / 'phones.json') if data else None

@@ -15,7 +15,7 @@ static const char *current;
     if (FIRST_ONLY) exit(1); } } while (0)
 
 static bench_t b;
-static struct { int gyros, ranges, statuses; int turn_rate; int mm[TOF_COUNT]; int status[7]; int radio_ranges; int floors; int floor[FLOOR_COUNT]; } heard;
+static struct { int gyros, ranges, statuses; int turn_rate; int mm[TOF_COUNT]; int status[7]; int radio_ranges; int floors; int floor[FLOOR_COUNT]; int eyes; int eye[EYES]; } heard;
 static bool sticks;                         /* the controller is on */
 static int throttle, mode;
 
@@ -33,7 +33,7 @@ static void listen(void)
             char *star = strchr(line[port], '*');
             CHECK(star && strtoul(star + 1, NULL, 16) == crc16(line[port], (unsigned)(star - line[port])));
             unsigned n;
-            int v[7];
+            int v[8];
             if (sscanf(line[port], "G,%u,%d*", &n, v) == 2) {
                 CHECK(port == PORT_PI);
                 heard.gyros++;
@@ -48,6 +48,10 @@ static void listen(void)
                 CHECK(port == PORT_PI);
                 heard.floors++;
                 memcpy(heard.floor, v, sizeof heard.floor);
+            } else if (sscanf(line[port], "L,%u,%d,%d,%d,%d,%d,%d,%d,%d*", &n, v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, v + 7) == 9) {
+                CHECK(port == PORT_PI);
+                heard.eyes++;
+                memcpy(heard.eye, v, sizeof heard.eye);
             } else CHECK(!"a line that nobody knows");
         }
     }
@@ -369,6 +373,40 @@ static void test_floor(void)
     CHECK(b.left == 0 && heard.floor[2] == 0);
 }
 
+static bool near(int value, int wanted) { return value > wanted - 260 && value < wanted + 260; }     /* a round of the model takes 250 us */
+
+static void test_eyes(void)
+{
+    fresh("how dark the floor is");
+    run(1000);
+    CHECK(heard.eyes >= 35 && heard.eyes <= 51);
+    for (int i = 0; i < EYES; i++) CHECK(near(heard.eye[i], 600));
+    for (int line = 0; line < EYES; line++) {                       /* a strip of tape under one after the other */
+        b.eye_us[line] = 2300;
+        run(60);
+        for (int i = 0; i < EYES; i++) CHECK(near(heard.eye[i], i == line ? 2300 : 600));
+        CHECK(heard.floor[1] == 1);
+        b.eye_us[line] = 600;
+    }
+    for (int i = 0; i < EYES; i++) b.eye_us[i] = 2500;              /* a line across is still a floor */
+    run(200);
+    CHECK(heard.floor[1] == 1 && !floor_drop(&b.rover.floor));
+    for (int i = 0; i < EYES; i++) b.eye_us[i] = i == 7 ? 600 : 60000;      /* half of it over an edge */
+    run(200);
+    CHECK(heard.floor[1] == 1 && heard.eye[0] == EYES_DARK && near(heard.eye[7], 600));
+    b.floor[1] = 0;
+    run(200);
+    CHECK(heard.floor[1] == 0);
+    for (int i = 0; i < EYES; i++) CHECK(heard.eye[i] == EYES_DARK);
+
+    fresh("a line sensor that is not there says nothing");
+    b.floor[1] = -1;
+    bench_restart(&b);
+    run(1000);
+    CHECK(heard.eyes == 0 && heard.floors > 15);
+    CHECK(b.refused == 0);
+}
+
 static void test_wrap(void)
 {
     fresh("millisecond counter wraps after 49 days");
@@ -382,12 +420,13 @@ static void test_wrap(void)
     run(1200);
     CHECK(all_right() && heard.gyros > 0);
     run(2000);
+    for (int i = 0; i < EYES; i++) CHECK(near(heard.eye[i], 600));
     CHECK(board_ms() < 5000 && all_right() && heard.gyros > 95 && b.resets[BUS_TOF] == 0);
 }
 
 int main(void)
 {
-    test_start(); test_values(); test_timing(); test_sensor_faults(); test_assisted(); test_floor(); test_wrap();
+    test_start(); test_values(); test_timing(); test_sensor_faults(); test_assisted(); test_floor(); test_eyes(); test_wrap();
     printf("whole firmware: %d checks, %d failed\n", checks, failures);
     return failures != 0;
 }

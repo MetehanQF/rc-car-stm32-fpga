@@ -4,7 +4,7 @@ import numpy as np
 
 from rover.interface import LidarScan
 from rover.geometry import transform
-from rover.params import FLOOR, LIDAR_X, TOF, TOF_HALF_FOV, TOF_UP, TOF_Z
+from rover.params import EYES, FLOOR, LIDAR_X, TOF, TOF_HALF_FOV, TOF_UP, TOF_Z
 
 BEAMS, SCAN_TIME = 500, 0.1               # RPLIDAR C1: 5000 samples/s at 10 turns/s, 0.72 deg apart
 LIDAR_MIN, LIDAR_MAX = 0.05, 12.0
@@ -20,6 +20,8 @@ class Sensors:
         self.lidar_noise, self.lidar_bias, self.lidar_dropout = LIDAR_NOISE, 0.0, LIDAR_DROPOUT
         self.tof_noise = 1.0
         self.tof_sight = np.repeat(TOF_Z, 9), np.tan(TOF_UP - TOF_HALF_FOV)      # the lower edge of what they see
+        self.eye_floor, self.eye_tape = rng.uniform(350, 900), rng.uniform(1900, 2600)        # us; what Pololu measured is 2500 on black
+        self.eye_gain = rng.uniform(0.88, 1.12, len(EYES))
         self.angles = -np.arange(BEAMS) * 2 * np.pi / BEAMS  # spins clockwise
         self.offsets = (np.arange(BEAMS) + 1 - BEAMS) / BEAMS * SCAN_TIME
 
@@ -41,6 +43,17 @@ class Sensors:
         spots = np.array([FLOOR[0], *((FLOOR[1][0], y) for y in (-0.032, -0.014, 0.014, 0.032)), FLOOR[2]])
         there = ~world.over_hole(transform(pose, spots))
         return int(there[0]), int(there[1:5].any()), int(there[5])
+
+    def eyes(self, pose, world):
+        """Microseconds for each of the line sensor's eyes, from right to left. Each sees a spot about 8 mm across."""
+        side, along = np.meshgrid(np.linspace(-0.004, 0.004, 5), (-0.003, 0.0, 0.003))
+        spots = np.stack([np.full(len(EYES) * side.size, FLOOR[1][0]) + np.tile(along.ravel(), len(EYES)),
+                          np.repeat(EYES, side.size) + np.tile(side.ravel(), len(EYES))], -1)
+        at = transform(pose, spots)
+        on = (world.off_tape(at) < 0) if world.tapes else np.zeros(len(at), bool)
+        boards = self.eye_floor * (1 + 0.12 * np.sin(np.floor(at[:, 0] / 0.14) * 12.9898 + np.floor(at[:, 1] / 1.2) * 78.233))
+        light = (1 / np.where(on, self.eye_tape, boards)).reshape(len(EYES), -1).mean(1)
+        return self.eye_gain / light * (1 + 0.03 * self.rng.standard_normal(len(EYES)))
 
     def lidar(self, t, times, poses, world):
         """The head turns while the car moves, so every beam starts from its own pose."""

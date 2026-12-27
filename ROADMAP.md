@@ -11,7 +11,7 @@ what exists instead of implying capabilities that do not. Status as of
 | 02 · 1 | Rover chassis: hull, power, emergency stop | 🛠 designed, hull test-printed, parts arriving |
 | 02 · 2 | Obstacle avoidance | 📐 mounts drawn, sensors in the basket, software simulated |
 | 02 · 3 | Heading | 📐 mount drawn, IMU in the basket, software simulated |
-| 02 · 4 | Line and lane following | 📐 mounts drawn, camera and Pi on hand, line sensor in the basket |
+| 02 · 4 | Line and lane following | 📐 mounts drawn, camera and Pi on hand, line sensor in the basket, software simulated |
 | 02 · 5 | Mapping | 📐 mast drawn, LiDAR ordered, software simulated |
 | 02 · K | Handheld controller | 📐 designed, firmware simulated, nothing bought or printed |
 | 03 | Payload modules | 📝 plan on paper only |
@@ -96,7 +96,8 @@ further ahead with a Camera Module 3 NoIR on the Raspberry Pi 5.
 - [x] Line sensor holder, tilting camera mount, Pi tray, regulator trays
 - [x] Pi 5 and camera on hand
 - [ ] QTR-8RC and the XL4016 Pi supply (in the basket)
-- [ ] Line following on the STM32, lane detection on the Pi, the Pi ↔ STM32 link
+- [ ] Line and lane following: written and driven in simulation, not yet on the car. The STM32 reads the line sensor,
+  the Pi steers by it or by the camera, so the rules for who may drive stay in one place
 
 ### Stage 5 — mapping 📐
 

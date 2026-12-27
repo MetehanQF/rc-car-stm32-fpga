@@ -10,7 +10,8 @@
  *                             long cable cannot take the gyro along
  *   PE7-11     open drain     XSHUT of the sensors at -45, -30, 0, 30, 45 degrees (2.8 V, never driven high)
  *   PE12 PE13  pulled up      floor switches (FC-51) under the right and left front corner: low is floor
- *   PE2,4,5,6  both ways      eyes 1, 3, 6 and 8 of the QTR-8RC in the middle
+ *   PE2,4,5,6  both ways      eyes 1, 3, 6 and 8 of the QTR-8RC in the middle; 1 is on the right
+ *   PD2,3,6,7  both ways      its eyes 2, 4, 5 and 7
  *   PC1        ADC1 IN11      battery through a divider by five (4 x 10 k above, 10 k below)
  *   PD12-15    board LEDs     green link, orange autonomous, red stopped, blue Pi
  */
@@ -211,21 +212,25 @@ void tof_power(unsigned index, bool on)
 }
 
 /* ------------------------------------------------------------------- floor */
-#define EYE_PINS (GPIO_PIN_2 | GPIO_PIN_4 | GPIO_PIN_5 | GPIO_PIN_6)
+static const struct { GPIO_TypeDef *port; uint8_t pin; } eye[EYES] = {
+    { GPIOE, 2 }, { GPIOD, 2 }, { GPIOE, 4 }, { GPIOD, 3 }, { GPIOD, 6 }, { GPIOE, 5 }, { GPIOD, 7 }, { GPIOE, 6 },
+};
 
 void eyes_charge(bool on)
 {
-    /* output or input, two bits for each pin */
-    const uint32_t mask = GPIO_MODER_MODER2 | GPIO_MODER_MODER4 | GPIO_MODER_MODER5 | GPIO_MODER_MODER6;
-    const uint32_t output = GPIO_MODER_MODER2_0 | GPIO_MODER_MODER4_0 | GPIO_MODER_MODER5_0 | GPIO_MODER_MODER6_0;
-    GPIOE->BSRR = EYE_PINS;
-    GPIOE->MODER = (GPIOE->MODER & ~mask) | (on ? output : 0U);
+    for (unsigned i = 0; i < EYES; i++) {
+        uint32_t shift = 2U * eye[i].pin;                               /* output or input, two bits for each pin */
+        eye[i].port->BSRR = 1U << eye[i].pin;
+        eye[i].port->MODER = (eye[i].port->MODER & ~(3U << shift)) | (on ? 1U << shift : 0U);
+    }
 }
 
 uint8_t eyes_discharged(void)
 {
-    uint32_t low = ~GPIOE->IDR;
-    return (uint8_t)((low >> 2 & 1U) | (low >> 4 & 1U) << 1 | (low >> 5 & 1U) << 2 | (low >> 6 & 1U) << 3);
+    uint32_t e = GPIOE->IDR, d = GPIOD->IDR;                            /* all at the same moment, as nearly as it goes */
+    unsigned low = 0;
+    for (unsigned i = 0; i < EYES; i++) low |= (~(eye[i].port == GPIOE ? e : d) >> eye[i].pin & 1U) << i;
+    return (uint8_t)low;
 }
 
 bool corner_floor(bool left) { return !(GPIOE->IDR & (left ? GPIO_PIN_13 : GPIO_PIN_12)); }
@@ -238,7 +243,7 @@ static void sensors_init(void)
     __HAL_RCC_I2C3_CLK_ENABLE();
     for (unsigned i = 0; i < TOF_COUNT; i++) tof_power(i, false);
     pins(GPIOE, GPIO_PIN_7 | GPIO_PIN_8 | GPIO_PIN_9 | GPIO_PIN_10 | GPIO_PIN_11, GPIO_MODE_OUTPUT_OD, GPIO_NOPULL, 0);
-    pins(GPIOE, EYE_PINS, GPIO_MODE_OUTPUT_PP, GPIO_NOPULL, 0);
+    for (unsigned i = 0; i < EYES; i++) pins(eye[i].port, 1U << eye[i].pin, GPIO_MODE_OUTPUT_PP, GPIO_NOPULL, 0);
     pins(GPIOE, GPIO_PIN_12 | GPIO_PIN_13, GPIO_MODE_INPUT, GPIO_PULLUP, 0);
     i2c_reset(BUS_GYRO);
     i2c_reset(BUS_TOF);
@@ -347,6 +352,17 @@ void board_init(void)
 void _init(void) { }                    /* the startup code's C library call wants it; there is nothing to do */
 
 uint32_t board_ms(void) { return HAL_GetTick(); }
+
+/* The millisecond counter, and how far the timer behind it has counted down since. */
+uint32_t board_us(void)
+{
+    uint32_t ms, left;
+    do {
+        ms = HAL_GetTick();
+        left = SysTick->VAL;
+    } while (ms != HAL_GetTick());
+    return ms * 1000U + (SysTick->LOAD - left) / (SystemCoreClock / 1000000U);
+}
 
 void board_watchdog_feed(void) { IWDG->KR = 0xAAAA; }
 

@@ -123,6 +123,7 @@ fazla ya da sınır dışı olan satır tümüyle atılır.
 | `S` | STM32 → ESP32 ve Pi, 10 Hz | sıra, durum, sol, sağ, Pi bağlı mı (0/1), kumandanın hız sınırı (300, 600, 1000), batarya (mV; 0 = ölçülmüyor) |
 | `D` | STM32 → Pi (20 Hz) ve ESP32 (10 Hz) | sıra, sonra sağdan sola beş mesafe (mm): −45°, −30°, 0°, 30°, 45°. 9999 = menzilde (yaklaşık 1,3 m) bir şey yok, **−1 = sensör çalışmıyor** |
 | `F` | STM32 → Pi, 20 Hz ve değişince hemen | sıra, sağ köşe, orta, sol köşe: 1 = zemin var, **0 = zemin yok**, −1 = sensör yok ya da henüz zemin görmedi |
+| `L` | STM32 → Pi, 50 Hz | sıra, çizgi sensörünün sekiz gözü sağdan sola (µs): zemin koyulaştıkça büyür, 3000 = ışık dönmedi. Sensör henüz zemin görmediyse gönderilmez |
 | `G` | STM32 → Pi, 50 Hz | sıra, dönüş hızı (binde bir rad/s, sola artı). Jiroskop susarsa satır da kesilir |
 
 - **Anahtarlar:** bit 0–1 HIZ (0 yavaş, 1 orta, 2 hızlı), 2 FAR, 3–4 MOD (0 MANUEL, 1 YARDIMLI, 2 OTONOM),

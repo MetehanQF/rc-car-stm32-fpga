@@ -21,6 +21,7 @@ from .life import move_in
 from .simulation import DT, Body
 from .stm32 import GYRO
 from .survey import survey
+from .track import lane, line
 from .world import box, random_house, random_room
 
 PAGE = Path(__file__).with_name('remote.html')
@@ -56,8 +57,8 @@ class Wire:
 
 
 class VirtualCar:
-    def __init__(self, folder, seed, attendant=False, house=False, people=0):
-        self.people = people
+    def __init__(self, folder, seed, attendant=False, house=False, people=0, track=None):
+        self.people, self.track = people, track
         self.attendant, self.idle_since = attendant, None
         self.lock = threading.Lock()
         self.folder = Path(folder)
@@ -71,7 +72,11 @@ class VirtualCar:
         threading.Thread(target=self._live, daemon=True).start()
 
     def new_room(self, seed, house=False):
-        world, start, goal = random_house(seed) if house else random_room(seed)
+        if self.track:
+            world, start, course, *_ = lane(seed) if self.track == 'lane' else line(seed, self.track)
+            goal = course[len(course) // 2]
+        else:
+            world, start, goal = random_house(seed) if house else random_room(seed)
         self.places = goal if house else [goal]
         if self.people:
             move_in(world, start, np.random.default_rng(), self.people)

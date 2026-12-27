@@ -20,7 +20,7 @@ WAITING, MANUAL, STOPPED, EMERGENCY = 0, 1, 5, 7
 
 class Listener:
     def __init__(self):
-        self.heard, self.gyro, self.tof, self.floor = [], [], [], []
+        self.heard, self.gyro, self.tof, self.floor, self.eyes = [], [], [], [], []
 
     def on_motors(self, *report):
         self.heard.append(report)
@@ -33,6 +33,9 @@ class Listener:
 
     def on_floor(self, t, floor):
         self.floor.append(floor)
+
+    def on_eyes(self, t, took):
+        self.eyes.append(took)
 
 
 class Line(unittest.TestCase):
@@ -115,9 +118,11 @@ class Line(unittest.TestCase):
 
     def test_the_floor_is_reported(self):
         self.run_board(500)
-        self.assertEqual(self.ear.floor[-1], (None, None, None))
-        self.board.floor = (1, 1, -1)
+        self.assertEqual((self.ear.floor[-1], self.ear.eyes), ((None, None, None), []))
+        self.board.floor, self.board.eyes = (1, 1, -1), [600] * 7 + [2300]
         self.run_board(500)
+        self.assertGreater(self.ear.eyes[-1][7], 2000)              # the last one is the left one
+        self.assertLess(max(self.ear.eyes[-1][:7]), 900)
         self.assertEqual(self.ear.floor[-1], (True, True, None))
         self.board.floor = (0, 1, -1)
         self.run_board(20)

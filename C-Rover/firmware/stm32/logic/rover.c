@@ -8,7 +8,7 @@ void rover_init(rover_t *r)
 {
     uint32_t now = board_ms();
     memset(r, 0, sizeof *r);
-    r->last_step = r->last_status = r->last_ranges = now;
+    r->last_step = r->last_status = r->last_ranges = r->last_eyes = now;
     drive_init(&r->drive, now);
     sensing_init(&r->sensing, now);
     floor_init(&r->floor, now);
@@ -42,6 +42,16 @@ static void send_floor(rover_t *r)
     field[0] = r->floor_sequence++;
     floor_report(&r->floor, field + 1);
     board_write(PORT_PI, text, write_line(text, 'F', field, 1 + FLOOR_COUNT));
+}
+
+/* L,<sequence>,<us> x 8: how dark the floor is under the line sensor's eyes, from right to left */
+static void send_eyes(rover_t *r)
+{
+    char text[LINE_SPACE];
+    int32_t field[1 + EYES];
+    if (!floor_eyes(&r->floor, field + 1)) return;
+    field[0] = r->eyes_sequence++;
+    board_write(PORT_PI, text, write_line(text, 'L', field, 1 + EYES));
 }
 
 void rover_pass(rover_t *r)
@@ -90,4 +100,8 @@ void rover_pass(rover_t *r)
         send_floor(r);
     }
     r->drop = sensors.drop;
+    if (now - r->last_eyes >= EYES_MS) {
+        r->last_eyes = now;
+        send_eyes(r);
+    }
 }

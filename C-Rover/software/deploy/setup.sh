@@ -29,7 +29,7 @@ grep -q 'Raspberry Pi 5' /proc/device-tree/model || stop "Bu bir Raspberry Pi 5 
 
 say "1/6 Paketler"
 apt-get update -q
-apt-get install -y -q python3-numpy python3-scipy curl ca-certificates
+apt-get install -y -q python3-numpy python3-scipy python3-pil curl ca-certificates
 command -v rpicam-vid >/dev/null || apt-get install -y -q rpicam-apps-lite
 
 say "2/6 Donanım ayarları"
