@@ -24,6 +24,12 @@ const STATES = {
   calibrating: HINDRANCES.calibrating,
   idle: ['Hazır', 'Haritadan bir hedef seç.', 'ok'],
   driving: ['Hedefe gidiyor', 'Yeni bir şey gördükçe yolunu yeniden hesaplar.', 'ok'],
+  following: ['Takip ediyor', '', 'ok'],
+  line: ['Çizgiyi izliyor', 'Çizgi bitince ya da DUR’a basınca durur.', 'ok'],
+  lane: ['Şeritte gidiyor', 'Şerit bitince ya da DUR’a basınca durur.', 'ok'],
+  blocked: ['Bekliyor', 'Önünde bir şey var. Kalkınca devam eder.', 'wait'],
+  blind: ['Bekliyor', 'Çizgi sensöründen ya da kameradan bilgi gelmiyor.', 'wait'],
+  off_track: ['Çizgi bitti', 'Çizginin devamını bulamadığı için durdu.', 'wait'],
   arrived: ['Hedefe ulaştı', 'Yeni bir hedef seçebilirsin.', 'ok'],
   unreachable: ['Yol yok', 'Araç hedefe giden, sığabileceği bir yol bulamadı.', 'bad'],
   stuck: ['Sıkıştı', 'Uzun süre ilerleyemediği için durdu. Başka bir hedef dene.', 'bad'],
@@ -35,7 +41,8 @@ const PROBLEMS = {
   calibrating: 'Araç hazırlanıyor, birkaç saniye sonra dene.', lost: 'Araç yerini arıyor. Bulunca yeniden dene.', 'outside the map': 'Orası haritanın dışında.',
   forbidden: 'Orası yasak bölgenin içinde.', 'name taken': 'Bu adda bir yer zaten var.', 'bad name': 'Ad 1–30 karakter olmalı.', 'bad area': 'Bölgenin her kenarı en az 10 cm olmalı.',
   'bad time': 'Saati ve en az bir günü seç.', 'not a house': 'Bu dosya bir ev yedeği değil ya da bozuk.', 'empty map': 'Henüz yedeklenecek bir harita yok.',
-  'too many': 'Daha fazlası eklenemiyor.', driving: 'Araç dururken dene.', 'bad number': 'Ölçülerden biri olamayacak kadar büyük ya da küçük.', 'no such place': 'Bu yer artık yok.',
+  'too many': 'Daha fazlası eklenemiyor.', driving: 'Araç dururken dene.', 'no line sensor': 'Çizgi sensörü bağlı değil ya da henüz zemini görmedi.', 'no line': 'Sensörün altında çizgi yok. Aracı, ön tamponu çizginin üstüne gelecek biçimde koy.',
+  'no camera': 'Kamera olmadan şerit izlenemez.', 'bad width': 'Şerit 38 ile 90 cm arasında olmalı.', 'bad number': 'Ölçülerden biri olamayacak kadar büyük ya da küçük.', 'no such place': 'Bu yer artık yok.',
 };
 const OTHERS = {
   tour: { done: 'Tur bitti', missed: 'Tur bitti, bazı yerlere ulaşılamadı' }, photo: { taken: 'Fotoğraf çekildi', failed: 'Fotoğraf çekilemedi' },
@@ -48,6 +55,7 @@ const TINTS = ['#41506a', '#54493a', '#3b5347', '#54435a', '#5a4342', '#35535a',
 let s = null, shape = null, chosen = null, heard = 0, noteTimer = 0;
 let home = { places: [], zones: [], base: [0, 0] }, replay = null, fencing = null;       // replay: a recorded drive on the map instead of now; more.js
 
+const busy = s => s.autonomy === 'driving' || s.autonomy === 'following';
 async function send(command) {
   try {
     const r = await fetch('/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(command) });
@@ -353,7 +361,7 @@ function driven(p) {
 function drawSolid() {
   const c = Math.cos(pose[2]), n = Math.sin(pose[2]);
   Scene.draw({
-    time: still.matches ? 0 : performance.now(), sweep: still.matches || seen.autonomy !== 'driving' ? 0 : 0.55,
+    time: still.matches ? 0 : performance.now(), sweep: still.matches || !busy(seen) ? 0 : 0.55,
     zones: (replay ? replay.home : home).zones.map(z => z.points), pose, tilt, wheels, colour, trail, scan: seen.scan, path: route(), driven: driven(route()), chosen, goal: seen.autonomy === 'driving' ? seen.goal : null,
     sights: shape.sensors.flatMap((sensor, i) => {
       const r = seen.ranges[i];
@@ -474,7 +482,7 @@ function frame() {
   const end = trail.at(-1);
   if (!end || Math.hypot(pose[0] - end[0], pose[1] - end[1]) > 0.05) { trail.push([pose[0], pose[1]]); if (trail.length > 1500) trail.shift(); }
   const newest = reports.at(-1), first = reports[0];
-  let moving = replay ? replay.playing : !still.matches && (s.autonomy === 'driving' || t < newest.t && (Math.hypot(newest.pose[0] - first.pose[0], newest.pose[1] - first.pose[1]) > 0.004 || Math.abs(shorter(newest.pose[2] - first.pose[2])) > 0.004));
+  let moving = replay ? replay.playing : !still.matches && (busy(s) || t < newest.t && (Math.hypot(newest.pose[0] - first.pose[0], newest.pose[1] - first.pose[1]) > 0.004 || Math.abs(shorter(newest.pose[2] - first.pose[2])) > 0.004));
   if (covered) return;                                       // nobody sees it
   if (solid) {
     moving = Scene.follow(pose, still.matches ? 1 : 1 - Math.exp(-Math.min(passed, 100) / 700)) || moving;
@@ -506,8 +514,9 @@ function changed(what, value) {
 }
 
 function show() {
-  let [title, detail, kind] = HINDRANCES[s.hindrance] || STATES[s.autonomy === 'idle' && s.place === 'searching' ? 'searching' : s.waiting ? 'waiting' : s.autonomy];
+  let [title, detail, kind] = HINDRANCES[s.hindrance] || STATES[s.autonomy === 'idle' && s.place === 'searching' ? 'searching' : s.follow ? s.follow.held || s.follow.kind : s.waiting ? 'waiting' : s.autonomy];
   if (s.hindrance && s.autonomy === 'driving') detail += ' Hedef duruyor; araç sırası gelince gider.';
+  if (s.hindrance && s.follow) detail += ' Araç, sırası gelince çizgiyi izlemeye başlar.';
   if (s.dropped) detail += ' Son hedef, araca beş dakika sürme izni verilmediği için iptal edildi.';
   set('title', title); set('detail', detail); $('status').className = 'status ' + kind;
   $('power').hidden = !s.battery;
@@ -759,7 +768,7 @@ $('go').addEventListener('click', async () => {
   choose(null);
   await send({ do: 'goal', x, y });
 });
-$('stop').addEventListener('click', async () => { choose(null); if (await send({ do: 'stop' })) note('Hedef iptal edildi.'); });
+$('stop').addEventListener('click', async () => { const following = s && s.follow; choose(null); if (await send({ do: 'stop' })) note(following ? 'Araç durduruldu.' : 'Hedef iptal edildi.'); });
 $('forget').addEventListener('click', async () => {
   if (confirm('Evin kayıtlı haritası silinsin mi? Araç şu an durduğu yerden yeni bir haritaya başlar.')) await send({ do: 'forget' });
 });

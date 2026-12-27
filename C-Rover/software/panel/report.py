@@ -18,17 +18,19 @@ def report(car, camera, seen, name='', recorder=None, album=None, health=None, m
     with car.lock:
         a, link, lidar = car.autonomy, car.stm32, car.lidar
         driving = a.plan is not None and a.state == 'driving'
+        f = a.follower
         cm = lambda points: np.round(np.asarray(points, float).reshape(-1, 2) * 100).astype(int).ravel().tolist()
         out = dict(
             t=round(car.t, 3), autonomy=a.state, hindrance=car.hindrance(), dropped=car.goal_dropped,
             pose=[round(float(v), 3) for v in a.pose], goal=None if a.goal is None else np.round(a.goal, 2).tolist(),
-            path=cm(a.plan.path[::2]) if driving else [], left=round(float(a.plan.along[-1]), 2) if driving else None,
+            path=cm(a.plan.path[::2]) if driving else cm(f.way(a.pose)) if f else [], left=round(float(a.plan.along[-1]), 2) if driving else None,
             scan=cm(transform(a.last_scan_at, a.last_scan_pts[::2])), quality=round(a.match_quality, 2),
             speed=round(float(a._v), 2), limit=round(a.limit * V_MAX * max(a.speed_scale, 1), 2),
             stm32=link.state if link else None, battery=link.battery if link else None, charge=car.battery.percent, low=car.battery.told,
             contacts=a.felt, waiting=a.waiting, floor=[None if f is None else int(f) for f in a.floor], drops=a.drops, scale=round(a.speed_scale, 2), house=car.knows_house(), tour=car.tour and dict(car.tour, stops=[dict(name=s['name'], state=s['state']) for s in car.tour['stops']]),
             ranges=[None if r is None else -1 if r == math.inf else round(r, 2) for r in (link.ranges if link else [None] * 5)],
             working={'stm32': car.hindrance() not in ('stm32_missing', 'stm32_silent'), **{n: car.working(n) for n in ('lidar', 'gyro', 'ranges')}},
+            follow=f and dict(kind=f.kind, phase=f.phase, held=a.held), eyes=link.eyes if link else None,
             place=a.place, frame=a.frame, camera=camera.state if camera else 'none',
             events=[e for e in car.events if e[0] > seen.get('event', 0)][-40:])
         if out['events']:

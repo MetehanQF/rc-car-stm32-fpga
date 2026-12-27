@@ -51,7 +51,9 @@ typedef struct {
     unsigned     sent_length[PORT_COUNT], refused;                 /* lines that did not fit into the 256 byte buffer */
     bool         emergency;
     int          floor[FLOOR_COUNT];    /* 1 floor, 0 none, -1 nothing connected; right, middle, left */
-    bool         charging, empty;       /* the eyes' capacitors */
+    bool         charging;              /* the eyes' capacitors */
+    uint8_t      empty;                 /* one bit each */
+    uint16_t     eye_us[EYES];          /* what they take to discharge above the floor in the middle, right to left */
     uint64_t     let_go;
     uint16_t     battery_mv;
     int16_t      left, right;

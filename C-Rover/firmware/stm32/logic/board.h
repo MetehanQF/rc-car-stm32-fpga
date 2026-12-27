@@ -11,6 +11,7 @@ typedef enum { PORT_RADIO, PORT_PI, PORT_COUNT } port_t;
 typedef struct { bool link, autonomous, stopped, pi; } leds_t;
 
 uint32_t board_ms(void);
+uint32_t board_us(void);                                /* the same clock, finer; wraps after 71 minutes */
 void board_watchdog_feed(void);                         /* must come at least every 60 ms */
 void board_motors(int16_t left, int16_t right);         /* -1000..1000 */
 bool board_emergency(void);                             /* the drivers' enable line is low */

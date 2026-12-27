@@ -1,16 +1,50 @@
-"""What the camera on the virtual car sees: a lit room with a wooden floor, plain walls and boxes, as JPEG."""
+"""What the camera on the virtual car sees: a lit room with a wooden floor, plain walls and boxes, as JPEG.
+
+Drawn on an upright picture plane, where walls are columns, and from there onto the tilted one of the real camera."""
 import io
 
 import numpy as np
 from PIL import Image
 
-WIDTH, HEIGHT = 480, 270
-AHEAD, UP = 0.074, 0.24                 # where the lens is, metres
-FOCAL = WIDTH / 2 / np.tan(np.radians(33))      # Camera Module 3: 66 degrees wide
-HORIZON = HEIGHT / 2 - FOCAL * np.tan(np.radians(20))       # it looks 20 degrees down
+from rover.params import CAMERA_WIDE, CAMERA_X as AHEAD, CAMERA_Z as UP
+
+TILT = np.radians(20)                   # it looks down by this much
+PICTURE = 480, 270
+FOCAL = PICTURE[0] / 2 / np.tan(np.radians(CAMERA_WIDE / 2))
+WIDTH, HEIGHT = 600, 336                # of the upright plane: as much of it as the tilted picture shows
+HORIZON = 18.0
 TALL, LOW = 0.9, 0.12                   # height of what the LiDAR sees, and of what it does not
 COLUMN = np.arange(WIDTH)
 SIDEWAYS = np.arctan((WIDTH / 2 - COLUMN - 0.5) / FOCAL)
+
+
+def _tilted():
+    """Which spot of the upright plane each pixel of the picture shows."""
+    col, row = np.meshgrid(np.arange(PICTURE[0]) + 0.5 - PICTURE[0] / 2, np.arange(PICTURE[1]) + 0.5 - PICTURE[1] / 2)
+    deep, down = FOCAL * np.cos(TILT) - row * np.sin(TILT), FOCAL * np.sin(TILT) + row * np.cos(TILT)
+    return tuple(np.clip(v, 0, most - 1).astype(int) for v, most in ((HORIZON + FOCAL * down / deep, HEIGHT), (WIDTH / 2 + FOCAL * col / deep, WIDTH)))
+
+
+TILTED = _tilted()
+TAPE_CELL = 0.005
+
+
+def taped(world):
+    """The room's floor in small squares: is there tape? Worked out once."""
+    if getattr(world, 'tape_map', None) is None:
+        cells = np.zeros((int(world.height / TAPE_CELL) + 1, int(world.width / TAPE_CELL) + 1), bool)
+        for line, width in world.tapes:
+            for a, b in zip(line[:-1], line[1:]):
+                low, high = np.minimum(a, b) - width / 2, np.maximum(a, b) + width / 2
+                c0, r0 = np.maximum(low / TAPE_CELL, 0).astype(int)
+                c1, r1 = (high / TAPE_CELL).astype(int) + 1
+                y, x = np.mgrid[r0:min(r1, cells.shape[0]), c0:min(c1, cells.shape[1])]
+                x, y = (x + 0.5) * TAPE_CELL - a[0], (y + 0.5) * TAPE_CELL - a[1]
+                d = b - a
+                s = np.clip((x * d[0] + y * d[1]) / max(d @ d, 1e-12), 0, 1)
+                cells[r0:r1, c0:c1] |= np.hypot(x - s * d[0], y - s * d[1]) < width / 2
+        world.tape_map = cells
+    return world.tape_map
 ROW = np.arange(HEIGHT)[:, None]
 
 
@@ -42,6 +76,11 @@ def picture(world, pose):
     tint = (1 + 0.07 * np.sin(board * 12.9898 + piece * 78.233)) * FADE(DEPTH)
     tint = np.where((x - board * 0.14 < THIN) | ((row - piece) * 1.2 < THIN), tint * DARK, tint)
     image[FIRST:] = tint[..., None] * WOOD
+    if world.tapes:
+        cells = taped(world)
+        r, c = (y / TAPE_CELL).astype(int), (x / TAPE_CELL).astype(int)
+        on = cells[np.clip(r, 0, cells.shape[0] - 1), np.clip(c, 0, cells.shape[1] - 1)]
+        image[FIRST:][on] = (FADE(np.broadcast_to(DEPTH, on.shape))[on] * 34)[:, None]
     for low, height, colour in ((False, TALL, [226, 217, 198]), (True, LOW, [228, 140, 58])):
         r = world.cast(origins, angles, low=low)
         if low:                         # the nearest of everything; only where that is a low thing
@@ -64,5 +103,5 @@ def picture(world, pose):
         part[rows, cols] = (light[:, None] * np.array(colour)).astype(np.float32)
         image[:, seen] = part
     out = io.BytesIO()
-    Image.fromarray(np.clip(image, 0, 255).astype(np.uint8)).save(out, 'JPEG', quality=70)
+    Image.fromarray(np.clip(image, 0, 255).astype(np.uint8)[TILTED]).save(out, 'JPEG', quality=70)
     return out.getvalue()

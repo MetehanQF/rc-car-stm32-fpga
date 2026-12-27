@@ -94,6 +94,13 @@ BUGS = [  # file, what is there, what the bug makes of it
     ('floor.c', '    eyes_charge(true);\n    f->waiting = false;', '    f->waiting = false;'),
     ('floor.c', 'if (f->armed[i] && f->gone[i]) return true;', 'if (f->gone[i]) return true;'),
     ('floor.c', '        eyes_charge(false);\n', ''),
+    ('floor.c', '        f->fallen = 0;\n', ''),
+    ('floor.c', '    f->fallen |= news;\n', '    f->fallen = news;\n'),
+    ('floor.c', '& ~f->fallen', ''),
+    ('floor.c', 'f->fallen >> i & 1 ? f->took[i] : EYES_DARK', 'f->took[i]'),
+    ('floor.c', '    memset(f->sum, 0, sizeof f->sum);\n', ''),
+    ('floor.c', '!f->rounds || !f->armed[1]', '!f->rounds'),
+    ('rover.c', '        send_eyes(r);\n', ''),
     ('rover.c', '.battery_mv = board_battery_mv()', '.battery_mv = 0'),
     ('rover.c', '        send_ranges(r, PORT_PI, now);\n', '        send_ranges(r, PORT_RADIO, now);\n'),
 ]

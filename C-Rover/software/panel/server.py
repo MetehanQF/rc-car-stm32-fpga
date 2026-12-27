@@ -214,6 +214,8 @@ def make_handler(car, camera, access, name, recorder=None, album=None, bell=None
             what = asked['do']
             if what == 'goal':
                 car.set_goal(float(asked['x']), float(asked['y']))
+            elif what == 'follow':
+                car.follow(asked['what'], float(asked.get('width', 0.55)))
             elif what == 'stop':
                 car.stop()
             elif what == 'forget':
@@ -246,7 +248,7 @@ def make_handler(car, camera, access, name, recorder=None, album=None, bell=None
                 if sensible(new) != new or not new:
                     raise ValueError('bad number')
                 with car.lock:
-                    if car.autonomy.state == 'driving' or abs(car.autonomy._v) > 0.03:
+                    if car.autonomy.busy or abs(car.autonomy._v) > 0.03:
                         raise ValueError('driving')
                 measure({**MEASURED, **new})
             else:

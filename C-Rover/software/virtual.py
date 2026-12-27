@@ -21,6 +21,7 @@ def main():
     p.add_argument('--remote-port', type=int, default=8092, help='the page with the controller and the true room')
     p.add_argument('--room', type=int, default=7)
     p.add_argument('--house', type=int, help='a whole flat with this number instead of a room; its map and the names of its rooms are there already')
+    p.add_argument('--track', choices=('bends', 'corners', 'gaps', 'crossing', 'lane'), help='tape on the floor of a bare room: a line to follow, or a lane')
     p.add_argument('--people', type=int, default=0, help='so many people walk about in it')
     p.add_argument('--data', help='folder the map, drives and photos stay in; without it they are gone at the end')
     p.add_argument('--attendant', action='store_true',
@@ -30,7 +31,7 @@ def main():
     signal.signal(signal.SIGTERM, lambda *_: exit(0))
     with tempfile.TemporaryDirectory() as folder:
         data = a.data or f'{folder}/data'
-        car = VirtualCar(folder, a.room if a.house is None else a.house, a.attendant, a.house is not None, a.people)
+        car = VirtualCar(folder, a.room if a.house is None else a.house, a.attendant, a.house is not None, a.people, a.track)
         if a.house is not None:
             furnish(car.body.world, car.body.start, car.places, data)
         serve(car, a.remote_port)

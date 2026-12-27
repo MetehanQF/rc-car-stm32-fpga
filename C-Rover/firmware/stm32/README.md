@@ -42,7 +42,8 @@ make flash      # karta yazar (st-flash)
 | PA8 / PC9 | beş VL53L1X, ortak SCL / SDA |
 | PE7, PE8, PE9, PE10, PE11 | VL53L1X XSHUT: −45° (sağ), −30°, 0°, 30°, 45° (sol); P1 başlığında yan yana |
 | PE12 / PE13 | sağ / sol ön köşenin altındaki zemin anahtarı (FC-51), OUT; zemin varken düşük |
-| PE2, PE4, PE5, PE6 | QTR-8RC'nin 1, 3, 6 ve 8. gözü (orta) |
+| PE2, PE4, PE5, PE6 | QTR-8RC'nin 1, 3, 6 ve 8. gözü (orta); **1. göz aracın sağında** |
+| PD2, PD3, PD6, PD7 | QTR-8RC'nin 2, 4, 5 ve 7. gözü |
 | PC1 | batarya, beşte birine bölünmüş: artı uçtan 4 × 10 kΩ, GND'ye 1 × 10 kΩ |
 | PD12–15 | karttaki LED'ler: yeşil bağlantı, turuncu otonom, kırmızı durdu, mavi Pi |
 
@@ -94,6 +95,17 @@ Bir yer, açılıştan sonra 0,2 saniye zemin görmeden sayılmaz; böylece sens
 3. **Evdeki en koyu halıda dene.** Kızılötesi ışığı yutan simsiyah halı boşluk gibi görünür; araç orada durur.
 4. Masa kenarında, elin altında, YARDIMLI ve Yavaş'ta dene: ön tekerlekler kenardan inmeden durmalı. Sonra çapraz yaklaş.
 5. Bunlar geçse de merdivenin önünü kapalı tut.
+
+### Çizgi sensörü
+
+Sekiz gözün hepsi bağlanmalı: 19 mm'lik bant, yalnız dört göz bağlıyken ortadaki ikisinin arasında kaybolur. STM32 yalnız okur;
+direksiyonu Pi tutar ([`software`](../../software/README.md)), kimin süreceğine yine buradaki kurallar karar verir.
+
+1. Yere siyah elektrik bandı yapıştır, aracı üstüne koy. Panelde **Sürüş → Yerdeki çizgi** altındaki sekiz kutudan bandın üstündekiler
+   kararmalı.
+2. Bandı elinle aracın **soluna** kaydır: karanlık kutular da sola kaymalı. Sağa kayıyorsa gözler ters sırada bağlıdır (1 ile 8, 2 ile 7,
+   3 ile 6, 4 ile 5 yer değiştirir). Bunu düzeltmeden çizgiyi izletme; araç çizgiden kaçar.
+3. Kutular bant yokken de karışıksa sensörü zemine yaklaştır (3–9,5 mm).
 
 ### Raspberry Pi bağlantısı (yukarıdakiler bittikten sonra, yine tekerlekler havada)
 

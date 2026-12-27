@@ -43,6 +43,7 @@ function more() {
   if (changed('home', [home, s.house])) showHome();
   if (changed('tour', s.tour)) showTour();
   if (s.scan) drawAhead();
+  showFollowing();
 }
 
 /* ---- the check before a drive ---- */
@@ -82,6 +83,31 @@ function showChecks() {
   $('checks').replaceChildren(...list.map(([name, state, says]) => make('li', { className: state }, make('b', { textContent: name }), make('span', { textContent: says }))));
 }
 $('ready').addEventListener('click', () => { turnTo('car'); if (upright.matches) unfold(true); });
+
+/* ---- along a line on the floor ---- */
+$('laneWidth').value = localStorage.getItem('lane') || 55;
+$('eyes').append(...Array.from({ length: 8 }, () => make('i')));
+function showFollowing() {
+  const eyes = s.eyes && s.eyes.slice().reverse(), camera = s.camera !== 'none';      // the car tells them from right to left
+  $('following').hidden = !eyes && !camera;
+  $('alongLine').hidden = !eyes;
+  $('eyes').hidden = !eyes || !!s.follow && s.follow.kind === 'lane';
+  $('inLane').hidden = !camera;
+  $('laneWidth').parentElement.hidden = !camera || !!s.follow;
+  $('alongLine').setAttribute('aria-pressed', !!s.follow && s.follow.kind === 'line');
+  $('inLane').setAttribute('aria-pressed', !!s.follow && s.follow.kind === 'lane');
+  if (eyes) {
+    const light = [...eyes].sort((a, b) => a - b)[1], dark = Math.max(...eyes, light * 1.7, light + 250);
+    [...$('eyes').children].forEach((e, i) => { e.style.filter = `brightness(${1 - 0.85 * Math.max(0, eyes[i] - light) / (dark - light)})`; });
+  }
+  set('followTip', !s.follow ? 'Çizgi için ön tamponu çizginin üstüne koy. Şerit için aracı iki çizginin ortasına, düz bir yere koy.'
+    : { following: 'Çizgiyi görüyor.', crossing: 'Çizgi bir an görünmüyor, düz devam ediyor.', 'to the corner': 'Köşeye geldi.', turning: 'Çizginin devamını arıyor.', looking: 'Şeridi arıyor.' }[s.follow.phase]);
+}
+$('alongLine').addEventListener('click', () => send({ do: 'follow', what: 'line' }));
+$('inLane').addEventListener('click', () => {
+  localStorage.setItem('lane', $('laneWidth').value);
+  send({ do: 'follow', what: 'lane', width: $('laneWidth').value / 100 });
+});
 
 /* ---- places, the way home, tours ---- */
 let route_ = [];                                            // ids in the order they were touched
@@ -197,7 +223,7 @@ $('shoot').addEventListener('click', async () => {
 });
 
 /* ---- recorded drives ---- */
-const RESULTS = { arrived: ['ok', 'vardı'], unreachable: ['bad', 'yol bulamadı'], stuck: ['bad', 'sıkıştı'], lost: ['bad', 'yerini kaybetti'], idle: ['', 'durduruldu'] };
+const RESULTS = { arrived: ['ok', 'vardı'], unreachable: ['bad', 'yol bulamadı'], stuck: ['bad', 'sıkıştı'], lost: ['bad', 'yerini kaybetti'], off_track: ['', 'çizgi bitti'], idle: ['', 'durduruldu'] };
 function told(d) {
   const [kind, end] = d.by === 'hand' ? ['', 'kumandayla'] : RESULTS[d.result] || ['', ''];
   return { kind, name: d.to || (d.by === 'hand' ? 'Elle sürüş' : 'Sürüş'), says: [`${number(d.metres, 1)} m`, lasting(d.seconds), end, d.contacts ? `${d.contacts} temas` : ''].filter(Boolean).join(', ') };
@@ -307,7 +333,7 @@ function drawAhead() {
   const ratio = sized(c, w, h), g = c.getContext('2d');
   g.setTransform(ratio, 0, 0, ratio, 0, 0);
   g.clearRect(0, 0, w, h);
-  if (image.hidden || !image.naturalWidth || !s || s.autonomy !== 'driving' || s.hindrance || !s.path || s.path.length < 4) return;
+  if (image.hidden || !image.naturalWidth || !s || !busy(s) || s.hindrance || !s.path || s.path.length < 4) return;
   const fit = Math.min(w / image.naturalWidth, h / image.naturalHeight), W = image.naturalWidth * fit, H = image.naturalHeight * fit;
   const { x: ahead, z, tilt: down, wide } = shape.camera, a = down * Math.PI / 180, focal = W / 2 / Math.tan(wide * Math.PI / 360);
   const [px, py, turned] = s.pose, cos = Math.cos(turned), sin = Math.sin(turned), own = (x, y) => [(x - px) * cos + (y - py) * sin, -(x - px) * sin + (y - py) * cos];
@@ -398,7 +424,7 @@ async function phone() {
 phone().catch(() => { $('bell').hidden = true; $('bellText').textContent = 'Bildirimler burada kullanılamıyor.'; });
 
 const visits = +(localStorage.getItem('visits') || 0);
-if (visits < 3) { localStorage.setItem('visits', visits + 1); setTimeout(() => { if (s && s.autonomy !== 'driving' && !chosen) note('Hedef için dokun, gezmek için sürükle.', 6000); }, 1500); }
+if (visits < 3) { localStorage.setItem('visits', visits + 1); setTimeout(() => { if (s && !busy(s) && !chosen) note('Hedef için dokun, gezmek için sürükle.', 6000); }, 1500); }
 turnTo('drive');
 connect();
 film();

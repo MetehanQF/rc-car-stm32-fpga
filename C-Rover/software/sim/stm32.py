@@ -32,7 +32,7 @@ def library():
     c.board_new.restype = c.board_sent.restype = board
     for name, *arguments in (('free',), ('sent',), ('state',), ('left',), ('right',), ('run', ctypes.c_uint), ('press', yes),
                              ('type', number, ctypes.c_char_p, ctypes.c_uint), ('battery', number),
-                             ('turn_rate', ctypes.c_double), ('distance', number, number), ('break', number, yes), ('floor', number, number)):
+                             ('turn_rate', ctypes.c_double), ('distance', number, number), ('break', number, yes), ('floor', number, number), ('eye', number, number)):
         getattr(c, 'board_' + name).argtypes = [board, *arguments]
     return c
 
@@ -51,6 +51,7 @@ class Board:
         self.broken = set()                             # sensors that do not answer
         self.pi_to_board = self.board_to_pi = True      # the two wires
         self.floor = (-1, -1, -1)                       # right, middle, left: 1 floor, 0 none, -1 no sensor
+        self.eyes = None                                # what the line sensor's eight eyes take, us, right to left
 
     def __del__(self):
         self.c.board_free(self.b)
@@ -85,6 +86,8 @@ class Board:
             self.c.board_break(self.b, sensor, sensor in self.broken)
         for place, there in enumerate(self.floor):
             self.c.board_floor(self.b, place, there)
+        for eye, us in enumerate(self.eyes if self.eyes is not None else ()):
+            self.c.board_eye(self.b, eye, round(min(us, 60000)))
         count = self.c.board_run(self.b, ms)
         if self.board_to_pi:
             self.outgoing += ctypes.string_at(self.c.board_sent(self.b), count)

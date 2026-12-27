@@ -34,6 +34,7 @@ class World:
         self.shapes, self.heights, self.stuff = [], [], []  # (polygon, is_low); metres; what it is made of
         self.movers = []                                   # see sim/life.py
         self.holes = []                                    # polygons without a floor: stairs down
+        self.tapes = []                                    # lines on the floor: (points, width), see sim/track.py
         self.add(np.array([(0, 0), (width, 0), (width, height), (0, height)], float))
 
     def add(self, polygon, low=False, height=LOW, stuff=WALL):
@@ -103,6 +104,20 @@ class World:
             far[back] += self.cast(start, np.arctan2(turned[:, 1], turned[:, 0]), low, None)
             self.tricky = plain
         return far
+
+    def off_tape(self, pts):
+        """How far each point is from the edge of the nearest tape on the floor; negative on it. Infinite when
+        none is about: only the pieces less than 10 cm from the points' bounding box are looked at."""
+        pts, best = np.asarray(pts, float), np.full(len(pts), np.inf)
+        for line, width in self.tapes:
+            here = ((np.maximum(line[:-1], line[1:]) > pts.min(0) - 0.1) & (np.minimum(line[:-1], line[1:]) < pts.max(0) + 0.1)).all(1)
+            if not here.any():
+                continue
+            a, d = line[:-1][here], np.diff(line, axis=0)[here]
+            rel = pts[:, None] - a
+            s = np.clip((rel * d).sum(-1) / np.maximum((d * d).sum(-1), 1e-12), 0, 1)
+            best = np.minimum(best, np.hypot(*np.moveaxis(rel - s[..., None] * d, -1, 0)).min(1) - width / 2)
+        return best
 
     def over_hole(self, pts):
         out = np.zeros(len(pts), bool)

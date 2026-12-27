@@ -39,6 +39,7 @@ class Stm32:
         self.battery = None                     # volts, None when it is not measured
         self.ranges = (None,) * 5               # metres from right to left, None for a sensor that does not work
         self.floor = (None,) * 3                # right, middle, left: is there a floor? None where no sensor is
+        self.eyes = None                        # how long the line sensor's eyes took, us, from right to left
         autonomy.on_motors(t, 0.0, 0.0, False, 0.3)
 
     def receive(self, t):
@@ -64,6 +65,9 @@ class Stm32:
             elif letter == b'F':
                 self.floor = tuple(None if x < 0 else bool(x) for x in v)
                 self.autonomy.on_floor(t, self.floor)
+            elif letter == b'L':
+                self.eyes = v
+                self.autonomy.on_eyes(t, v)
 
     def send(self, command):
         left, right = (round(1000 * min(max(x, -1), 1)) for x in (command.left, command.right))
@@ -86,6 +90,9 @@ class _Printer:
     def on_floor(self, t, floor):
         pass
 
+    def on_eyes(self, t, took):
+        pass
+
     def on_motors(self, t, left, right, engaged, limit):
         now = left, right, engaged, limit
         if now != self.shown:
@@ -99,7 +106,7 @@ def main():
     p.add_argument('port')
     p.add_argument('--left', type=float, default=0.0, help='-1..1')
     p.add_argument('--right', type=float, default=0.0, help='-1..1')
-    p.add_argument('--sensors', action='store_true', help='print distances (right to left), turn rate and battery')
+    p.add_argument('--sensors', action='store_true', help='print distances and the line sensor (right to left), turn rate and battery')
     a = p.parse_args()
     began = time.monotonic()
     printer = _Printer()
@@ -115,7 +122,8 @@ def main():
             printer.next_print = link.heard + 0.5
             print('  '.join('  ?  ' if r is None else 'clear' if r == math.inf else f'{r:5.2f}' for r in link.ranges)
                   + f'  m   turning {math.degrees(printer.turn_rate):7.1f} deg/s'
-                  + (f'   battery {link.battery:.1f} V' if link.battery else ''), flush=True)
+                  + (f'   battery {link.battery:.1f} V' if link.battery else '')
+                  + ('   line ' + ' '.join(f'{x:4d}' for x in link.eyes) if link.eyes else ''), flush=True)
         time.sleep(0.02)
 
 

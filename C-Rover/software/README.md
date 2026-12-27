@@ -31,7 +31,9 @@ yerini bulur. `--data KLASÖR` haritayı, sürüş kayıtlarını ve fotoğrafla
 
 Yalnız otonomiyi izlemek için eski sade ekran da duruyor: `python3 run.py`, sonra <http://127.0.0.1:8090>.
 
-Gerekenler: `numpy`, `scipy`; sanal araç için ayrıca `gcc` ve `Pillow`. STM32'nin programı `../firmware/stm32`'den
+Yere bant yapıştırılmış bir oda için `--track bends`, `corners`, `gaps`, `crossing` ya da `lane`.
+
+Gerekenler: `numpy`, `scipy`, `Pillow`; sanal araç için ayrıca `gcc`. STM32'nin programı `../firmware/stm32`'den
 derlenir.
 
 ## Araçta çalıştır
@@ -65,6 +67,7 @@ Panel yalnız Pi'nin kendisini dinler (`127.0.0.1:8091`). Dışarıdan Cloudflar
   düzgün görünsün diye yumuşatılır; rota hesabı ham haritayı kullanır.
 - **Sürüş:** Kamera ("Büyüt" haritayla yerini değiştirir), gideceği yol görüntünün üstünde, ön sensörler, hız ve ad
   verilmiş yerler. Kamera eğimi yanlış girilmişse çizilen yol zemine oturmaz.
+- **Yerdeki çizgi** (Sürüş sekmesinde): “Çizgiyi izle” ve “Şeritte git”. Aşağıda anlatılıyor.
 - **Ev:** Eve dön, yerlere ad verme, tur (sırayla birkaç yer, istenirse her birinde fotoğraf), yasak bölgeler, fotoğraflar.
 - **Kayıtlar:** Son 100 sürüş haritada yeniden oynatılır. Bu sırada üstteki durum ve DUR canlı kalır.
 - **Araç:** Sürüş öncesi denetim, bildirimler, ölçüler, evin yedeği (indir, yükle), haritayı silme.
@@ -183,6 +186,37 @@ bölge olarak çiz.
 Ortadaki çizgi sensörü tek başına işe yaramıyor, çünkü araç kenara çoğu zaman çapraz yaklaşıyor. Zemin sensörleri takılıysa araç daha
 önce basmadığı yerde en çok 0,18 m/s gider; daha hızlısından ön tekerleğe kadarki 5 cm'de duramaz. Boşlukların kenarı haritaya
 kaydedilir. Arkada sensör yoktur; araç geriye yalnız bastığı ya da baktığı zeminde gider.
+
+## Çizgi ve şerit
+
+İki ayrı iş, ikisi de panelden başlar, ikisi de kumanda OTONOM'dayken sürer:
+
+- **Çizgiyi izle:** Ön tamponun altındaki QTR-8RC, 19 mm'lik siyah bandı izler. Dik köşeyi döner, 12 cm'ye kadar boşluğu ve kendi
+  üstünden geçen çizgiyi düz geçer. Aracı, tamponu çizginin üstüne gelecek biçimde koy.
+- **Şeritte git:** Kamera iki çizginin arasını izler. Şeridin genişliğini (bandın ortasından ortasına) panele yaz; virajda kamera
+  yalnız dıştaki çizgiyi görür, ortayı bu ölçüden bulur. Aracı şeridin ortasına ve düz bir yere koy.
+
+Ortak kurallar: önü kapanınca bekler, açılınca sürer. Yasak bölgeye girmez. Çizgi biterse, sensör ya da görüntü susarsa durur. Çizgi
+zeminden **koyu** olmalı; şerit açık renkli de olabilir. Bandı mobilyadan en az 40 cm uzağa yapıştır.
+
+Şerit için bandı en az 1 m yarıçaplı virajlarla, 46–62 cm genişlikte yapıştır; araç 32 cm.
+
+`python3 track.py` aracı kapalı pistlerde birer tur döndürür, STM32'nin gerçek programıyla. Simülatörde (27 Aralık 2026, ayar yapılırken
+kullanılmamış pistler):
+
+| Pist | Tur | Ortalama sapma | En çok |
+|---|---|---|---|
+| Virajlı çizgi (45 cm yarıçapa kadar) | 8 / 8 | 0,7 cm | 2,2 cm |
+| Dik köşeler | 8 / 8 | köşede bilerek dışarı taşar | 21 cm |
+| 8 cm'lik boşluklar | 8 / 8 | 0,9 cm | 3,5 cm |
+| Kendi üstünden geçen çizgi | 8 / 8 | 1,1 cm | 2,7 cm |
+| Şerit (46–62 cm, 1 m yarıçapa kadar) | 8 / 8 | 1,5 cm | 5,4 cm, çizgiye hiç basmadı |
+
+Hiçbirinde temas yok. Çizgide sapma sensörün, şeritte aracın ortasınınkidir. Kamera 3° yanlış eğildiğinde, şerit 3 cm yanlış girildiğinde
+ya da görüntü 0,1 saniye daha geç geldiğinde de araç şeritten çıkmadı (6 / 6 tur).
+
+Gerçek bantta, zeminde ve kamerada denenmedi. En çok merak edilenler: sensörün evdeki zeminde bandı ne kadar ayırdığı, kameranın gerçek
+eğimi (panelde **Ölçüler**) ve ışık yansımaları.
 
 ## Ölçüler nereden geldi
 
@@ -312,5 +346,5 @@ sensöre göre. Köşedekiler takılana kadar oradaki `FITTED = (1, 2, 3)` yapı
 - İnsan gibi kendi hareket eden engel yok; engeller sonradan eklenebilir ama yerinde durur.
 - Cam, ayna ve LiDAR'ı yutan siyah yüzeyler yok.
 - Gerçek seri hat gürültüsü, USB kopmaları, kameranın gerçek görüntüsü ve internet gecikmesi yok.
-- Çizgi takibi ve pusula yok.
+- Pusula yok.
 - Alçak engeller yalnızca önden görülür. Rover bu yüzden yalnızca sıkışınca ve az önce geçtiği yerden geri gider.

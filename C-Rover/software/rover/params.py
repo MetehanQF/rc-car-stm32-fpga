@@ -9,6 +9,8 @@ import json
 import math
 import os
 
+import numpy as np
+
 # value, smallest, largest; lengths in millimetres and angles in degrees, as one measures them
 MEASURES = {
     'wheel': (100, 80, 130),             # diameter with the tyre
@@ -66,6 +68,9 @@ TOF_UP = math.radians(6)             # and they look up by this much: what is lo
 # ahead of the middle of the car; what the STM32 needs to stop them has to fit in between.
 FLOOR = ((0.165, -0.130), (0.162, 0.0), (0.165, 0.130))
 WHEEL_X = 0.110
+# The line sensor's eyes, from right to left: how far to the left of the middle. They sit where FLOOR's middle does.
+EYES = np.arange(-3.5, 4) * 0.009525
+LINE_SPEED, LANE_SPEED = 0.22, 0.22  # m/s along a line under the bumper, and between two lines the camera sees
 SCRUB = MEASURED['scrub']
 LIDAR_YAW = math.radians(MEASURED['lidar_yaw'])
 CAMERA_X, CAMERA_Z = 0.074, 0.24     # the lens: ahead of the middle, above the floor

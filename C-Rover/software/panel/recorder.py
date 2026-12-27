@@ -24,6 +24,7 @@ class Recorder:
         self.last = None                        # what the last finished drive was like
         self.now = None
         self._file = None
+        self._busy, self._closed = threading.Lock(), False      # close() comes from another thread
         if start:
             threading.Thread(target=self._run, daemon=True).start()
 
@@ -41,10 +42,15 @@ class Recorder:
 
     def _moving(self):
         a = self.car.autonomy
-        return abs(a._v) > 0.03 or abs(a._yaw_rate) > 0.15 or a.state == 'driving' and self.car.hindrance() is None
+        return abs(a._v) > 0.03 or abs(a._yaw_rate) > 0.15 or a.busy and self.car.hindrance() is None
 
     def look(self):
         """Called five times a second."""
+        with self._busy:
+            if not self._closed:
+                self._look()
+
+    def _look(self):
         with self.car.lock:
             t, moving = self.car.t, self._moving()
         if self.now is None:
@@ -83,16 +89,19 @@ class Recorder:
             self._map, self._felt = a, 0
         now['seconds'] = round(self._moved - self._began, 1)
         now['contacts'] = max(now['contacts'], a.felt - self._felt)
-        if a.goal is not None:
+        follower, goal = a.follower, a.goal             # the car goes on meanwhile and may drop either
+        if follower is not None:
+            by, now['to'] = 'auto', {'line': 'Çizgi takibi', 'lane': 'Şerit takibi'}[follower.kind]
+        elif goal is not None:
             by = 'auto'
-            now['to'] = next((p['name'] for p in self.car.home.places if math.dist((p['x'], p['y']), a.goal) < 0.3), None)
+            now['to'] = next((p['name'] for p in self.car.home.places if math.dist((p['x'], p['y']), goal) < 0.3), None)
         else:
             by = 'hand' if r['stm32'] not in (None, 3) else now['by']
         if now['by'] not in (None, by) and by and r['speed']:
             now['by'] = 'both'
         elif now['by'] is None:
             now['by'] = by
-        if a.state != 'driving':
+        if not a.busy:
             now['result'] = a.state
         if t - self._summed > 5:
             self._summed = t
@@ -118,11 +127,13 @@ class Recorder:
         self._make_room()
 
     def close(self):
-        if self.now is not None:
-            try:
-                self._end()
-            except OSError:
-                pass
+        with self._busy:
+            self._closed = True
+            if self.now is not None:
+                try:
+                    self._end()
+                except OSError:
+                    pass
 
     def _make_room(self):
         used = 0

@@ -8,9 +8,11 @@ A driver feeds sensor data in with timestamps from one monotonic clock and appli
     on_scan(scan)             one LiDAR revolution
     on_motors(t, left, right, engaged, limit)   from the STM32, 10 Hz
     on_floor(t, floor)        is there a floor under the right corner, the middle, the left corner? None: no sensor
+    on_eyes(t, took)          the line sensor's eight eyes, from right to left: microseconds, longer above something dark
+    on_lines(t, taken, spots) stripes on the floor in a picture taken at `taken` (lane.candidates)
     control(t) -> TrackCommand
 
-rover/stm32.py calls all of them but on_scan. on_motors tells what the wheels are really given (-1..1), whether that comes from here (engaged), and the
+rover/stm32.py calls all of them but on_scan and on_lines. on_motors tells what the wheels are really given (-1..1), whether that comes from here (engaged), and the
 fastest that is allowed (0..1, the controller's speed switch). While somebody else drives, control() asks for
 standstill and the goal is kept. A driver without an STM32, such as the plain simulator, leaves it out.
 

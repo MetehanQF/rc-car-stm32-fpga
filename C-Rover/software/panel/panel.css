@@ -112,6 +112,9 @@ p.note { pointer-events: none; }
 .page { display: flex; flex-direction: column; } .page > * { flex: none; }
 .part { display: grid; gap: 10px; padding: 16px; } .part + .part { border-top: 1px solid #2b3035; }
 .part h3 { font: 600 16px/1.3 var(--display); }
+.eyes { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; height: 28px; padding: 3px; border-radius: 7px; background: #4a5258; } .eyes i { border-radius: 4px; background: #d8d2c4; }
+.ask { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; } .ask input { width: 88px; }
+.two button[aria-pressed=true] { background: var(--brand); color: #fff; }
 .tip { font-size: 14px; line-height: 1.45; color: var(--muted); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } form.two { grid-template-columns: minmax(0, 1fr) auto; }
 .page input:not([type=checkbox]), .card input { font: inherit; font-size: 16px; min-height: 44px; min-width: 0; padding: 6px 12px; border-radius: 10px; border: 2px solid var(--border); background: var(--bg); color: var(--text); }

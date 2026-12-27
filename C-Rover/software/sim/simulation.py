@@ -1,10 +1,13 @@
 """Runs the autonomy in a room and keeps score against the truth."""
+import time
+
 import numpy as np
 
 from rover.autonomy import DONE, Autonomy
 from rover.car import Car
 from rover.geometry import compose, inverse, wrap
 
+from .eye import picture
 from .lidar import FakeRplidar
 from .sensors import Sensors
 from .stm32 import Board
@@ -12,6 +15,7 @@ from .vehicle import Vehicle
 
 DT = 0.02
 SCAN_LATENCY = 2              # steps between the end of a turn and the scan reaching the autonomy
+PICTURE_EVERY, PICTURE_LATENCY = 7, 7       # steps; the autonomy reckons with a latency of 6
 USB_LATENCY = 1               # the same for the LiDAR's bytes; its driver cannot know, and thinks them this much newer
 
 
@@ -48,8 +52,9 @@ class Body:
         self.gyro, self.ranges = self.sensors.gyro(self.vehicle.yaw_rate), self.sensors.tof(pose, self.world)
         if self.board:
             self.board.sense(self.gyro, self.ranges)
-            if self.world.holes:                    # only then are the floor sensors fitted
+            if self.world.holes or self.world.tapes:        # only then are the floor sensors fitted
                 self.board.floor = self.sensors.floor(pose, self.world)
+                self.board.eyes = self.sensors.eyes(pose, self.world)
         if self.n % 5 == 0:
             self.waiting.append((self.n + (USB_LATENCY if self.board else SCAN_LATENCY),
                                  self.sensors.lidar(self.t, self.times[-7:], self.trail[-7:], self.world)))
@@ -65,16 +70,25 @@ class Body:
         self.vehicle.send(self.t, *self.board.wheels)
 
 
+class NoCamera:
+    """Stands where the camera would: step() hands the pictures over itself, in the room's own time."""
+    state, number = 'on', 0
+
+    def picture(self, after=0, wait=0.0):
+        time.sleep(wait / 10)
+
+
 class Simulation(Body):
     """With `stm32`, the car's whole program (rover/car.py) runs in here too, wired to the STM32's. `saved` is a map from
     earlier, `origin` where in the room that began; or `keeper` has it."""
     def __init__(self, *arguments, saved=None, origin=None, keeper=None, **options):
         super().__init__(*arguments, **options)
         self.old_origin = origin
-        self.car = Car(lambda: self.board, lambda: self.laser, keeper) if self.board else None
+        self.car = Car(lambda: self.board, lambda: self.laser, keeper, camera=NoCamera()) if self.board else None
         self._autonomy = None if self.board else Autonomy(saved)
         if self.car:
             self.car.step(0.0)                     # opens its ports
+        self.pictures = []                         # (when it gets there, JPEG)
         self.max_error = 0.0
         self.imagined = 0                          # contacts the autonomy felt that were none
         self.blind = np.zeros(3)                   # gyro + commanded speed only, never corrected
@@ -112,6 +126,7 @@ class Simulation(Body):
         if self.board:
             if self.n == 60:                       # sticks let go for a second: the autonomy is switched on
                 self.board.controller['auto'] = True
+            self._film()
             self.car.step(self.t)
             self.drive()
         else:
@@ -122,6 +137,17 @@ class Simulation(Body):
             self.vehicle.send(self.t, command.left, command.right)
         self.imagined += (a.felt - felt) * (self.t - self.vehicle.touched > 1)
         self.max_error = max(self.max_error, self.error()[0])
+
+    def _film(self):
+        """The camera, while the car follows what it sees."""
+        follower = self.autonomy.follower
+        if follower is None or follower.kind != 'lane':
+            self.pictures.clear()
+            return
+        if self.n % PICTURE_EVERY == 0:
+            self.pictures.append((self.n + PICTURE_LATENCY, picture(self.world, self.vehicle.pose)))
+        if self.pictures and self.pictures[0][0] <= self.n:
+            self.car.see(self.pictures.pop(0)[1])
 
     def run(self, limit):
         while self.t < limit:

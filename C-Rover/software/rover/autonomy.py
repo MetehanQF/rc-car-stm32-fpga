@@ -7,7 +7,7 @@ from . import controller, locate, matcher, planner
 from .geometry import compose, inverse, transform, wrap
 from .grid import SETTLED, GridMap
 from .interface import TrackCommand
-from .params import FLOOR, HALF_L, LIDAR_X, SCRUB, TOF, TOF_STOP, TRACK, V_MAX
+from .params import FLOOR, HALF_L, HALF_W, LIDAR_X, SCRUB, TOF, TOF_STOP, TRACK, V_MAX
 
 CALIBRATION = 1.0            # seconds standing still to learn the gyro's offset
 ARRIVE = 0.10
@@ -35,7 +35,10 @@ DOUBT, AFTER = 0.85, 5       # standing still, less than this share of a scan fi
 SURE = 30.0                  # seconds it then stops wondering when nothing better was found: the room has changed
 TO_PROVE = 1.0               # metres to drive on a map it has just found itself on before that map is saved again
 
-DONE = ('idle', 'arrived', 'unreachable', 'stuck', 'lost')
+BESIDE = 0.02                # room left around the car when it follows a line, which nobody planned around the furniture
+NO_HEADWAY = 4.0             # seconds
+
+DONE = ('idle', 'arrived', 'unreachable', 'stuck', 'lost', 'off_track')
 
 
 class Autonomy:
@@ -51,6 +54,9 @@ class Autonomy:
         self.pose = np.zeros(3)                 # in the map frame: the start pose is the origin
         self.state = 'calibrating'
         self.goal = None
+        self.follower = None                    # line.py or lane.py, while the state is 'following'
+        self.held = None                        # it follows, but waits: 'blocked', or 'blind' without news from eyes or camera
+        self._next_look = 0.0
         self.plan = None
         self.match_quality = 1.0
         self.speed_scale = 0.9                  # true speed / commanded speed, learned while driving
@@ -96,13 +102,14 @@ class Autonomy:
     def set_goal(self, x, y):
         self.goal = np.array([x, y], float)
         self.grid.make_room(self.goal + np.array([[-1.0, -1.0], [1.0, 1.0]]))
-        self.plan = None
+        self.plan = self.follower = None
         self._no_route = self._recoveries = 0
         self._recover_until = self._still = self._area = self._bump_at = None
         self._next_plan, self._bumps, self._shut, self._had_way = 0.0, 0, None, False
         self._looked_again, self._step_back = 0, None
         if self.state != 'calibrating':
             self.state = 'driving'
+        self.held = None
 
     def forbid(self, zones):
         """Counts at once, or from when it knows where on the saved map it is."""
@@ -111,8 +118,21 @@ class Autonomy:
             self.grid.forbid(zones)
             self._next_plan = 0.0
 
+    def follow(self, follower):
+        """Along a line on the floor instead of to a goal, until somebody stops it or the line ends."""
+        if self.state in ('calibrating', 'lost'):
+            raise ValueError(self.state)
+        self.cancel()
+        self.follower, self.state, self.held = follower, 'following', None
+        self._still, self._bumps, self._next_look = None, 0, 0.0
+        self._push.clear()
+
+    @property
+    def busy(self):
+        return self.state in ('driving', 'following')
+
     def cancel(self):
-        self.goal = self.plan = None
+        self.goal = self.plan = self.follower = None
         self._cmd = (0.0, 0.0)
         if self.state != 'calibrating':
             self.state = 'idle'
@@ -156,6 +176,15 @@ class Autonomy:
         if self._surface is not None and abs(self._yaw_rate) < 1.5:
             self.grid.add_tof(self.pose, ranges, np.concatenate(self._passing) if self._passing else None)
 
+    def on_eyes(self, t, took):
+        if self.follower is not None and self.follower.kind == 'line':
+            self.follower.sees(t, took)
+
+    def on_lines(self, t, taken, spots):
+        """What lane.candidates() found in a picture taken at `taken`."""
+        if self.follower is not None and self.follower.kind == 'lane' and self._history:
+            self.follower.sees(t, spots, self._pose_at(np.array([taken]))[0])
+
     def on_floor(self, t, floor):
         was, self.floor = self.floor, tuple(floor)
         if self._surface is None or self.state in ('lost', 'calibrating'):
@@ -172,6 +201,8 @@ class Autonomy:
                 self._bump_at, self._recover_until, self._still = (t, self.pose[:2].copy()), None, None
                 self._cmd = (0.0, 0.0)
                 self._push.clear()
+            elif self.state == 'following':
+                self.state = 'stuck'
 
     def _pace(self):
         """The fastest it may go now, as a share of full speed: the controller's switch, and care on new floor."""
@@ -295,6 +326,8 @@ class Autonomy:
         elif self.goal is not None:
             self.goal = transform(shift, self.goal)
             grid.make_room(self.goal + np.array([[-1.0, -1.0], [1.0, 1.0]]))
+        if self.follower is not None:
+            self.follower.moved(shift)
         self._history = deque(((t, compose(shift, p)) for t, p in self._history), maxlen=60)
         self.frame += grid is not self.grid
         self.last_scan_at = compose(shift, self.last_scan_at)
@@ -320,7 +353,7 @@ class Autonomy:
     def _feel(self, t):
         """There is no bumper switch. But when the wheels push forward and the LiDAR sees the room stand still, the car
         has run into something too low for any sensor."""
-        if self.state != 'driving' or self._cmd[0] < PUSH_V:
+        if not self.busy or self._cmd[0] < PUSH_V:
             self._push.clear()
             return
         self._push.append((t, self._wanted, self.pose[:2].copy(), self.speed_scale))
@@ -338,7 +371,7 @@ class Autonomy:
         self._bump_at, self._recover_until = (t, self.pose[:2].copy()), None
         self._bumps += 1
         self.felt += 1
-        if self._bumps > BUMPS:
+        if self._bumps > BUMPS or self.state == 'following':
             self.state = 'stuck'
 
     def _replan(self, t):
@@ -375,7 +408,8 @@ class Autonomy:
     @property
     def waiting(self):
         """Does it stand before a way that is shut for the moment?"""
-        return self.state == 'driving' and self._shut is not None and self._had_way and self._no_route >= 2
+        return self.state == 'following' and self.held is not None or \
+            self.state == 'driving' and self._shut is not None and self._had_way and self._no_route >= 2
 
     def _watch_progress(self, t):
         if self._still is None:
@@ -457,6 +491,50 @@ class Autonomy:
         caution = float(np.clip((7 - (t - self._area[0])) / 3, 0, 1))      # full for 4 s in one place, gone after 7
         self._cmd = controller.steer(self.plan, self.grid.was_checked, soon, self._cmd, clear, caution, self._pace()) or (0.0, 0.0)
 
+    def _room_for(self, v, w):
+        """Is nothing where the car would be in the next second? On a goal's way planner and controller see to that."""
+        if v > 0 and any(r <= stop for r, stop in zip(self.tof, TOF_STOP)):
+            return False
+        here = inverse(self.pose)
+        things = [transform(compose(here, self.last_scan_at), self.last_scan_pts)] if len(self.last_scan_pts) else []
+        rows, cols = np.nonzero(self.grid.low_obstacles)
+        if len(rows):
+            things.append(transform(here, self.grid.centre(rows + self.grid.r0, cols + self.grid.c0)))
+        if not things:
+            return False
+        things = np.concatenate(things)
+        things = things[np.hypot(*things.T) < 0.9]
+        x, y = np.abs(things).T
+        things = things[(x > HALF_L) | (y > HALF_W)]                    # what lies inside the car's outline is no news
+        ahead = controller.rollout(np.zeros(3), np.array([v]), np.array([w]))[0]
+        barred = lambda pose: self.grid.forbidden[self.grid.at(transform(self.pose, controller.outline(pose)))].any()
+        if self.saved is None and barred(ahead[-1]) and not barred(np.zeros(3)):
+            return False
+        for pose in ahead:
+            x, y = np.abs(transform(inverse(pose), things)).T
+            if ((x < HALF_L + BESIDE) & (y < HALF_W + BESIDE)).any():
+                return False
+        return True
+
+    def _follow(self, t):
+        f = self.follower
+        if not f.ready(t):
+            self.held, self._cmd = 'blind', (0.0, 0.0)
+            return
+        cmd = f.step(t, self.pose, self._next_pace if t < self._next_look else self._pace(), self._v)
+        if f.over:
+            self.state, self._cmd = f.over, (0.0, 0.0)
+            return
+        if t >= self._next_look:
+            self._next_look, self._next_pace = t + 0.1, self._pace()
+            self.held = 'blocked' if cmd != (0.0, 0.0) and not self._room_for(*cmd) else None
+        self._cmd = (0.0, 0.0) if self.held else cmd
+        if self._still is None or self._cmd == (0.0, 0.0) or np.hypot(*(self.pose[:2] - self._still[1][:2])) > 0.03 \
+                or abs(wrap(self.pose[2] - self._still[1][2])) > 0.15:
+            self._still = (t, self.pose.copy())
+        elif t - self._still[0] > NO_HEADWAY:
+            self.state = 'stuck'
+
     def may_drive(self, t):
         """Is it us who drives, and do we see where we are going?"""
         engaged = self._motors is None or self._motors[3] and t - self._motors[0] < STM32_QUIET
@@ -474,8 +552,14 @@ class Autonomy:
                 self._still = self._area = self._recover_until = None
                 self._retreat_from, self._retreated, self._bump_at, self._step_back = None, False, None, None
                 self._push.clear()
-        if self.state != 'driving':
-            self._cmd = (0.0, 0.0)
+        elif self.state == 'following':
+            if self.may_drive(t):
+                self._follow(t)
+            else:
+                self._cmd, self._still, self.held, self._next_look = (0.0, 0.0), None, None, 0.0
+                self._push.clear()
+        if not self.busy:
+            self._cmd, self.follower = (0.0, 0.0), None
         v, w = self._cmd
         if v == 0 and w == 0:
             self._trim = 0.0

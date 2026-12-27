@@ -2,6 +2,8 @@
 
 #include <string.h>
 
+#include "board.h"
+
 void floor_init(floor_t *f, uint32_t now)
 {
     memset(f, 0, sizeof *f);
@@ -31,11 +33,20 @@ void floor_poll(floor_t *f, uint32_t now)
     if (!f->waiting) {
         if (passed < FLOOR_SAMPLE_MS - EYES_WAIT_MS) return;
         eyes_charge(false);
+        f->let_go = board_us();
         f->waiting = true;
+        f->fallen = 0;
         return;
     }
+    uint32_t took = board_us() - f->let_go;
+    uint8_t news = (uint8_t)(eyes_discharged() & ~f->fallen);
+    for (unsigned i = 0; i < EYES; i++)
+        if (news >> i & 1) f->took[i] = (uint16_t)(took < EYES_DARK ? took : EYES_DARK);
+    f->fallen |= news;
     if (passed < FLOOR_SAMPLE_MS) return;
-    sample(f, 1, (eyes_discharged() & EYES_ALL) != 0);
+    for (unsigned i = 0; i < EYES; i++) f->sum[i] += f->fallen >> i & 1 ? f->took[i] : EYES_DARK;
+    f->rounds++;
+    sample(f, 1, f->fallen != 0);
     sample(f, 0, corner_floor(false));
     sample(f, 2, corner_floor(true));
     eyes_charge(true);
@@ -52,4 +63,13 @@ bool floor_drop(const floor_t *f)
 void floor_report(const floor_t *f, int32_t place[FLOOR_COUNT])
 {
     for (unsigned i = 0; i < FLOOR_COUNT; i++) place[i] = !f->armed[i] ? -1 : f->gone[i] ? 0 : 1;
+}
+
+bool floor_eyes(floor_t *f, int32_t us[EYES])
+{
+    if (!f->rounds || !f->armed[1]) return false;
+    for (unsigned i = 0; i < EYES; i++) us[i] = (int32_t)(f->sum[i] / f->rounds);
+    memset(f->sum, 0, sizeof f->sum);
+    f->rounds = 0;
+    return true;
 }

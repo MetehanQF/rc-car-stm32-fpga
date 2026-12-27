@@ -32,6 +32,8 @@ void board_break(bench_t *b, int sensor, bool broken)     /* 0..4 a distance sen
 
 void board_floor(bench_t *b, int place, int there) { b->floor[place] = there; }
 
+void board_eye(bench_t *b, int eye, int us) { b->eye_us[eye] = (uint16_t)us; }
+
 int board_state(bench_t *b) { return b->rover.drive.out.state; }
 int board_left(bench_t *b) { return b->left; }
 int board_right(bench_t *b) { return b->right; }
