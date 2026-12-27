@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3f1c8c">
+<title>Rover: giriş</title>
+<link rel="icon" href="/files/icon.svg">
+<link rel="stylesheet" href="/panel.css">
+</head>
+<body class="login">
+<div class="scene" id="scene">
+  <svg viewBox="-500 -300 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none" stroke="#c4b5fd"><ellipse rx="300" ry="112" opacity=".6" stroke-width="3"/><ellipse rx="450" ry="168" opacity=".4" stroke-width="2.5"/><ellipse rx="620" ry="232" opacity=".25" stroke-width="2"/><ellipse rx="810" ry="303" opacity=".15" stroke-width="2"/></g>
+  </svg>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <img src="/files/rover.webp" alt="C-Rover: turuncu çamurluklu, krem kabinli, tepesinde LiDAR olan dört tekerlekli araç" width="900" height="724">
+</div>
+<form id="form">
+  <h1>C-Rover</h1>
+  <p class="about">Harita, kamera ve hedef gönderme bu panelde.</p>
+  <label>Parola <input type="password" id="password" autocomplete="current-password" required autofocus></label>
+  <button class="primary">Giriş yap</button>
+  <p id="problem" role="alert"></p>
+</form>
+<script src="/scene.js"></script>
+<script src="/login.js"></script>
+</body>
+</html>
