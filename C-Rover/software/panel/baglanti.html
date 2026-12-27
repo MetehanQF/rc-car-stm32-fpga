@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-Rover bağlantı şeması</title>
+<meta name="claude:search" content="Bir otonom rover prototipinin bütün elektrik bağlantıları: döndürülebilen 3D modelde her kartın yeri ve kabloların gövde içindeki yolu, yanında 2D bağlantı şeması. Kabloya ya da parçaya tıklayınca iki görünümde de seçilir ve ayrıntısı açılır. Altta kablo listesi, STM32 pin tablosu, parçaların montaj vidaları ve alınacak malzeme var. Kablo demeti çizimi, wiring harness, elektrik şeması.">
+<link rel="icon" href="files/icon.svg">
+<link rel="stylesheet" href="baglanti.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="back" href="./">← Panele dön</a>
+  <h1>C-Rover bağlantı şeması</h1>
+  <p class="lead">Aracın bütün elektrik bağlantıları tek yerde. Batarya, sürücüler ve regülatörler alt gövdede. STM32, Pi 5 ve 10 kΩ kartı kabinde. ESP32 kabinin arkasında, kapağın üstünde. Sensörler ön tamponda, kamera ile LiDAR tavanda. 3D modelde ya da şemada bir kabloya tıkla: nereden nereye gittiği, hangi delikten geçtiği, hangi kabloyla ve hangi uçla yapılacağı açılır.</p>
+  <div class="facts" id="facts"></div>
+  <div class="meta"><span>Yerleşim: <code>mechanical/rover.py</code> ve <code>cikti/</code> STL'leri, 27.12.2026</span><span>Parçalar: <code>hardware/bom.py</code></span><span>Bu sayfa <code>docs/alt-govde-kablo-semasi.pdf</code>'in yerini alıyor</span></div>
+</header>
+</div>
+<nav class="toc" aria-label="Bölümler"><div class="wrap"><div class="scroll">
+  <a href="#uc-boyut">3D yerleşim</a><a href="#sema">2D şema</a><a href="#kablolar">Kablo listesi</a><a href="#pinler">STM32 pinleri</a><a href="#parcalar">Parçalar ve montaj</a><a href="#gecisler">Kablo geçişleri</a><a href="#malzeme">Alınacak malzeme</a><a href="#sira">Bağlama sırası</a><a href="#kararlar">Kararlar</a>
+</div></div></nav>
+<main class="wrap">
+
+<section id="uc-boyut">
+  <h2>3D: araçta ne nerede, kablo nereden geçiyor</h2>
+  <p class="note">Sürükle: döndür · sağ tık ya da iki parmak: kaydır · tekerlek: yakınlaş. Parçaya ya da kabloya tıkla. Gövde parçaları varsayılan olarak şeffaf.</p>
+  <div class="viewer">
+    <div class="stage" id="stage">
+      <div id="loading">3D model yükleniyor…</div>
+      <div id="labels"></div>
+      <div id="tip"></div>
+      <div class="viewbar" id="views"></div>
+    </div>
+    <div class="panel">
+      <div class="box" id="info" aria-live="polite"><h3>Seçili</h3><p class="note">Bir kabloya ya da parçaya tıkla. Kablo listesindeki bir satır ya da şemadaki bir kablo da seçer.</p></div>
+      <div class="box"><h3>Kablolar</h3><div class="filters" id="filters"></div></div>
+      <div class="box"><h3>Parçalar</h3><div class="layers" id="layers"></div>
+        <div class="toggles mt"><label><input type="checkbox" id="showLabels" checked> Etiketler</label><label><input type="checkbox" id="showOpt" checked> İsteğe bağlı kablolar</label></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="sema">
+  <h2>2D bağlantı şeması</h2>
+  <p>Şema bağlantıları gösteriyor, yerleri değil. Yerler 3D'de. Üst yarı alt gövdedeki güç ve motorlar, alt yarı kartlar ve sensörler. Çift çizgi bir kablo çifti (+ ve −), K kodları aşağıdaki listeyle aynı. Kesişip noktasız geçen teller birbirine bağlı değil.</p>
+  <div class="legend" id="legend"></div>
+  <div class="zoom"><button id="zin" aria-label="Şemayı büyüt">Büyüt</button><button id="zout" aria-label="Şemayı küçült">Küçült</button><button id="zfit">Sığdır</button></div>
+  <p id="schemInfo" class="note" aria-live="polite">Bir kabloya ya da kutuya tıkla.</p>
+  <div class="schem"><div class="scroll" id="schemScroll"><svg id="schem" viewBox="0 0 1600 1310" role="img" aria-label="C-Rover'ın bütün bağlantıları: batarya, sigorta ve anahtardan dağıtım noktasına, oradan iki regülatöre ve iki motor sürücüsüne; sürücülerden dört motora; LM2596'dan lojik karta; 10 kΩ kartından STM32'ye; STM32'den ESP32, Pi 5, IMU ve sensör kartına; sensör kartından beş mesafe sensörüne, çizgi sensörüne ve iki zemin sensörüne."></svg></div></div>
+</section>
+
+<section id="kablolar">
+  <h2>Kablo listesi</h2>
+  <p>Boylar 3D'deki güzergâhtan ölçülüp %15 payla hesaplandı. Kapaktan geçen kablolara kapağı yana yatırabilmek için 15 cm daha eklendi. Kesim boyu bunları içeriyor; keserken bu boydan kısa kesme. Satıra tıklayınca kablo 3D'de seçilir.</p>
+  <div class="scroll"><table class="stack" id="wireTable"><thead><tr><th>Kod</th><th>Nereden → nereye</th><th>Kablo ve uç</th><th>Kesim</th><th>Geçtiği yer</th><th>Not</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="pinler">
+  <h2>STM32 pinleri</h2>
+  <p>Pinler STM32 programındaki listeyle birebir aynı (<code>firmware/stm32/board/board.c</code>). Kabloyu bu tabloya göre tak; program pinleri kendisi ayarlıyor. Karttaki dört LED (PD12–15) de programın: yeşil bağlantı, turuncu otonom, kırmızı durdu, mavi Pi.</p>
+  <div class="scroll"><table class="stack" id="pinTable"><thead><tr><th>Pin</th><th>Görev</th><th>Nereye</th><th>Kablo</th><th>Ayar</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="parcalar">
+  <h2>Parçalar: nereye, neyle</h2>
+  <p>Her kart hangi basılı parçaya, hangi vidayla oturuyor. Vida boyları <code>docs/yapilacaklar.md</code> vida listesinden. Satıra tıklayınca parça 3D'de seçilir.</p>
+  <div class="scroll"><table class="stack" id="partTable"><thead><tr><th>Kod</th><th>Parça</th><th>Yer</th><th>Tutucu</th><th>Sabitleme</th><th>Not</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="gecisler">
+  <h2>Kablo geçişleri</h2>
+  <p>Kapakta, gövdede ve kabinde kabloların geçtiği delikler. Bir delikten geçen kablolar yan yana yazılı; tıklayınca 3D'de seçilir.</p>
+  <div class="scroll"><table class="stack" id="holeTable"><thead><tr><th>Delik</th><th>Yer</th><th>Ölçü</th><th>Geçen kablolar</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="malzeme">
+  <h2>Alınacak malzeme</h2>
+  <p>Kablolama için gereken sarf malzemesi. "Elde var" yazanlar BOM'da mevcut görünüyor. Kablo boyları yukarıdaki kesim boylarının toplamı.</p>
+  <div class="scroll"><table class="stack" id="matTable"><thead><tr><th>Malzeme</th><th>Miktar</th><th>Nerede</th><th>Durum</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="sira">
+  <h2>Bağlama ve ilk enerji sırası</h2>
+  <ol class="steps">
+    <li><b>Regülatörleri önce ayarla.</b> Hiçbir şey bağlı değilken LM2596'nın girişine 12 V ver, çıkışını trimpotla 5,0 V'a getir. XL4016'yı aynı şekilde 5,1 V'a ayarla. Ayarlamadan hiçbir karta bağlama.</li>
+    <li><b>Güç zinciri (K01–K08).</b> J1 → F1 → S1 → DP, sonra DP'den dört çift. Sigortayı tak, anahtar kapalıyken bataryayı bağla, anahtarı açınca DP'de 11–12,6 V ölç. Sonra U1 ve U2'nin girişlerinde aynı gerilimi gör.</li>
+    <li><b>Lojik kart (K14).</b> LK1'in 5V sırasında 5,0 V ölç. Sonra STM32'nin ve ESP32'nin beslemesini bağla (K17, K18). İki kart da yanmalı.</li>
+    <li><b>Acil stop (K19–K22).</b> Mantar çekiliyken LK1'in EN sırasında 5 V, basılıyken 0 V olmalı. STM32'de PD1 aynı değişimi okumalı. Yalnız kartla denerken PD1'i 3,3 V'a bağla, yoksa program acil stop basılı sanır.</li>
+    <li><b>Sürücüler, motorsuz (K15, K16, K21, K23, K24).</b> Motor kablolarını takmadan sürücülerin lojik tarafını bağla. Açılışta RPWM ve LPWM pinlerinde 0 V olmalı, bunu RB kartındaki 10 kΩ'lar sağlıyor.</li>
+    <li><b>Motorlar (K10–K13).</b> Tekerlekler havadayken. Her motorun uçlarına 100 nF'ı lehimle. İleri komutunda dört tekerlek de ileri dönmeli. Ters dönen motor olursa o motorun iki telini klemenste yer değiştir.</li>
+    <li><b>Pi 5 (K09).</b> XL4016'nın çıkışında 5,1 V'u bir kez daha ölç, sonra USB-C'yi tak. Pi açılınca kamera (K30) ve LiDAR (K28, K29) gelir.</li>
+    <li><b>Sensörler (K31–K36).</b> Önce yalnız IMU ile bir I²C taraması yap: 0x68 görünmeli. Sonra ToF'ları XSHUT ile tek tek aç, her birine ayrı adres ver; taramada beş adres görünmeli. Ardından QTR ve FC-51'leri dene.</li>
+  </ol>
+</section>
+
+<section id="kararlar">
+  <h2>Kararlar ve dikkat edilecekler</h2>
+  <div class="cols">
+    <div><h3>Bu şemada yeni olanlar</h3><ul class="plain" id="newList"></ul></div>
+    <div><h3>Dikkat</h3><ul class="plain">
+      <li><b>Sağ motorlar ters bağlı.</b> İki tarafta da RPWM ileri demek; sağ taraftaki motorlar aynaya baktığı için uçları ters takılıyor.</li>
+      <li><b>Motor kablosu sinyalle yan yana yürümez.</b> Motor ve güç kabloları tabanda, güç kanalında; sinyaller kapağın hemen altından ya da kabinden geçer.</li>
+      <li><b>I²C pinleri 5 V'luk hatta açık-drain.</b> VL53L1X kartları 5 V ile beslenince I²C hatlarını 5 V'a çekiyor. PA8 ve PC9 5 V'a dayanıklı (FT) pinler; açık-drain kullan, iç pull-up'ı kapat.</li>
+      <li><b>XSHUT'ı 3,3 V ile sürme.</b> Pololu kartında bu pin 2,8 V'a çekili. STM32 pinini açık-drain ayarla: LOW ya da boşta.</li>
+      <li><b>ST-LINK USB'yi sadece programlarken tak.</b> Kart 5 V'unu LK1'den alıyor; iki kaynağı uzun süre birlikte bırakma.</li>
+      <li><b>Kapak sökülürken</b> iki soket ayrılır: acil stopun JST'si ve sensör şerit kablosunun STM32 ucu. Diğer kablolarda 15 cm pay var, kapak yana yatırılabilir.</li>
+    </ul></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">C-Rover · prototip 02. Model: <code>mechanical/cikti</code> STL'leri, <code>mechanical/baglanti_modeli.js</code> ile <code>software/panel/files/baglanti-model.bin</code>'e paketlendi. three.js 0.147.0, MIT lisansı. Pinler STM32 programıyla aynı. SK1, LK1 ve dağıtım noktası bu sayfanın önerisi; kablolamadan önce kartlarının üstündeki etiketlerle karşılaştır.</div></footer>
+
+<script src="files/three.min.js"></script>
+<script src="files/orbit-controls.js"></script>
+<script src="baglanti.js"></script>
+</body>
+</html>

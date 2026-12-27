@@ -20,8 +20,11 @@ from .report import report
 HERE = Path(__file__).parent
 FILES = {'/': ('index.html', 'text/html'), '/panel.js': ('panel.js', 'text/javascript'),
          '/scene.js': ('scene.js', 'text/javascript'), '/room.js': ('room.js', 'text/javascript'), '/sw.js': ('sw.js', 'text/javascript'), '/more.js': ('more.js', 'text/javascript'),
-         '/panel.css': ('panel.css', 'text/css'), '/login.js': ('login.js', 'text/javascript')}
-KINDS = {'.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.bin': 'application/octet-stream', '.png': 'image/png', '.webmanifest': 'application/manifest+json'}
+         '/panel.css': ('panel.css', 'text/css'), '/login.js': ('login.js', 'text/javascript'),
+         '/baglanti': ('baglanti.html', 'text/html'), '/baglanti.css': ('baglanti.css', 'text/css'), '/baglanti.js': ('baglanti.js', 'text/javascript')}
+PAGES = ('/', '/baglanti')              # shown as the login page to whoever has not logged in
+KINDS = {'.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.bin': 'application/octet-stream', '.png': 'image/png', '.webmanifest': 'application/manifest+json',
+         '.js': 'text/javascript', '.json': 'application/json'}           # .js and .json: three.js and the wiring page's model
 LASTING = {f'/files/{f.name}': (f'files/{f.name}', KINDS[f.suffix]) for f in (HERE / 'files').iterdir() if f.suffix in KINDS}
 OPEN_TO_ALL = ('/panel.css', '/login.js', '/scene.js', *LASTING)      # what the login page is made of
 POLICY = "default-src 'self'; img-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
@@ -80,7 +83,7 @@ def make_handler(car, camera, access, name, recorder=None, album=None, bell=None
             if self.unencrypted():
                 return self.reply(301, Location=f'https://{self.headers.get("Host", "")}/')
             path, _, query = self.path.partition('?')
-            if path == '/' and not self.allowed():
+            if path in PAGES and not self.allowed():
                 return self.reply(200, (HERE / 'login.html').read_bytes(), 'text/html')
             if path not in OPEN_TO_ALL and not self.allowed():
                 return self.reply(401, {'error': 'login'})
