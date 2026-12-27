@@ -132,7 +132,7 @@ class Eyes(unittest.TestCase):
         with tempfile.NamedTemporaryFile() as f:
             f.write(b'rubbish' + one + two)
             f.flush()
-            camera = Camera(['sh', '-c', f'head -c 12 {f.name}; sleep 0.3; tail -c +13 {f.name}; sleep 3'])
+            camera = Camera(['sh', '-c', f'head -c 12 {f.name}; sleep 1.5; tail -c +13 {f.name}; sleep 3'])
             self.assertEqual(camera.state, 'off')
             self.assertEqual(camera.picture(), (1, one))
             self.assertEqual(camera.picture(1), (2, two))
@@ -187,7 +187,7 @@ class Panel(unittest.TestCase):
         return self.headers['Set-Cookie'].split(';')[0].partition('=')[2]
 
     def test_nothing_without_the_password(self):
-        for path in ('/events', '/camera', '/camera?3', '/panel.js', '/scene.js', '/session', '/anything', '/../drive.py', '//events'):
+        for path in ('/events', '/camera', '/camera?3', '/panel.js', '/room.js', '/session', '/anything', '/../drive.py', '//events'):
             self.assertEqual(self.ask(path)[0], 401, path)
             self.assertEqual(self.ask(path, cookie='guess')[0], 401, path)
         for path in ('/files/', '/files/panel.js', '/files/../server.py', '/files/../../drive.py', '/files'):
@@ -256,6 +256,19 @@ class Panel(unittest.TestCase):
         self.assertEqual(self.ask('/command', {'do': 'goal', 'x': 1, 'y': 0}, cookie, kind='text/plain')[0], 400)       # another site's form
         self.assertEqual(self.ask('/command', b'x' * 5000, cookie)[0], 400)
         self.assertEqual(self.ask('/nothing', {}, cookie)[0], 404)
+
+    def test_the_house_as_a_file(self):
+        kind = 'application/x-rover-house'
+        self.assertEqual((self.ask('/house')[0], self.ask('/house', b'x', kind=kind)[0]), (401, 401))
+        cookie = self.log_in()
+        status, data = self.ask('/house', cookie=cookie)
+        self.assertEqual((status, data[:2]), (200, b'PK'))
+        self.assertIn('.rover"', self.headers['Content-Disposition'])
+        self.assertEqual(self.ask('/house', data, cookie, kind='text/plain')[0], 400)                   # another site's form
+        self.assertEqual(self.ask('/house', b'PK rubbish', cookie, kind=kind)[0], 400)
+        self.assertIsNone(self.sim.autonomy.saved)
+        self.assertEqual(self.ask('/house', data, cookie, kind=kind)[0], 200)
+        self.assertEqual(self.sim.autonomy.place, 'searching')
 
     def test_what_a_browser_is_told(self):
         cookie = self.log_in()

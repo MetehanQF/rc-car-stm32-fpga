@@ -122,6 +122,7 @@ fazla ya da sınır dışı olan satır tümüyle atılır.
 | `P` | Raspberry Pi → STM32 | sıra, sol, sağ (−1000…1000, tam hızın binde biri) |
 | `S` | STM32 → ESP32 ve Pi, 10 Hz | sıra, durum, sol, sağ, Pi bağlı mı (0/1), kumandanın hız sınırı (300, 600, 1000), batarya (mV; 0 = ölçülmüyor) |
 | `D` | STM32 → Pi (20 Hz) ve ESP32 (10 Hz) | sıra, sonra sağdan sola beş mesafe (mm): −45°, −30°, 0°, 30°, 45°. 9999 = menzilde (yaklaşık 1,3 m) bir şey yok, **−1 = sensör çalışmıyor** |
+| `F` | STM32 → Pi, 20 Hz ve değişince hemen | sıra, sağ köşe, orta, sol köşe: 1 = zemin var, **0 = zemin yok**, −1 = sensör yok ya da henüz zemin görmedi |
 | `G` | STM32 → Pi, 50 Hz | sıra, dönüş hızı (binde bir rad/s, sola artı). Jiroskop susarsa satır da kesilir |
 
 - **Anahtarlar:** bit 0–1 HIZ (0 yavaş, 1 orta, 2 hızlı), 2 FAR, 3–4 MOD (0 MANUEL, 1 YARDIMLI, 2 OTONOM),
@@ -140,6 +141,8 @@ Yazarken netleştirilen kurallar (yukarıda açık kalan yerlerde güvenli taraf
   gönderiyor. Biri eksikse anahtar kapatılıp yeniden açılmalı.
 - **Pi susarsa** (300 ms) araç durur ve otonomi bırakılır. Pi geri gelse de kendiliğinden sürmez.
 - **HIZ anahtarı otonomide üst sınırdır:** Pi'nin komutu sınırı aşarsa iki taraf aynı oranda küçülür.
+- **Zemin biterse** (merdiven) OTONOM, YARDIMLI ve telefon sürüşünde hiçbir tekerlek ileri dönmez, geri gidilebilir. Duruş rampasızdır:
+  sensörlerden ön tekerleğe 5 cm var. MANUEL'de bu koruma yoktur.
 - **YARDIMLI modda** ileri bakan üç sensör (−30°, 0°, 30°) sayılır. Biri bile çalışmıyorsa araç ileri gitmez; olmayan
   korumayı varmış gibi göstermez.
 - **Cevap vermeyen sensör** kapatılıp yeniden başlatılır, saniyede bir, düzelene kadar. Bu sırada sürüş kararları

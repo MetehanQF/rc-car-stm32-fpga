@@ -3,7 +3,8 @@ assumptions, on the pessimistic side, until the real parts can be measured."""
 import numpy as np
 
 from rover.interface import LidarScan
-from rover.params import LIDAR_X, TOF, TOF_HALF_FOV
+from rover.geometry import transform
+from rover.params import FLOOR, LIDAR_X, TOF, TOF_HALF_FOV, TOF_UP, TOF_Z
 
 BEAMS, SCAN_TIME = 500, 0.1               # RPLIDAR C1: 5000 samples/s at 10 turns/s, 0.72 deg apart
 LIDAR_MIN, LIDAR_MAX = 0.05, 12.0
@@ -18,6 +19,7 @@ class Sensors:
         self.gyro_scale = 1 + rng.uniform(-0.02, 0.02)
         self.lidar_noise, self.lidar_bias, self.lidar_dropout = LIDAR_NOISE, 0.0, LIDAR_DROPOUT
         self.tof_noise = 1.0
+        self.tof_sight = np.repeat(TOF_Z, 9), np.tan(TOF_UP - TOF_HALF_FOV)      # the lower edge of what they see
         self.angles = -np.arange(BEAMS) * 2 * np.pi / BEAMS  # spins clockwise
         self.offsets = (np.arange(BEAMS) + 1 - BEAMS) / BEAMS * SCAN_TIME
 
@@ -30,9 +32,15 @@ class Sensors:
         fan = np.linspace(-1, 1, 9) * TOF_HALF_FOV
         o = np.array([(pose[0] + c * x - s * y, pose[1] + s * x + c * y) for _, x, y in TOF])
         a = np.concatenate([pose[2] + look + fan for look, _, _ in TOF])
-        r = world.cast(np.repeat(o, 9, 0), a, low=True).reshape(len(TOF), 9).min(1)
+        r = world.cast(np.repeat(o, 9, 0), a, low=True, under=self.tof_sight).reshape(len(TOF), 9).min(1)
         r = r + self.rng.standard_normal(len(TOF)) * self.tof_noise * (0.005 + 0.01 * np.minimum(r, TOF_MAX))
         return np.where(r > TOF_MAX, np.inf, np.maximum(r, 0.0))
+
+    def floor(self, pose, world):
+        """Right corner, middle, left corner. The middle sees a floor as long as one of its four eyes does."""
+        spots = np.array([FLOOR[0], *((FLOOR[1][0], y) for y in (-0.032, -0.014, 0.014, 0.032)), FLOOR[2]])
+        there = ~world.over_hole(transform(pose, spots))
+        return int(there[0]), int(there[1:5].any()), int(there[5])
 
     def lidar(self, t, times, poses, world):
         """The head turns while the car moves, so every beam starts from its own pose."""

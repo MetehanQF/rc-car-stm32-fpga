@@ -19,7 +19,11 @@ class Camera:
         self._news = threading.Condition()
         self._number, self._picture = 0, None
         self._wanted = -1e9
-        self._thread = None
+        self._thread = self._process = None
+
+    @property
+    def number(self):
+        return self._number
 
     def picture(self, after=0, wait=5.0):
         """(number, JPEG) of a picture newer than number `after`, or None when there is none in time."""
@@ -32,6 +36,11 @@ class Camera:
             self._wanted = time.monotonic()
             return (self._number, self._picture) if self._picture and self._number != after else None
 
+    def close(self):
+        if self._process and self._process.poll() is None:
+            self._process.kill()
+            self._process.wait()
+
     def _idle(self):
         return time.monotonic() - self._wanted > NOBODY_WATCHES
 
@@ -41,6 +50,7 @@ class Camera:
                 self.state = 'starting'
             try:
                 with subprocess.Popen(self.command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL) as process:
+                    self._process = process
                     try:
                         self._pictures(process.stdout)
                     finally:

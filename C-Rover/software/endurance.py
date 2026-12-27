@@ -15,6 +15,7 @@ import urllib.request
 import numpy as np
 
 from rover.geometry import compose, inverse
+from sim.survey import spots as reachable
 from sim.world import World
 
 PANEL, ROOM = 8391, 8392
@@ -63,11 +64,9 @@ def somewhere():
     world = World(*s['room'])
     for shape in s['shapes'][1:]:
         world.add(np.array(shape['points']), shape['low'])
-    clear = world.clearance_map()
-    spots = np.argwhere(clear > 0.40)
+    spots = reachable(world, s['pose'])
     while True:
-        r, c = spots[rng.randrange(len(spots))]
-        x, y = (c + .5) * .05, (r + .5) * .05
+        x, y = spots[rng.randrange(len(spots))]
         if np.hypot(x - s['pose'][0], y - s['pose'][1]) > 1:
             return compose(inverse(s['start']), (x, y, 0))[:2]
 
@@ -141,6 +140,7 @@ def main():
         time.sleep(6)
         s, back = truth(), panel()
         check('and after its restart too', back['goal'] is None and moved(0.7) < 0.01, back['autonomy'])
+        check('it knows the room again', back['place'] == 'found', back['place'])
         flick()
         time.sleep(1)
         check('ready again', panel()['hindrance'] is None, panel()['hindrance'])

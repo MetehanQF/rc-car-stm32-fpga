@@ -39,6 +39,7 @@ class Body:
         self.n += 1
         self.t = self.n * DT
         before = self.vehicle.pose
+        self.world.move(self.t, DT, before)
         self.vehicle.step(self.t, DT, self.world)
         pose = self.vehicle.pose
         self.driven += np.hypot(*(pose - before)[:2])
@@ -47,6 +48,8 @@ class Body:
         self.gyro, self.ranges = self.sensors.gyro(self.vehicle.yaw_rate), self.sensors.tof(pose, self.world)
         if self.board:
             self.board.sense(self.gyro, self.ranges)
+            if self.world.holes:                    # only then are the floor sensors fitted
+                self.board.floor = self.sensors.floor(pose, self.world)
         if self.n % 5 == 0:
             self.waiting.append((self.n + (USB_LATENCY if self.board else SCAN_LATENCY),
                                  self.sensors.lidar(self.t, self.times[-7:], self.trail[-7:], self.world)))
@@ -63,14 +66,17 @@ class Body:
 
 
 class Simulation(Body):
-    """With `stm32`, the car's whole program (rover/car.py) runs in here too, wired to the STM32's."""
-    def __init__(self, *arguments, **options):
+    """With `stm32`, the car's whole program (rover/car.py) runs in here too, wired to the STM32's. `saved` is a map from
+    earlier, `origin` where in the room that began; or `keeper` has it."""
+    def __init__(self, *arguments, saved=None, origin=None, keeper=None, **options):
         super().__init__(*arguments, **options)
-        self.car = Car(lambda: self.board, lambda: self.laser) if self.board else None
-        self._autonomy = None if self.board else Autonomy()
+        self.old_origin = origin
+        self.car = Car(lambda: self.board, lambda: self.laser, keeper) if self.board else None
+        self._autonomy = None if self.board else Autonomy(saved)
         if self.car:
             self.car.step(0.0)                     # opens its ports
         self.max_error = 0.0
+        self.imagined = 0                          # contacts the autonomy felt that were none
         self.blind = np.zeros(3)                   # gyro + commanded speed only, never corrected
 
     @property
@@ -78,16 +84,21 @@ class Simulation(Body):
         return self._autonomy or self.car.autonomy
 
     @property
+    def origin(self):
+        """Where in the room the map's own frame lies."""
+        return self.old_origin if self.autonomy.place == 'found' else self.start
+
+    @property
     def link(self):
         return self.car.stm32
 
     def set_goal(self, x, y):
         """Goal in room coordinates; the autonomy only knows its own map, which starts at the start pose."""
-        self.autonomy.set_goal(*compose(inverse(self.start), (x, y, 0))[:2])
+        self.autonomy.set_goal(*compose(inverse(self.origin), (x, y, 0))[:2])
 
     def error(self):
         """Distance (m) and heading (rad) between where the rover is and where it thinks it is."""
-        e = compose(self.start, self.autonomy.pose) - self.vehicle.pose
+        e = compose(self.origin, self.autonomy.pose) - self.vehicle.pose
         return float(np.hypot(e[0], e[1])), float(abs(wrap(e[2])))
 
     def scanned(self, scan):
@@ -95,6 +106,7 @@ class Simulation(Body):
 
     def step(self):
         a = self.autonomy
+        felt = a.felt
         self.move()
         self.blind = compose(self.blind, (a._cmd[0] * 0.9 * DT, 0, a._yaw_rate * DT))
         if self.board:
@@ -108,6 +120,7 @@ class Simulation(Body):
                 a.on_tof(self.t, self.ranges)
             command = a.control(self.t)
             self.vehicle.send(self.t, command.left, command.right)
+        self.imagined += (a.felt - felt) * (self.t - self.vehicle.touched > 1)
         self.max_error = max(self.max_error, self.error()[0])
 
     def run(self, limit):

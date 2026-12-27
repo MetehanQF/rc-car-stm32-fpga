@@ -13,7 +13,7 @@ from pathlib import Path
 
 FILE = Path(os.environ.get('ROVER_PASSWORD_FILE', Path.home() / '.config/rover/panel.json'))
 SHORTEST = 10
-STAYS = 7 * 24 * 3600                   # seconds a browser stays logged in; a restart of the program logs all out
+STAYS = 7 * 24 * 3600                   # seconds a browser stays logged in; starting the program logs all out
 TRIES, PER = 5, 60                      # wrong passwords from one address, seconds
 TRIES_IN_ALL = 50
 
@@ -32,10 +32,10 @@ def set_password(password, file=FILE):
 
 
 class Access:
-    def __init__(self, file=FILE, now=time.monotonic):
+    def __init__(self, file=FILE, now=time.monotonic, sessions=None):
         stored = json.loads(file.read_text())
         self.salt, self.hash, self.now = bytes.fromhex(stored['salt']), stored['hash'], now
-        self.sessions = {}                      # hash of the cookie: end
+        self.sessions = dict(sessions or {})    # hash of the cookie: end
         self.wrong = []                         # (time, address)
         self.lock = threading.Lock()
 

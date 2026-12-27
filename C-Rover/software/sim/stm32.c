@@ -30,6 +30,8 @@ void board_break(bench_t *b, int sensor, bool broken)     /* 0..4 a distance sen
     else b->gyro.mute = broken;
 }
 
+void board_floor(bench_t *b, int place, int there) { b->floor[place] = there; }
+
 int board_state(bench_t *b) { return b->rover.drive.out.state; }
 int board_left(bench_t *b) { return b->left; }
 int board_right(bench_t *b) { return b->right; }

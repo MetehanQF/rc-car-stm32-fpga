@@ -2,9 +2,8 @@
 
 It cannot drive the car by itself. Whatever is asked here, the STM32 lets the autonomy drive only while somebody
 holds the switched-on controller with the autonomy switch on."""
-import base64
 import json
-import math
+import subprocess
 import sys
 import threading
 import time
@@ -13,67 +12,25 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-import numpy as np
+from rover.house_file import LARGEST
+from rover.params import MEASURED, MEASURES, sensible
 
-from rover.geometry import transform
-from rover.grid import ORIGIN, RES
-from rover.params import FITTED, HALF_L, HALF_W, SENSORS, TRACK, V_MAX
+from .report import report
 
 HERE = Path(__file__).parent
 FILES = {'/': ('index.html', 'text/html'), '/panel.js': ('panel.js', 'text/javascript'),
-         '/scene.js': ('scene.js', 'text/javascript'), '/panel.css': ('panel.css', 'text/css'), '/login.js': ('login.js', 'text/javascript')}
-KINDS = {'.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.bin': 'application/octet-stream'}
+         '/scene.js': ('scene.js', 'text/javascript'), '/room.js': ('room.js', 'text/javascript'), '/sw.js': ('sw.js', 'text/javascript'), '/more.js': ('more.js', 'text/javascript'),
+         '/panel.css': ('panel.css', 'text/css'), '/login.js': ('login.js', 'text/javascript')}
+KINDS = {'.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.bin': 'application/octet-stream', '.png': 'image/png', '.webmanifest': 'application/manifest+json'}
 LASTING = {f'/files/{f.name}': (f'files/{f.name}', KINDS[f.suffix]) for f in (HERE / 'files').iterdir() if f.suffix in KINDS}
-OPEN_TO_ALL = ('/panel.css', '/login.js', *LASTING)
+OPEN_TO_ALL = ('/panel.css', '/login.js', '/scene.js', *LASTING)      # what the login page is made of
 POLICY = "default-src 'self'; img-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 EVERY = 0.2                             # seconds between two reports to a browser
-MAP_EVERY = 1.0
 WATCHERS = 8                            # browsers at once
 
 
-def report(car, camera, seen, name=''):
-    """The car as one browser needs it; the map only when it changed since `seen`."""
-    with car.lock:
-        a, link, lidar = car.autonomy, car.stm32, car.lidar
-        driving = a.plan is not None and a.state == 'driving'
-        cm = lambda points: np.round(np.asarray(points, float).reshape(-1, 2) * 100).astype(int).ravel().tolist()
-        out = dict(
-            t=round(car.t, 1), autonomy=a.state, hindrance=car.hindrance(), dropped=car.goal_dropped,
-            pose=[round(float(v), 3) for v in a.pose], goal=None if a.goal is None else np.round(a.goal, 2).tolist(),
-            path=cm(a.plan.path[::2]) if driving else [], left=round(float(a.plan.along[-1]), 2) if driving else None,
-            scan=cm(transform(a.pose, a.last_scan_pts[::2])), quality=round(a.match_quality, 2),
-            speed=round(float(a._v), 2), limit=round(a.limit * V_MAX, 2),
-            stm32=link.state if link else None, battery=link.battery if link else None,
-            ranges=[None if r is None else -1 if r == math.inf else round(r, 2) for r in (link.ranges if link else [None] * 5)],
-            working={'stm32': car.hindrance() not in ('stm32_missing', 'stm32_silent'), **{n: car.working(n) for n in ('lidar', 'gyro', 'ranges')}},
-            camera=camera.state if camera else 'none',
-            events=[e for e in car.events if e[0] > seen.get('event', 0)][-40:])
-        if out['events']:
-            seen['event'] = out['events'][-1][0]
-        g, now = a.grid, time.monotonic()
-        version = id(g), g.version
-        if seen.get('map') != version and now - seen.get('map_at', -1e9) > MAP_EVERY:
-            seen['map'], seen['map_at'] = version, now
-            cells = np.where(g.log < -0.3, 1, 0).astype(np.uint8)
-            cells[g.walls] = 2
-            cells[g.low_obstacles] = 3
-            rows, cols = np.nonzero(cells.any(1))[0], np.nonzero(cells.any(0))[0]
-            if len(rows):
-                r0, r1, c0, c1 = rows[0], rows[-1] + 1, cols[0], cols[-1] + 1
-                out['map'] = dict(w=int(c1 - c0), h=int(r1 - r0), res=RES, x=round(ORIGIN + float(c0) * RES, 3),
-                                  y=round(ORIGIN + float(r0) * RES, 3),
-                                  cells=base64.b64encode(zlib.compress(cells[r0:r1, c0:c1].tobytes(), 5)).decode())
-            else:
-                out['map'] = None
-    if 'greeted' not in seen:           # what does not change
-        seen['greeted'] = True
-        out['name'] = name
-        out['shape'] = dict(length=2 * HALF_L, width=2 * HALF_W, fastest=V_MAX, track=TRACK,
-                            sensors=[dict(look=SENSORS[i][0], x=SENSORS[i][1], y=SENSORS[i][2], fitted=i in FITTED) for i in range(5)])
-    return out
-
-
-def make_handler(car, camera, access, name):
+def make_handler(car, camera, access, name, recorder=None, album=None, bell=None, health=None, measure=None):
+    """`measure` takes corrected measures of the car and starts the program again with them."""
     watchers = threading.BoundedSemaphore(WATCHERS)
 
     class Handler(BaseHTTPRequestHandler):
@@ -137,8 +94,41 @@ def make_handler(car, camera, access, name):
             elif path == '/camera' and camera:
                 got = camera.picture(int(query) if query.isdigit() else 0)
                 self.reply(200, got[1], 'image/jpeg', X_Number=str(got[0])) if got else self.reply(204)
+            elif path == '/house':
+                try:
+                    self.reply(200, car.house(), 'application/octet-stream', Content_Disposition=f'attachment; filename="ev-{time.strftime("%Y-%m-%d")}.rover"')
+                except ValueError as e:
+                    self.reply(404, {'error': str(e)})
+            elif path == '/drives' and recorder:
+                self.reply(200, {'drives': recorder.list()})
+            elif path == '/photos' and album:
+                self.reply(200, {'photos': album.list()})
+            elif path == '/measures':
+                self.reply(200, {'measures': {n: dict(value=MEASURED[n], usual=u, low=l, high=h) for n, (u, l, h) in MEASURES.items()},
+                                 'changeable': measure is not None})
+            elif path == '/news' and bell:
+                self.reply(200, bell.last or {})
+            elif path == '/bell' and bell:
+                try:
+                    self.reply(200, {'key': bell.public()})
+                except (OSError, subprocess.SubprocessError):
+                    self.reply(500, {'error': 'no key'})
             else:
-                self.reply(404, {'error': 'not found'})
+                self.kept(path)
+
+        def kept(self, path):
+            """A drive or a photo from the car's disk."""
+            _, kind, name = (path.split('/') + ['', ''])[:3]
+            try:
+                if kind == 'drives' and recorder:
+                    pack = zlib.compressobj(3, zlib.DEFLATED, 31)
+                    return self.reply(200, pack.compress(recorder.read(name)) + pack.flush(), 'application/x-ndjson', Content_Encoding='gzip',
+                                      Content_Disposition=f'inline; filename="surus-{name}.jsonl"')
+                if kind == 'photos' and album:
+                    return self.reply(200, album.read(name), 'image/jpeg')
+            except (OSError, ValueError):
+                pass
+            self.reply(404, {'error': 'not found'})
 
         do_HEAD = do_GET
 
@@ -153,7 +143,7 @@ def make_handler(car, camera, access, name):
                 self.end_headers()
                 seen = {}
                 while self.allowed():
-                    self.wfile.write(b'data: ' + json.dumps(report(car, camera, seen, name), separators=(',', ':')).encode() + b'\n\n')
+                    self.wfile.write(b'data: ' + json.dumps(report(car, camera, seen, name, recorder, album, health), separators=(',', ':')).encode() + b'\n\n')
                     self.wfile.flush()
                     time.sleep(EVERY)
             except OSError:
@@ -168,6 +158,8 @@ def make_handler(car, camera, access, name):
         def do_POST(self):
             size = self.headers.get('Content-Length', '')
             size = int(size) if size.isdigit() else 0
+            if self.path == '/house':
+                return self.take_house(size)
             body = self.rfile.read(size) if size <= 1000 else b''
             if size > 1000:
                 self.close_connection = True
@@ -197,6 +189,17 @@ def make_handler(car, camera, access, name):
             except (ValueError, KeyError, TypeError) as e:
                 self.reply(400, {'error': str(e)})
 
+        def take_house(self, size):
+            """The file itself, under a type of our own: another site's page cannot send that either without being asked first."""
+            if self.unencrypted() or not self.allowed() or self.headers.get('Content-Type') != 'application/x-rover-house' or not 0 < size <= LARGEST:
+                self.close_connection = True                                    # whatever it is, it is not read
+                return self.reply(401 if not self.allowed() else 400, {'error': 'not a house'})
+            try:
+                car.take_house(self.rfile.read(size))
+                self.reply(200, {'ok': True})
+            except ValueError as e:
+                self.reply(400, {'error': str(e)})
+
         def log_in(self, asked):
             try:
                 cookie = access.log_in(str(asked.get('password', '')), self.address())
@@ -210,14 +213,42 @@ def make_handler(car, camera, access, name):
         def obey(self, asked):
             what = asked['do']
             if what == 'goal':
-                x, y = float(asked['x']), float(asked['y'])
-                if not (abs(x) < -ORIGIN - 0.5 and abs(y) < -ORIGIN - 0.5):       # also catches nan
-                    raise ValueError('outside the map')
-                car.set_goal(x, y)
+                car.set_goal(float(asked['x']), float(asked['y']))
             elif what == 'stop':
                 car.stop()
             elif what == 'forget':
                 car.forget_map()
+            elif what == 'tour':
+                car.start_tour(asked['places'], asked.get('photos') is True, asked.get('back') is True)
+            elif what == 'home':
+                car.set_goal(*car.home.base) if car.knows_house() else car._at_home()
+            elif what == 'place':
+                car.add_place(asked['name'], *((asked['x'], asked['y']) if 'x' in asked else ()))
+            elif what == 'base':
+                car.set_base()
+            elif what == 'zone':
+                car.add_zone(asked['points'])
+            elif what == 'plan':
+                car.plan(at=asked['at'], days=asked['days'], zone=asked['zone'], places=asked['places'], photos=asked.get('photos'), back=asked.get('back'))
+            elif what == 'back when low':
+                with car.lock:
+                    car.home.go_back_when_low(asked['on'])
+            elif what == 'remove':
+                car.remove(asked['id'])
+            elif what == 'photo':
+                car.photograph()
+            elif what == 'no photo' and album:
+                album.remove(str(asked['id']))
+            elif what == 'bell' and bell:
+                (bell.add if asked['on'] is True else bell.remove)(asked['address'])
+            elif what == 'measure' and measure:
+                new = {n: asked['measures'][n] for n in MEASURES if n in asked['measures']}
+                if sensible(new) != new or not new:
+                    raise ValueError('bad number')
+                with car.lock:
+                    if car.autonomy.state == 'driving' or abs(car.autonomy._v) > 0.03:
+                        raise ValueError('driving')
+                measure({**MEASURED, **new})
             else:
                 raise ValueError('unknown command')
     return Handler
@@ -231,8 +262,8 @@ class Server(ThreadingHTTPServer):
             super().handle_error(request, address)
 
 
-def serve(car, camera, access, host='127.0.0.1', port=8091, name=''):
+def serve(car, camera, access, host='127.0.0.1', port=8091, name='', **more):
     """Starts answering in the background. `name` is shown beside the title."""
-    server = Server((host, port), make_handler(car, camera, access, name))
+    server = Server((host, port), make_handler(car, camera, access, name, **more))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server

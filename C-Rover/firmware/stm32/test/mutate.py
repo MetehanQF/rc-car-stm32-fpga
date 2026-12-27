@@ -80,6 +80,20 @@ BUGS = [  # file, what is there, what the bug makes of it
     ('sensing.c', '        if (!(data[0] & 1)) { t->wait_until = now + 4; return; }\n', ''),
     ('rover.c', '    sensors.front_known = sensing_front(&r->sensing, now, &sensors.front_mm);\n', ''),
     ('rover.c', '    board_watchdog_feed();\n', ''),
+    ('rover.c', ', .drop = floor_drop(&r->floor)', ''),
+    ('rover.c', '    } else if (sensors.drop != r->drop) {               /* news that should not wait */\n        send_floor(r);\n', ''),
+    ('drive.c', '        if (left > 0 || right > 0) left = right = 0;', ''),
+    ('drive.c', '        if (left > 0 || right > 0) left = right = 0;', '        left = right = 0;'),
+    ('drive.c', '        if (left > 0 || right > 0) left = right = 0;', '        if (left > 0 && right > 0) left = right = 0;'),
+    ('drive.c', '        if (d->out.left > 0 || d->out.right > 0) stop = true;\n', ''),
+    ('drive.c', 'd->locked || d->autonomous || d->remote.mode != MODE_MANUAL', 'd->autonomous || d->remote.mode != MODE_MANUAL'),
+    ('drive.c', 'sensors->drop && minds_drops(d)', 'sensors->drop'),
+    ('floor.h', '#define FLOOR_GONE_AFTER 2', '#define FLOOR_GONE_AFTER 1'),
+    ('floor.h', '#define FLOOR_GONE_AFTER 2', '#define FLOOR_GONE_AFTER 8'),
+    ('floor.h', '#define FLOOR_ARM_AFTER  40', '#define FLOOR_ARM_AFTER  2'),
+    ('floor.c', '    eyes_charge(true);\n    f->waiting = false;', '    f->waiting = false;'),
+    ('floor.c', 'if (f->armed[i] && f->gone[i]) return true;', 'if (f->gone[i]) return true;'),
+    ('floor.c', '        eyes_charge(false);\n', ''),
     ('rover.c', '.battery_mv = board_battery_mv()', '.battery_mv = 0'),
     ('rover.c', '        send_ranges(r, PORT_PI, now);\n', '        send_ranges(r, PORT_RADIO, now);\n'),
 ]
@@ -95,9 +109,9 @@ def survives(number):
         if text.count(old) != 1:
             return f'not applicable any more: {old!r}'
         (folder / name).write_text(text.replace(old, new))
-        drive, whole = [folder / 'link.c', folder / 'drive.c'], [folder / 'sensing.c', folder / 'rover.c', ROOT / 'test/bench.c']
+        drive, whole = [folder / 'link.c', folder / 'drive.c'], [folder / 'sensing.c', folder / 'floor.c', folder / 'rover.c', ROOT / 'test/bench.c']
         rules = name in ('link.h', 'link.c', 'drive.h', 'drive.c')
-        sources, arguments = (drive + [ROOT / 'test/test.c'], ['1', '100000']) if rules else (drive + whole + [ROOT / 'test/test_rover.c'], [])
+        sources, arguments = (drive + [ROOT / 'test/test.c'], ['4', '100000']) if rules else (drive + whole + [ROOT / 'test/test_rover.c'], [])
         build = subprocess.run(['gcc', '-std=c11', '-O1', '-DFIRST_ONLY=1', *['-fsanitize=address'] * rules, f'-I{folder}', f'-I{ROOT / "test"}', *sources,
                                 '-o', folder / 'test'], capture_output=True, text=True)
         if build.returncode:

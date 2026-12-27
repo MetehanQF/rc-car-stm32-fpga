@@ -41,6 +41,8 @@ make flash      # karta yazar (st-flash)
 | PB8 / PB7 | GY-87 SCL / SDA |
 | PA8 / PC9 | beş VL53L1X, ortak SCL / SDA |
 | PE7, PE8, PE9, PE10, PE11 | VL53L1X XSHUT: −45° (sağ), −30°, 0°, 30°, 45° (sol); P1 başlığında yan yana |
+| PE12 / PE13 | sağ / sol ön köşenin altındaki zemin anahtarı (FC-51), OUT; zemin varken düşük |
+| PE2, PE4, PE5, PE6 | QTR-8RC'nin 1, 3, 6 ve 8. gözü (orta) |
 | PC1 | batarya, beşte birine bölünmüş: artı uçtan 4 × 10 kΩ, GND'ye 1 × 10 kΩ |
 | PD12–15 | karttaki LED'ler: yeşil bağlantı, turuncu otonom, kırmızı durdu, mavi Pi |
 
@@ -53,6 +55,8 @@ Motor ve radyo pinleri prototip 01 ile aynı.
 - **Sensör kartlarını 5 V ile besle** (LM2596'dan, VIN / VCC_IN). Discovery'nin 3 V çıkışı beş VL53L1X'e yetmeyebilir.
   Kartlar regülatörlü, SCL ve SDA pinleri 5 V'a dayanır.
 - **XSHUT'a dışarıdan voltaj verme.** Kartta 2,8 V'a çekili; STM32 onu yalnız GND'ye çeker.
+- **Zemin sensörlerini 3,3 V ile besle** (QTR-8RC'nin 3,3 V köprüsünü kapat). PE12 ve PE13 içeriden yukarı çekili: teli kopan
+  anahtar "zemin yok" okunur.
 - **Sensör takılı değilse** elle sürüş etkilenmez, YARDIMLI ileri gitmez, otonomi durur. Batarya bölücüsü yoksa voltaj
   gösterilmez.
 
@@ -77,6 +81,19 @@ Gövde hazır değilse önce [masa denemesi](../../docs/masa-denemesi.md): telef
 3. Aracı elle sola çevir: dönüş hızı artı olmalı. Eksiyse GY-87 ters takılmıştır.
 4. Bir sensörün telini çek: yalnız o `?` olmalı; takınca birkaç saniyede geri gelmeli.
 5. Bataryayı multimetreyle ölç, yazılanla karşılaştır.
+
+### Zemin sensörleri (merdiven)
+
+Ön tamponun altında üç yer aşağı bakar: iki köşe (FC-51) ve orta (QTR-8RC). Biri zemini kaybederse iki motor da **o anda**, rampasız
+durur; yalnız geri gidilebilir. Kural OTONOM, YARDIMLI ve telefon sürüşünde geçerlidir, **MANUEL'de değildir**.
+Bir yer, açılıştan sonra 0,2 saniye zemin görmeden sayılmaz; böylece sensör takılı değilken ya da araç sehpadayken motorlar çalışır.
+
+1. Araç yerdeyken panelde **Araç → Zemin sensörleri** "Üçü de zemini görüyor" yazmalı. FC-51'in vidasıyla ayarla: zeminde ışığı
+   yansın, 3 cm yükselince sönsün.
+2. Aracı kaldır: üç yer de "zemin yok" olmalı. Olmayan varsa kablosu kopuk ya da ayarı fazla uzundur.
+3. **Evdeki en koyu halıda dene.** Kızılötesi ışığı yutan simsiyah halı boşluk gibi görünür; araç orada durur.
+4. Masa kenarında, elin altında, YARDIMLI ve Yavaş'ta dene: ön tekerlekler kenardan inmeden durmalı. Sonra çapraz yaklaş.
+5. Bunlar geçse de merdivenin önünü kapalı tut.
 
 ### Raspberry Pi bağlantısı (yukarıdakiler bittikten sonra, yine tekerlekler havada)
 

@@ -158,6 +158,12 @@ static void wanted_speed(const drive_t *d, const sensors_t *s, int32_t *left, in
     }
 }
 
+/* Is this somebody who does not see for themselves: the Pi, the phone, or a driver who asked for assistance? */
+static bool minds_drops(const drive_t *d)
+{
+    return d->locked || d->autonomous || d->remote.mode != MODE_MANUAL;
+}
+
 static state_t current_state(const drive_t *d, bool emergency)
 {
     if (emergency) return STATE_EMERGENCY;
@@ -196,8 +202,13 @@ output_t drive_step(drive_t *d, const sensors_t *sensors, uint32_t now)
     update_permissions(d, emergency, now);
     int32_t left, right;
     wanted_speed(d, sensors, &left, &right);
-    d->out.left = emergency ? 0 : ramp(d->out.left, left, (int32_t)ms);
-    d->out.right = emergency ? 0 : ramp(d->out.right, right, (int32_t)ms);
+    bool stop = emergency;
+    if (sensors->drop && minds_drops(d)) {
+        if (left > 0 || right > 0) left = right = 0;            /* straight or curved backwards is the way out */
+        if (d->out.left > 0 || d->out.right > 0) stop = true;
+    }
+    d->out.left = stop ? 0 : ramp(d->out.left, left, (int32_t)ms);
+    d->out.right = stop ? 0 : ramp(d->out.right, right, (int32_t)ms);
     d->out.state = current_state(d, emergency);
     d->out.pi_alive = d->pi_source.alive;
     return d->out;

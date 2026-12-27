@@ -608,6 +608,33 @@ static void test_phone(void)
     CHECK(still());
 }
 
+static void test_drop(void)
+{
+    autonomous("the floor ends before the Pi");
+    pi.p = (pi_t){ 600, 600 };
+    run(1000);
+    CHECK(out.left == 600);
+    sensors.drop = true;
+    step();
+    CHECK(still() && out.state == STATE_AUTONOMOUS);
+    pi.p = (pi_t){ 300, -300 };                                     /* turning on the spot moves a front wheel forwards too */
+    run(500);
+    CHECK(still());
+    pi.p = (pi_t){ -300, -200 };
+    run(500);
+    CHECK(out.left == -300 && out.right == -200);
+    sensors.drop = false;
+    pi.p = (pi_t){ 600, 600 };
+    run(1000);
+    CHECK(out.left == 600 && out.right == 600);
+
+    ready("the floor ends before a driver in MANUAL");
+    sensors.drop = true;
+    key.p.left_y = 1000;
+    run(1000);
+    CHECK(out.left == FULL && out.state == STATE_MANUAL);
+}
+
 static void test_status(void)
 {
     ready("status line");
@@ -658,7 +685,7 @@ static void test_random(uint32_t steps)
     key.on = true;
     for (uint32_t i = 0; i < steps && failures < 20; i++) {
         if (dice(150) == 0) {
-            switch (dice(14)) {
+            switch (dice(15)) {
             case 0: key.p.left_y = axis(); key.p.right_x = axis(); break;
             case 1: key.p.right_y = axis(); key.p.left_x = axis(); break;
             case 2: case 3: key.p.left_x = key.p.left_y = key.p.right_x = key.p.right_y = 0; break;
@@ -671,6 +698,7 @@ static void test_random(uint32_t steps)
             case 11: phone.on = dice(2); phone.p = (phone_t){ axis(), axis(), (uint8_t)dice(3) }; break;
             case 12: sensors.emergency = !dice(10); break;
             case 13: sensors.front_known = dice(2); sensors.front_mm = (uint16_t)dice(1000); break;
+            case 14: sensors.drop = !dice(3); break;
             }
         }
         if (dice(40) == 0) (dice(2) ? drive_radio_byte : drive_pi_byte)(&d, (uint8_t)dice(256), now);    /* noise */
@@ -696,9 +724,11 @@ static void test_random(uint32_t steps)
         /* no reversal without a pause, no jump: braking at most 34, starting at most 17 per 5 ms step */
         if (out.state != STATE_EMERGENCY) {
             CHECK(before.left * out.left >= 0 && before.right * out.right >= 0);
-            CHECK(abs(out.left - before.left) <= 34 && abs(out.right - before.right) <= 34);
+            CHECK(sensors.drop || (abs(out.left - before.left) <= 34 && abs(out.right - before.right) <= 34));
             CHECK(abs(out.left) - abs(before.left) <= 17 && abs(out.right) - abs(before.right) <= 17);
         }
+        /* no floor ahead: nobody but a driver in MANUAL gets a wheel to turn forwards, not even for one more step */
+        if (sensors.drop && out.state != STATE_MANUAL) CHECK(out.left <= 0 && out.right <= 0);
         /* each source only under its own conditions */
         if (out.state == STATE_AUTONOMOUS)
             CHECK(controller && now - pi_heard < LINK_LOST_MS && d.remote.mode == MODE_AUTO && d.remote.auto_switch);
@@ -718,7 +748,7 @@ int main(int count, char **argument)        /* test <seed> <steps of the random 
     if (count != 3) return 2;
     seed = (uint32_t)atoi(argument[1]);
     test_lines(); test_numbers(); test_sequence(); test_start(); test_mixing(); test_link_loss(); test_stop(); test_emergency();
-    test_ramp(); test_assisted(); test_autonomy(); test_phone(); test_status(); test_clock_wrap(); test_random((uint32_t)atoi(argument[2]));
+    test_ramp(); test_assisted(); test_autonomy(); test_phone(); test_drop(); test_status(); test_clock_wrap(); test_random((uint32_t)atoi(argument[2]));
     printf("%d checks, %d failed\n", checks, failures);
     return failures != 0;
 }

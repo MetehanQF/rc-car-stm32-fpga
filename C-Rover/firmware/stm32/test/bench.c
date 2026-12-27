@@ -152,6 +152,20 @@ uint16_t board_battery_mv(void) { return b->battery_mv; }
 void board_leds(leds_t on) { b->leds = on; }
 void board_motors(int16_t left, int16_t right) { b->left = left; b->right = right; }
 
+/* An eye above a floor discharges within a millisecond; above nothing it takes longer than anybody waits. */
+void eyes_charge(bool on)
+{
+    if (b->charging && !on) b->let_go = b->us;
+    if (on) b->empty = false;
+    b->charging = on;
+}
+uint8_t eyes_discharged(void)
+{
+    if (b->floor[1] > 0 && !b->charging && b->us - b->let_go > 1000) b->empty = true;
+    return b->empty ? 0x06 : 0;
+}
+bool corner_floor(bool left) { return b->floor[left ? 2 : 0] > 0; }
+
 void board_watchdog_feed(void) { b->fed = b->us; }
 
 bool board_read(port_t port, uint8_t *byte)
@@ -199,6 +213,7 @@ void bench_init(bench_t *bench)
     memset(b, 0, sizeof *b);
     b->us = 1000;
     b->battery_mv = 12000;
+    for (unsigned i = 0; i < FLOOR_COUNT; i++) b->floor[i] = 1;
     b->gyro.fitted = true;
     b->gyro.reg[0x6B] = 0x40;
     for (unsigned i = 0; i < TOF_COUNT; i++) {
