@@ -11,6 +11,7 @@ void rover_init(rover_t *r)
     r->last_step = r->last_status = r->last_ranges = now;
     drive_init(&r->drive, now);
     sensing_init(&r->sensing, now);
+    floor_init(&r->floor, now);
 }
 
 /* G,<sequence>,<mrad/s>: how fast the rover turns, to the left positive, 50 times a second */
@@ -33,6 +34,16 @@ static void send_ranges(rover_t *r, port_t port, uint32_t now)
     board_write(port, text, write_line(text, 'D', field, 1 + TOF_COUNT));
 }
 
+/* F,<sequence>,<right>,<middle>,<left>: 1 floor in front of the wheel, 0 none, -1 no sensor seen there yet */
+static void send_floor(rover_t *r)
+{
+    char text[LINE_SPACE];
+    int32_t field[1 + FLOOR_COUNT];
+    field[0] = r->floor_sequence++;
+    floor_report(&r->floor, field + 1);
+    board_write(PORT_PI, text, write_line(text, 'F', field, 1 + FLOOR_COUNT));
+}
+
 void rover_pass(rover_t *r)
 {
     uint32_t now = board_ms();
@@ -41,12 +52,13 @@ void rover_pass(rover_t *r)
     while (board_read(PORT_PI, &byte)) drive_pi_byte(&r->drive, byte, now);
     board_poll();
     sensing_poll(&r->sensing, now);
+    floor_poll(&r->floor, now);
     send_turn_rate(r, now);
 
     if (now - r->last_step < STEP_MS) return;
     r->last_step = now;
 
-    sensors_t sensors = { .emergency = board_emergency(), .battery_mv = board_battery_mv() };
+    sensors_t sensors = { .emergency = board_emergency(), .battery_mv = board_battery_mv(), .drop = floor_drop(&r->floor) };
     sensors.front_known = sensing_front(&r->sensing, now, &sensors.front_mm);
     output_t out = drive_step(&r->drive, &sensors, now);
     board_motors(out.left, out.right);
@@ -73,5 +85,9 @@ void rover_pass(rover_t *r)
     if (now - r->last_ranges >= RANGES_MS) {
         r->last_ranges = now;
         send_ranges(r, PORT_PI, now);
+        send_floor(r);
+    } else if (sensors.drop != r->drop) {               /* news that should not wait */
+        send_floor(r);
     }
+    r->drop = sensors.drop;
 }

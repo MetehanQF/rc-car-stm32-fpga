@@ -321,7 +321,7 @@ const Scene = (() => {
     if (room || what.stage) {
       gl.enable(gl.STENCIL_TEST);
       gl.stencilFunc(gl.ALWAYS, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
-      if (room) for (const f of [room.floor, ...tinted]) paint(f.vao, f.count, { kind: 2, colour: f.colour });
+      if (room) for (const f of [room.floor, ...tinted, room.drop]) paint(f.vao, f.count, { kind: 2, colour: f.colour });
       gl.enable(gl.BLEND);
       gl.stencilFunc(gl.EQUAL, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);        // no spot gets dark twice
       gl.uniform1f(at.shadow, 1);

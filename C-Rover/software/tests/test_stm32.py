@@ -20,7 +20,7 @@ WAITING, MANUAL, STOPPED, EMERGENCY = 0, 1, 5, 7
 
 class Listener:
     def __init__(self):
-        self.heard, self.gyro, self.tof = [], [], []
+        self.heard, self.gyro, self.tof, self.floor = [], [], [], []
 
     def on_motors(self, *report):
         self.heard.append(report)
@@ -30,6 +30,9 @@ class Listener:
 
     def on_tof(self, t, ranges):
         self.tof.append(ranges)
+
+    def on_floor(self, t, floor):
+        self.floor.append(floor)
 
 
 class Line(unittest.TestCase):
@@ -109,6 +112,16 @@ class Line(unittest.TestCase):
         self.assertAlmostEqual(len(self.ear.tof), 20, delta=1)
         self.assertEqual(self.ear.tof[-1], [0.2, 0.3, 0.4, 0.5, np.inf])
         self.assertEqual(self.link.battery, 11.8)
+
+    def test_the_floor_is_reported(self):
+        self.run_board(500)
+        self.assertEqual(self.ear.floor[-1], (None, None, None))
+        self.board.floor = (1, 1, -1)
+        self.run_board(500)
+        self.assertEqual(self.ear.floor[-1], (True, True, None))
+        self.board.floor = (0, 1, -1)
+        self.run_board(20)
+        self.assertEqual(self.ear.floor[-1], (False, True, None))   # at once, not with the next round of reports
 
     def test_a_broken_sensor_is_never_an_open_road(self):
         self.board.sense(0, [0.2] * 5)

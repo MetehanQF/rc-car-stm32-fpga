@@ -62,6 +62,10 @@ TOF_HALF_FOV = math.radians(10)      # 27 deg is the diagonal field of view; abo
 TOF_Z = tuple((0.066, 0.069, 0.069, 0.069, 0.066)[i] for i in FITTED)       # the chips above the floor
 TOF_UP = math.radians(6)             # and they look up by this much: what is low vanishes under their sight close by
 
+# Where the floor is watched, under the front bumper: right corner, middle, left corner. The front wheels touch it 11 cm
+# ahead of the middle of the car; what the STM32 needs to stop them has to fit in between.
+FLOOR = ((0.165, -0.130), (0.162, 0.0), (0.165, 0.130))
+WHEEL_X = 0.110
 SCRUB = MEASURED['scrub']
 LIDAR_YAW = math.radians(MEASURED['lidar_yaw'])
 CAMERA_X, CAMERA_Z = 0.074, 0.24     # the lens: ahead of the middle, above the floor

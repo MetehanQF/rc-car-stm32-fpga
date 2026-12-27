@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiDAR denemesi</title>
+<style>
+  :root { --bg: #15171a; --surface: #1f2327; --text: #f3ecdc; --muted: #aeb1ac; --brand: #7c3aed; --floor: #3b434a; --wall: #ece4d2; --reach: #33594f; --narrow: #5d4a33; --ok: #58c9bc; --wait: #f5c542; color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  body { height: 100dvh; display: grid; grid-template: auto 1fr / 1fr 340px; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  header { grid-column: 1 / -1; padding: 14px 20px; background: #4f22a8; transition: background .3s; }
+  header.wait { background: #f0be3f; color: #201a08; } header.bad { background: #8e221a; }
+  h1 { font-size: 26px; line-height: 1.2; } header p { opacity: .92; }
+  canvas { width: 100%; height: 100%; display: block; min-height: 0; }
+  aside { background: var(--surface); padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; } dt { color: var(--muted); } dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  button { font: inherit; font-weight: 600; min-height: 52px; border: 0; border-radius: 12px; background: var(--brand); color: #fff; cursor: pointer; } button:disabled { opacity: .45; }
+  button.quiet { background: #2c3237; color: var(--text); }
+  h2 { font-size: 17px; } ul { padding: 0; list-style: none; display: grid; gap: 8px; } li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; }
+  li::before { content: ""; width: 16px; height: 16px; margin-top: 4px; border-radius: 4px; background: var(--c); }
+  code { overflow-wrap: anywhere; font-size: 14px; color: var(--text); } .tip { color: var(--muted); font-size: 15px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 800px) { body { grid-template: auto minmax(300px, 1fr) auto / 1fr; } }
+</style>
+<header id="head"><h1 id="title">Bağlanıyor</h1><p id="says"></p></header>
+<canvas id="map" aria-label="Çıkarılan harita"></canvas>
+<aside>
+  <dl><dt>Süre</dt><dd id="time">–</dd><dt>Yürünen yol</dt><dd id="metres">–</dd><dt>Görülen zemin</dt><dd id="area">–</dd><dt>Haritaya uyum</dt><dd id="fit">–</dd></dl>
+  <p class="tip" id="blank" hidden></p>
+  <section id="found" hidden><h2>Araç bu evde</h2>
+    <ul><li style="--c:var(--reach)">Buralara gidebilir</li><li style="--c:var(--narrow)" id="narrow"></li></ul>
+    <p class="tip">Haritayı evinle karşılaştır. Cam duvar, boy aynası ya da camlı kapı haritada duvar olarak görünmüyorsa LiDAR onu görmüyor demektir. Araçta orayı yasak bölge olarak çiz.</p></section>
+  <section id="files" hidden><h2>Dosyalar</h2><p class="tip">İlkini panelde “Yedeği yükle” ile araca verirsin. İkincisi ham kayıt, bir şey ters giderse bana gönder.</p><p><code id="one"></code></p><p><code id="two"></code></p></section>
+  <button id="finish" disabled>Bitir ve kaydet</button>
+  <button id="again" class="quiet" hidden>Baştan başla</button>
+</aside>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), canvas = $('map'), g = canvas.getContext('2d'), css = getComputedStyle(document.documentElement);
+const paint = ['', '--floor', '--wall', '--reach', '--narrow'].map(n => { const h = n && css.getPropertyValue(n).trim(); return h ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : null; });
+const n = (v, d = 0) => v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const SAYS = {
+  missing: ['LiDAR bağlı değil', 'USB kablosunu tak. Portun adı yanlışsa programı doğrusuyla yeniden başlat.', 'bad'],
+  starting: ['LiDAR açılıyor', 'Birkaç saniye sürer.', 'wait'], waiting: ['LiDAR açılıyor', 'Birkaç saniye sürer.', 'wait'], turning: ['LiDAR dönüyor', 'Harita başlıyor.', 'wait'],
+  broken: ['LiDAR arıza bildiriyor', 'Kablosunu çıkarıp tak. Sürerse LiDAR’ı değiştirmek gerekir.', 'bad'],
+  drawing: ['Harita çiziliyor', 'Yavaş yürü, köşelerde ağır dön, bütün odalara gir.', ''],
+  lost: ['Yerini kaybetti', 'Dur ve bekle. Bulamazsa daha önce gezdiğin bir yere dön.', 'wait'],
+};
+let map = null, picture = null, last = null, trail = [];
+async function read(m) {
+  const raw = Uint8Array.from(atob(m.cells), c => c.charCodeAt(0));
+  const cells = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const image = new ImageData(m.w, m.h);
+  cells.forEach((c, i) => { if (paint[c]) image.data.set([...paint[c], 255], 4 * i); });
+  picture = await createImageBitmap(image);
+  map = m;
+}
+function draw() {
+  const ratio = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
+  g.setTransform(ratio, 0, 0, ratio, 0, 0);
+  g.clearRect(0, 0, w, h);
+  if (!map || !last) return;
+  // x of the map to the right, y up; turned a quarter when that fills the window better
+  const W = map.w * map.res, H = map.h * map.res, stands = Math.min(w / H, h / W) > 1.15 * Math.min(w / W, h / H), k = 0.92 * (stands ? Math.min(w / H, h / W) : Math.min(w / W, h / H));
+  g.translate(w / 2, h / 2);
+  if (stands) g.rotate(-Math.PI / 2);
+  g.scale(k, -k);
+  g.translate(-map.x - W / 2, -map.y - H / 2);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(picture, map.x, map.y, W, H);
+  g.lineWidth = 2 / k; g.strokeStyle = '#b79cff'; g.beginPath(); trail.forEach(p => g.lineTo(...p)); g.stroke();
+  if (last.done) return;
+  const [x, y, a] = last.pose;
+  g.translate(x, y); g.rotate(a);
+  g.fillStyle = css.getPropertyValue('--ok');
+  for (const [u, v] of last.scan) g.fillRect(u - 1.2 / k, v - 1.2 / k, 2.4 / k, 2.4 / k);
+  g.fillStyle = '#f28a35'; g.beginPath(); g.moveTo(14 / k, 0); g.lineTo(-9 / k, 9 / k); g.lineTo(-9 / k, -9 / k); g.fill();
+}
+const post = path => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+const source = new EventSource('/events');
+source.onmessage = async e => {
+  const s = last = JSON.parse(e.data);
+  if (s.trail) trail = s.trail;
+  if (s.map) await read(s.map);
+  const [title, says, kind] = s.done ? s.files.length ? ['Kaydedildi', 'Haritaya bak: araç nerelere gidebilir?', ''] : ['Kaydedilecek bir şey yok', 'Önce LiDAR’ı bağla ve biraz gezdir.', 'wait'] : SAYS[s.state];
+  $('title').textContent = title; $('says').textContent = says; $('head').className = kind;
+  $('time').textContent = `${Math.floor(s.seconds / 60)} dk ${s.seconds % 60} sn`; $('metres').textContent = n(s.metres, 1) + ' m'; $('fit').textContent = '%' + n(100 * s.fit);
+  if (s.area) $('area').textContent = n(s.area) + ' m²';
+  $('blank').hidden = s.blank < 0.12;
+  $('blank').textContent = `Işınların %${n(100 * s.blank)} kadarı geri dönmüyor. Cam, ayna, simsiyah yüzey ya da 12 metreden uzak yer olabilir.`;
+  $('finish').disabled = s.done || s.seconds < 5; $('finish').hidden = s.done; $('again').hidden = !s.done;
+  $('found').hidden = $('files').hidden = !(s.done && s.files.length);
+  if (s.left_out !== undefined) {
+    $('narrow').textContent = s.left_out > 0.3 ? `Sığmaz ya da yol yok: ${n(s.left_out, 1)} m²` : 'Sığmadığı bir yer yok';
+  }
+  if (s.done && s.files.length) [$('one').textContent, $('two').textContent] = s.files;
+  draw();
+};
+source.onerror = () => { $('title').textContent = 'Program kapandı'; $('says').textContent = 'Yeniden başlatınca sayfa kendiliğinden bağlanır.'; $('head').className = 'bad'; };
+$('finish').onclick = () => { $('finish').disabled = true; $('says').textContent = 'Kaydediliyor'; post('/finish'); };
+$('again').onclick = () => { map = null; trail = []; post('/again'); };
+addEventListener('resize', draw);
+</script>
+</html>

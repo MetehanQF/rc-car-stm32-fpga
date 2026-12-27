@@ -11,18 +11,19 @@ from .grid import RES, GridMap
 FOLDER = Path.home() / '.local/share/rover'
 FILE = FOLDER / 'map.npz'
 KEPT = ('log', 'low', 'low_from', 'count', 'cx', 'cy')              # not what was felt or checked: that does not last
+ADDED = ('drop', 'trodden')      # layers that older files do not have
 EVERY = 20.0                     # seconds between two saves
 FORMAT = 1
 
 
 def pack(grid):
     """What goes into the file: the part of the map where anything is known."""
-    some = (np.abs(grid.log) > 0.1) | (grid.low > 0)
+    some = (np.abs(grid.log) > 0.1) | (grid.low > 0) | grid.drop
     rows, cols = np.nonzero(some.any(1))[0], np.nonzero(some.any(0))[0]
     if not len(rows):
         return None
     part = np.s_[rows[0]:rows[-1] + 1, cols[0]:cols[-1] + 1]
-    return dict(format=FORMAT, res=RES, r0=grid.r0 + rows[0], c0=grid.c0 + cols[0], **{k: getattr(grid, k)[part].copy() for k in KEPT})
+    return dict(format=FORMAT, res=RES, r0=grid.r0 + rows[0], c0=grid.c0 + cols[0], **{k: getattr(grid, k)[part].copy() for k in KEPT + ADDED})
 
 
 def unpack(data):
@@ -34,6 +35,9 @@ def unpack(data):
         if data[k].shape != (rows, cols):
             raise ValueError('damaged')
         setattr(grid, k, data[k].astype(np.float32))
+    for k in ADDED:
+        if k in data and data[k].shape == (rows, cols):
+            setattr(grid, k, data[k].astype(bool))
     if not np.isfinite(grid.log).all():
         raise ValueError('damaged')
     return grid

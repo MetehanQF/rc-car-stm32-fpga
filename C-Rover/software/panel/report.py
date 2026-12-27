@@ -26,7 +26,7 @@ def report(car, camera, seen, name='', recorder=None, album=None, health=None, m
             scan=cm(transform(a.last_scan_at, a.last_scan_pts[::2])), quality=round(a.match_quality, 2),
             speed=round(float(a._v), 2), limit=round(a.limit * V_MAX * max(a.speed_scale, 1), 2),
             stm32=link.state if link else None, battery=link.battery if link else None, charge=car.battery.percent, low=car.battery.told,
-            contacts=a.felt, scale=round(a.speed_scale, 2), house=car.knows_house(), tour=car.tour and dict(car.tour, stops=[dict(name=s['name'], state=s['state']) for s in car.tour['stops']]),
+            contacts=a.felt, waiting=a.waiting, floor=[None if f is None else int(f) for f in a.floor], drops=a.drops, scale=round(a.speed_scale, 2), house=car.knows_house(), tour=car.tour and dict(car.tour, stops=[dict(name=s['name'], state=s['state']) for s in car.tour['stops']]),
             ranges=[None if r is None else -1 if r == math.inf else round(r, 2) for r in (link.ranges if link else [None] * 5)],
             working={'stm32': car.hindrance() not in ('stm32_missing', 'stm32_silent'), **{n: car.working(n) for n in ('lidar', 'gyro', 'ranges')}},
             place=a.place, frame=a.frame, camera=camera.state if camera else 'none',
@@ -40,6 +40,7 @@ def report(car, camera, seen, name='', recorder=None, album=None, health=None, m
             cells = np.where(g.log < -0.3, 1, 0).astype(np.uint8)
             cells[g.walls] = 2
             cells[g.low_obstacles] = 3
+            cells[g.drop] = 4
             rows, cols = np.nonzero(cells.any(1))[0], np.nonzero(cells.any(0))[0]
             if len(rows):
                 r0, r1, c0, c1 = rows[0], rows[-1] + 1, cols[0], cols[-1] + 1

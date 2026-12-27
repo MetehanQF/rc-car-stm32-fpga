@@ -12,6 +12,10 @@ HIT, MISS, LIMIT = 0.85, -0.35, 4.0
 OCCUPIED, FREE = 0.6, -0.3
 TOF_USE = 0.60                   # beyond this the cone is wide and starts to graze the floor
 LOW_SEEN, LOW_LIMIT = 2.0, 8.0
+SOMEBODY = 0.30                  # a front sensor's reading this near to something tall that has just come is that
+SETTLED = 2.5                    # hits enough to be furniture and not a passing leg
+ONE_THING = 1.3                  # contacts, or edges of the floor, nearer to each other than this belong together
+GLASS_KEPT = 1800                # seconds longer that such a long thing is remembered
 SAME_THING = 0.25                # low cells this close together belong to one thing
 HALF_CELL = RES * 0.7             # centre to corner
 AROUND = 30                      # cells to each side of the car in which the ToF sensors' readings are compared with walls
@@ -23,7 +27,18 @@ LAYERS = dict(log=(np.float32, 0), low=(np.float32, 0),
               count=(np.float32, 0),                    # hits averaged into each cell's centroid
               cx=(np.float32, 0), cy=(np.float32, 0),
               checked=(bool, False),                    # floor the ToF sensors have looked at
+              drop=(bool, False),                       # no floor there: stairs
+              trodden=(bool, False),                    # floor the car has stood on
               forbidden=(bool, False))                  # where the owner does not want it to go (home.py)
+
+
+def between(a, b, beyond):
+    """Points from a to b and a little beyond both, two cells wide."""
+    way = b - a
+    far = np.hypot(*way)
+    way = way / max(far, 1e-9)
+    s = np.arange(-beyond, far + beyond + 0.01, RES * 0.7)[:, None]
+    return np.concatenate([a + s * way + side * RES * 0.5 * np.array([-way[1], way[0]]) for side in (-1, 1)])
 
 
 class GridMap:
@@ -33,7 +48,8 @@ class GridMap:
         self.r0, self.c0 = r0, c0
         for name, (kind, empty) in LAYERS.items():
             setattr(self, name, np.full((rows, cols), empty, kind))
-        self._bumps = []                                   # (t, points)
+        self._bumps = []                                   # (t, points, middle, heading)
+        self._edges = []                                   # middles of where the floor was found to end
         self.zones = ()
         self.version = 0
         self._wall_dist = None
@@ -115,7 +131,7 @@ class GridMap:
 
     @property
     def low_obstacles(self):
-        return (self.low >= LOW_SEEN) | self.bumped
+        return (self.low >= LOW_SEEN) | self.bumped | self.drop
 
     @property
     def obstacles(self):
@@ -189,27 +205,68 @@ class GridMap:
         return self._wall_dist[2:]
 
     def bump(self, pose, t):
-        """Something stands before the front bumper. Where along it is not known, so all of it counts."""
+        """Something stands before the front bumper. Where along it is not known, so all of it counts. When it stood in the way
+        a little further along before, that is one long thing which no sensor sees: a glass wall, a mirror."""
         x, y = np.meshgrid(HALF_L + np.array([0.02, 0.05]), np.linspace(-HALF_W, HALF_W, 9))
         spots = transform(pose, np.stack([x, y], -1).reshape(-1, 2))
+        middle = transform(pose, np.array([HALF_L + 0.035, 0.0]))
+        for i, (_, theirs, there, heading) in enumerate(self._bumps):
+            if 0.05 < np.hypot(*(there - middle)) < ONE_THING and abs(wrap(heading - pose[2])) < 0.6:
+                spots, t = np.concatenate([spots, between(there, middle, 0.25)]), max(t, self._bumps[i][0]) + GLASS_KEPT
+                self._bumps[i] = t, theirs, there, heading
+                break
         self.make_room(spots)
-        self._bumps.append((t, spots))
+        self._bumps.append((t, spots, middle, pose[2]))
         self.forget_bumps(-np.inf)
+
+    def doubt_low(self, pose, beyond):
+        """Forgets low obstacles that far from the car. It sees them again before it gets there."""
+        rows, cols = np.nonzero(self.low > 0)
+        far = np.hypot(*(self.centre(rows + self.r0, cols + self.c0) - pose[:2]).T) > beyond
+        self.low[rows[far], cols[far]] = 0
+        self.low_from[rows[far], cols[far]] = np.inf
+        self.version += bool(far.any())
+
+    def fall_away(self, pose, gone):
+        """No floor under these places of the car (x ahead, y to the left): nor, as far as anybody knows, right beyond."""
+        gone = np.asarray(gone, float)
+        ahead, across = np.meshgrid(np.arange(0.0, 0.13, RES * 0.8), np.arange(gone[:, 1].min() - 0.06, gone[:, 1].max() + 0.07, RES * 0.8))
+        spots = transform(pose, np.stack([gone[:, 0].min() + ahead, across], -1).reshape(-1, 2))
+        middle = transform(pose, np.array([gone[:, 0].min() + 0.06, gone[:, 1].mean()]))
+        for there in self._edges:                          # an edge does not stop between two places where it was met
+            if np.hypot(*(there - middle)) < ONE_THING:
+                spots = np.concatenate([spots, between(there, middle, 0.0)])
+        self._edges.append(middle)
+        self.make_room(spots)
+        self.drop[self.at(spots)] = True
+        self.version += 1
+
+    def tread(self, pose):
+        """The car stands here, and its floor sensors see a floor: whatever was believed before."""
+        under = self.at(transform(pose, BODY))
+        self.trodden[under] = True
+        if self.drop[under].any():
+            self.drop[under] = False
+            self._edges.clear()
+            self.version += 1
 
     def forget_bumps(self, before):
         """Drops those felt before then. No sensor can tell that such a thing is gone."""
         self._bumps = [b for b in self._bumps if b[0] >= before]
         self.bumped[:] = False
-        for _, spots in self._bumps:
+        for _, spots, _, _ in self._bumps:
             self.bumped[self.at(spots)] = True
         self.version += 1
 
-    def add_tof(self, pose, ranges):
+    def add_tof(self, pose, ranges, passing=None):
         """A ToF reading says "something at this distance, somewhere across the cone". Readings the LiDAR
         map already explains are walls; the rest are low obstacles and get marked across the arc.
 
         The sensors look up a little, so what is low vanishes under their sight from close by: "nothing there" takes a
-        low obstacle off the map only from at least as far away as it was last seen from."""
+        low obstacle off the map only from at least as far away as it was last seen from.
+
+        `passing`: where the LiDAR has just seen something that was not there before. A leg that has moved on since is no
+        low obstacle; as one, it would stay on the map and shut the door it walked through."""
         self.make_room(pose[:2] + np.array([[-1.0, -1.0], [1.0, 1.0]]))
         top, left, wall_dist = self.wall_distance(pose)
         w = self.log.shape[1]
@@ -247,6 +304,8 @@ class GridMap:
                 arc = o + (rng + 0.01) * np.stack([np.cos(a), np.sin(a)], -1)
                 rows, cols = self.cells(arc)
                 if wall_dist[np.clip(rows - top, 0, wall_dist.shape[0] - 1), np.clip(cols - left, 0, wall_dist.shape[1] - 1)].min() > 0.12:
+                    if passing is not None and len(passing) and np.hypot(*(arc[:, None] - passing).transpose(2, 0, 1)).min() < SOMEBODY:
+                        continue
                     rows, cols = self.at(arc)
                     m = np.unique(rows * w + cols)
                     self.low.ravel()[m] = np.minimum(self.low.ravel()[m] + 1, LOW_LIMIT)

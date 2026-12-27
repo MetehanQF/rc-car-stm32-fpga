@@ -38,6 +38,7 @@ class Stm32:
         self.heard = None                       # when
         self.battery = None                     # volts, None when it is not measured
         self.ranges = (None,) * 5               # metres from right to left, None for a sensor that does not work
+        self.floor = (None,) * 3                # right, middle, left: is there a floor? None where no sensor is
         autonomy.on_motors(t, 0.0, 0.0, False, 0.3)
 
     def receive(self, t):
@@ -60,6 +61,10 @@ class Stm32:
                 if None not in seen:            # with one eye shut the autonomy hears nothing, and stops
                     self.autonomy.on_tof(t, seen)
 
+            elif letter == b'F':
+                self.floor = tuple(None if x < 0 else bool(x) for x in v)
+                self.autonomy.on_floor(t, self.floor)
+
     def send(self, command):
         left, right = (round(1000 * min(max(x, -1), 1)) for x in (command.left, command.right))
         body = b'P,%d,%d,%d' % (self.sequence, left, right)
@@ -76,6 +81,9 @@ class _Printer:
         self.turn_rate = yaw_rate
 
     def on_tof(self, t, ranges):
+        pass
+
+    def on_floor(self, t, floor):
         pass
 
     def on_motors(self, t, left, right, engaged, limit):

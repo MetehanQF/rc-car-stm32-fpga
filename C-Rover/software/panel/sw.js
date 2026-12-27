@@ -3,6 +3,7 @@
 const NEWS = {
   autonomy: { arrived: 'Hedefe ulaştı.', unreachable: 'Hedefe giden bir yol bulamadı.', stuck: 'Sıkıştı ve durdu.', lost: 'Yerini kaybetti.' },
   tour: { done: 'Turu bitirdi.', missed: 'Turu bitirdi, bazı yerlere ulaşamadı.' },
+  plan: { missed: 'Planlı turu atladı.', low: 'Bataryası azaldı, eve dönüyor.' },
   battery: { low: 'Bataryası azaldı.', empty: 'Bataryası bitmek üzere.' },
   hindrance: {
     stm32_missing: 'Durdu: STM32 bağlı değil.', stm32_silent: 'Durdu: STM32 susuyor.', emergency: 'Durdu: acil stop basılı.', stopped: 'Durdu: kumandada STOP basılı.',

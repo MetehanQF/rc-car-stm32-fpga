@@ -88,6 +88,17 @@ const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     await page.click('#go');
     await until('and refuses a goal in it', () => $('hint').textContent.includes('yasak bölge') && !$('hint').hidden);
 
+    page.on('dialog', d => d.accept());
+    await page.click('#tourChips button:has-text("Mutfak")');
+    await page.fill('#planAt', '03:15');
+    await page.click('#planGo');
+    await until('a tour is planned', () => home.plans.length === 1 && home.plans[0].at === '03:15' && home.plans[0].days.length === 5 && document.querySelector('#plans li b').textContent === '03:15, Pzt Sal Çar Per Cum');
+    await page.check('#lowHome');
+    await until('and coming home when the battery is low', () => home.back_when_low === true);
+    await shot(page, 'plans');
+    await page.click('#plans button');
+    await until('a plan can be dropped', () => home.plans.length === 0);
+
     await page.click('#tourChips button:has-text("Kapı önü")');
     await page.check('#tourPhotos');
     await page.click('#tourGo');
@@ -123,6 +134,13 @@ const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     check('then it is now again', await page.evaluate(() => !replay && Math.hypot(pose[0] - s.pose[0], pose[1] - s.pose[1]) < 0.05 && !!areas));
 
     await page.click('#tab-car');
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click('#takeOut')]);
+    check('gives the house out as a file', /^ev-.*\.rover$/.test(file.suggestedFilename()), file.suggestedFilename());
+    await page.setInputFiles('#houseFile', { name: 'x.rover', mimeType: 'application/octet-stream', buffer: Buffer.from('nothing') });
+    await until('refuses any other', () => $('hint').textContent.includes('ev yedeği değil'));
+    await page.setInputFiles('#houseFile', await file.path());
+    await until('and takes it back', () => s.place === 'searching', null, 12000);
+    await until('finding itself in it', () => s.place === 'found' && home.places.some(p => p.name === 'Kapı önü') && !!areas, null, 30000);
     await page.fill('#measures [name=wheel]', '104');
     await page.click('#measures button');
     await page.waitForTimeout(6000);

@@ -124,7 +124,17 @@
           <div id="tourChips" class="chips"></div>
           <label class="tick"><input type="checkbox" id="tourPhotos"> Her yerde fotoğraf çeksin</label>
           <label class="tick"><input type="checkbox" id="tourBack" checked> Sonunda eve dönsün</label>
-          <button id="tourGo" disabled>Turu başlat</button>
+          <button id="tourGo" disabled>Şimdi başlat</button>
+          <form id="planner" class="planner">
+            <label>Saat <input type="time" id="planAt" value="08:00" required></label>
+            <fieldset id="planDays"><legend>Günler</legend></fieldset>
+            <button id="planGo" disabled>Bu turu planla</button>
+          </form>
+          <ul id="plans" class="rows"></ul>
+          <p class="tip">Planlı tur, o saatte kumanda açık ve OTONOM’daysa başlar. On dakika içinde olmazsa atlanır.</p>
+        </section>
+        <section class="part">
+          <label class="tick"><input type="checkbox" id="lowHome"> Batarya azalınca kendiliğinden eve dönsün</label>
         </section>
         <section class="part">
           <h3>Girmesin</h3>
@@ -165,8 +175,11 @@
         </section>
         <section class="part">
           <h3>Harita</h3>
-          <p class="tip">Yerler ve yasak bölgeler haritayla birlikte kenara konur.</p>
+          <div class="two"><a id="takeOut" class="button" href="/house" download>Yedeği indir</a><button id="bringIn">Yedeği yükle</button></div>
+          <input type="file" id="houseFile" accept=".rover" hidden>
+          <p class="tip">Yedekte harita, yerler, yasak bölgeler ve planlı turlar vardır. LiDAR denemesinde çıkan <b>.rover</b> dosyası da buradan yüklenir.</p>
           <button id="forget" class="danger">Haritayı sil</button>
+          <p class="tip">Yerler ve yasak bölgeler haritayla birlikte kenara konur.</p>
         </section>
       </div>
     </div>

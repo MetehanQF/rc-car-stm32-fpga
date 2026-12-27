@@ -50,6 +50,9 @@ typedef struct {
     uint8_t      sent[PORT_COUNT][4096];                           /* arrived at the other end */
     unsigned     sent_length[PORT_COUNT], refused;                 /* lines that did not fit into the 256 byte buffer */
     bool         emergency;
+    int          floor[FLOOR_COUNT];    /* 1 floor, 0 none, -1 nothing connected; right, middle, left */
+    bool         charging, empty;       /* the eyes' capacitors */
+    uint64_t     let_go;
     uint16_t     battery_mv;
     int16_t      left, right;
     leds_t       leds;

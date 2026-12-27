@@ -5,9 +5,9 @@ import numpy as np
 
 from . import controller, locate, matcher, planner
 from .geometry import compose, inverse, transform, wrap
-from .grid import GridMap
+from .grid import SETTLED, GridMap
 from .interface import TrackCommand
-from .params import LIDAR_X, SCRUB, TOF, TOF_STOP, TRACK, V_MAX
+from .params import FLOOR, HALF_L, LIDAR_X, SCRUB, TOF, TOF_STOP, TRACK, V_MAX
 
 CALIBRATION = 1.0            # seconds standing still to learn the gyro's offset
 ARRIVE = 0.10
@@ -23,6 +23,12 @@ STM32_QUIET = 0.5            # it reports every 0.1 s
 PUSH, PUSH_V = 0.8, 0.12     # driving forward at least this fast for so long (s, m/s)
 HELD = 0.25                  # and getting less than this share of the way: something is in front that no sensor sees
 BUMP_KEPT = 180              # seconds such a place stays on the map
+FEELING = 0.18                # m/s over floor it has never stood on, where floor sensors look out for stairs: from faster it
+LOOKS = 0.40                 # could not stop between them and its front wheels. So far ahead of the middle that counts.
+SECOND_LOOK = ((8.0, 0.7), (18.0, 0.42))    # after so many seconds it no longer trusts what it remembers of low things
+                             # farther away than this (m from its middle): the cat has gone. It would see them again in time.
+STEP_BACK = 0.20             # m it then goes back, to look at the rest once more
+PATIENCE = 30.0              # seconds it waits when the way it had is shut: somebody stands in the door
 BUMPS = 6                    # more than this on the way to one goal, and it gives up
 
 DOUBT, AFTER = 0.85, 5       # standing still, less than this share of a scan fits, so many scans long: was it carried off?
@@ -63,12 +69,14 @@ class Autonomy:
         self._trim = 0.0
         self._history = deque(maxlen=60)        # (t, pose) for undistorting scans
         self._surface = None
+        self._passing = deque(maxlen=4)         # points of the last scans where nothing stood before
         self._scans = 0
         self._bad = 0
         self._mapped_at = None
         self._travel = 0.0                      # predicted distance since the last scan
         self._next_plan = self._next_steer = 0.0
         self._no_route = 0
+        self._shut = None                       # since when the way that was there is shut
         self._recover_until = None
         self._retreat_from = None               # (t, where) it began to back away from something right in front
         self._retreated = False                 # it did so already, and the thing is still near
@@ -80,6 +88,8 @@ class Autonomy:
         self._bump_at = None                    # (t, where) it ran into something and began to back away
         self._bumps = 0
         self.felt = 0                           # contacts noticed since the start
+        self.floor = (None,) * len(FLOOR)       # as the STM32 says
+        self.drops = 0                          # edges found since the start
         self.zones = ()                         # where it must not go, on the map of the house
 
     # ------------------------------------------------------------------ goals
@@ -89,7 +99,8 @@ class Autonomy:
         self.plan = None
         self._no_route = self._recoveries = 0
         self._recover_until = self._still = self._area = self._bump_at = None
-        self._next_plan, self._bumps = 0.0, 0
+        self._next_plan, self._bumps, self._shut, self._had_way = 0.0, 0, None, False
+        self._looked_again, self._step_back = 0, None
         if self.state != 'calibrating':
             self.state = 'driving'
 
@@ -143,7 +154,32 @@ class Autonomy:
         self._heard['tof'] = t
         self.tof = tuple(ranges)
         if self._surface is not None and abs(self._yaw_rate) < 1.5:
-            self.grid.add_tof(self.pose, ranges)
+            self.grid.add_tof(self.pose, ranges, np.concatenate(self._passing) if self._passing else None)
+
+    def on_floor(self, t, floor):
+        was, self.floor = self.floor, tuple(floor)
+        if self._surface is None or self.state in ('lost', 'calibrating'):
+            return
+        gone = [FLOOR[i] for i, there in enumerate(floor) if there is False]
+        if not gone:
+            if any(floor):
+                self.grid.tread(self.pose)
+        elif (self._v > 0.03 or self._cmd[0] > 0 or abs(self._yaw_rate) > 0.15) and tuple(floor) != was:
+            # not while it stands still: then somebody has lifted it. The STM32 has stopped the wheels already.
+            self.grid.fall_away(self.pose, gone)
+            self.drops += 1
+            if self.state == 'driving':
+                self._bump_at, self._recover_until, self._still = (t, self.pose[:2].copy()), None, None
+                self._cmd = (0.0, 0.0)
+                self._push.clear()
+
+    def _pace(self):
+        """The fastest it may go now, as a share of full speed: the controller's switch, and care on new floor."""
+        if not any(there is not None for there in self.floor):
+            return self.limit
+        way = compose(self.pose, (0, 0, 0))
+        ahead = transform(way, np.stack(np.meshgrid(np.arange(HALF_L, LOOKS, 0.05), (-0.13, 0.0, 0.13)), -1).reshape(-1, 2))
+        return self.limit if self.grid.trodden[self.grid.at(ahead)].all() else min(self.limit, FEELING / V_MAX)
 
     def _pose_at(self, t):
         ts = np.array([h[0] for h in self._history])
@@ -175,8 +211,9 @@ class Autonomy:
         pose = predicted
         if self._surface is not None and self.state != 'lost':
             sigma = (0.03 + 0.5 * abs(self._travel), 0.03 + 0.2 * abs(self._travel), 0.02)
-            pose, _, d = matcher.match(self._surface, pts, predicted, sigma)
-            seen = self.grid.known_at(transform(pose, pts))
+            wide = pts[matcher.firm(pts)]
+            pose, _, d = matcher.match(self._surface, wide, predicted, sigma)
+            seen = self.grid.known_at(transform(pose, wide))
             self._judge(float(np.isfinite(d[seen]).mean()) if seen.sum() > 40 else 0.0)
             self._wonder(scan.t)
             if self.match_quality > 0.5:
@@ -188,6 +225,9 @@ class Autonomy:
             if self.match_quality > 0.5:
                 self._feel(scan.t)
         self._travel, self.last_scan_at = 0.0, pose
+
+        there = transform(pose, pts[np.hypot(*pts.T) < 1.5])
+        self._passing.append(there[self.grid.log[self.grid.at(there)] < SETTLED])
 
         moved = self._mapped_at is None or np.hypot(*(pose[:2] - self._mapped_at[:2])) > 0.04 \
             or abs(wrap(pose[2] - self._mapped_at[2])) > 0.05
@@ -264,6 +304,7 @@ class Autonomy:
         self.plan = self._mapped_at = self._still = self._area = self._recover_until = self._bump_at = None
         self._retreat_from, self._next_plan, self._bad, self.match_quality = None, 0.0, 0, 1.0
         self._push.clear()
+        self._passing.clear()
         self._doubts, self._unproved = 0, TO_PROVE
         if self.saved is not None:
             self.saved, self.place = None, 'found'
@@ -293,6 +334,7 @@ class Autonomy:
     def _bumped(self, t):
         self.grid.bump(self.pose, t)
         self._push.clear()
+        self._trim = 0.0                                # wound up against what held it, it would press the car on
         self._bump_at, self._recover_until = (t, self.pose[:2].copy()), None
         self._bumps += 1
         self.felt += 1
@@ -308,17 +350,32 @@ class Autonomy:
             self._no_route += 1
             self._cmd = (0.0, 0.0)
             self.plan = None
-            if self._no_route >= 5:                       # 3 s of fresh scans say the same
+            self._shut = t if self._shut is None else self._shut
+            if self._had_way and self._looked_again < len(SECOND_LOOK) and t - self._shut > SECOND_LOOK[self._looked_again][0]:
+                self.grid.doubt_low(self.pose, SECOND_LOOK[self._looked_again][1])
+                self._looked_again += 1
+                if self._looked_again == len(SECOND_LOOK):
+                    self._step_back = t, self.pose[:2].copy(), new
+            if self._no_route >= 5 and not (self._had_way and t - self._shut < PATIENCE):         # 3 s of fresh scans say the same
                 if self.grid.bumped.any():                # perhaps only a corner touched: look for a way past it again
                     self.grid.forget_bumps(np.inf)
                     self._no_route = 0
                     return
+                if not self._looked_again and (self.grid.low > 0).any():        # nor on what it remembers of low things
+                    self._looked_again, self._no_route = len(SECOND_LOOK), 1
+                    self._step_back = t, self.pose[:2].copy(), new
+                    return
                 self.state = 'unreachable'
             return
-        self._no_route = 0
+        self._no_route, self._shut, self._had_way, self._looked_again = 0, None, True, 0
         new.along = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(new.path, axis=0).T))])
         new.togo_here = float(new.look(new.togo, self.pose[:2]))
         self.plan = new
+
+    @property
+    def waiting(self):
+        """Does it stand before a way that is shut for the moment?"""
+        return self.state == 'driving' and self._shut is not None and self._had_way and self._no_route >= 2
 
     def _watch_progress(self, t):
         if self._still is None:
@@ -340,6 +397,7 @@ class Autonomy:
         self._recoveries += 1
         self._still = None if self._area is None else (t, self.pose.copy())
         self._recover_until = t + BACK_UP
+        self._trim = 0.0
         if self._recoveries > 8:
             self.state = 'stuck'
 
@@ -358,6 +416,14 @@ class Autonomy:
                 return
             self._bump_at, self._next_plan = None, t
             self._still = None
+        if self._step_back is not None:                     # what lies close by is seen again from a little further off
+            since, start, view = self._step_back
+            if t - since < RETREAT_TIME and np.hypot(*(self.pose[:2] - start)) < STEP_BACK \
+                    and controller.reverse_ok(view, self.pose, -0.10, self.grid.was_checked):
+                self._cmd = (-0.10, 0.0)
+                return
+            self._step_back, self._cmd, self._next_plan = None, (0.0, 0.0), t
+            self.grid.doubt_low(self.pose, SECOND_LOOK[-1][1])
         if t >= self._next_plan or self.plan is None and self._no_route == 0:
             self._replan(t)
         if self.plan is None:
@@ -389,7 +455,7 @@ class Autonomy:
                 return
             self._retreat_from, self._retreated = None, True
         caution = float(np.clip((7 - (t - self._area[0])) / 3, 0, 1))      # full for 4 s in one place, gone after 7
-        self._cmd = controller.steer(self.plan, self.grid.was_checked, soon, self._cmd, clear, caution, self.limit) or (0.0, 0.0)
+        self._cmd = controller.steer(self.plan, self.grid.was_checked, soon, self._cmd, clear, caution, self._pace()) or (0.0, 0.0)
 
     def may_drive(self, t):
         """Is it us who drives, and do we see where we are going?"""
@@ -406,7 +472,7 @@ class Autonomy:
                 self._cmd = (0.0, 0.0)
                 self._next_plan = self._no_route = self._recoveries = 0
                 self._still = self._area = self._recover_until = None
-                self._retreat_from, self._retreated, self._bump_at = None, False, None
+                self._retreat_from, self._retreated, self._bump_at, self._step_back = None, False, None, None
                 self._push.clear()
         if self.state != 'driving':
             self._cmd = (0.0, 0.0)

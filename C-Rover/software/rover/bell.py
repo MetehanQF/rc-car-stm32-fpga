@@ -146,7 +146,7 @@ class Watch:
             touring = car.tour is not None and (len(car.tour['stops']) > 1 or car.tour['photos'])         # that has its own message
             if what == 'autonomy' and (value in ('arrived', 'unreachable', 'stuck') and not touring
                                        or value == 'lost' and self._was == 'driving') \
-                    or what == 'tour' or what == 'battery' and value != 'ok':
+                    or what == 'tour' or what == 'battery' and value != 'ok' or what == 'plan' and value != 'begun':
                 self.bell.ring(what, value)
             if what == 'autonomy':
                 self._was = value

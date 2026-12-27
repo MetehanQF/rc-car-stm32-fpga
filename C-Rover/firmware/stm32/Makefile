@@ -12,7 +12,7 @@ CMSIS  := $(SHARED)/Drivers/CMSIS
 OUT    ?= build
 
 DRIVE  := logic/link.c logic/drive.c
-LOGIC  := $(DRIVE) logic/sensing.c logic/rover.c
+LOGIC  := $(DRIVE) logic/sensing.c logic/floor.c logic/rover.c
 OURS   := $(LOGIC) board/main.c board/board.c
 VENDOR := $(SHARED)/Core/Src/system_stm32f4xx.c \
           $(addprefix $(HAL)/Src/stm32f4xx_hal, .c _cortex.c _dma.c _gpio.c _pwr.c _pwr_ex.c _rcc.c _rcc_ex.c \
@@ -56,7 +56,7 @@ test: | $(OUT)
 	$(TEST_BUILD) $(DRIVE) test/test.c $(CHECKED) -o $(OUT)/test-checked
 	$(TEST_BUILD) $(DRIVE) test/test.c -O2 -o $(OUT)/test
 	$(TEST_BUILD) $(LOGIC) test/bench.c test/test_rover.c $(CHECKED) -o $(OUT)/test-rover
-	printf '%s\n' 'test-rover' 'test-checked 1 100000' 'test 2 2000000' 'test 3 2000000' | xargs -P3 -L1 sh -c '$(OUT)/$$0 "$$@"'
+	printf '%s\n' 'test-rover' 'test-checked 4 100000' 'test 2 2000000' 'test 3 2000000' | xargs -P3 -L1 sh -c '$(OUT)/$$0 "$$@"'
 
 emulate:
 	$(MAKE) OUT=build/emulated EXTRA=-DEMULATED
