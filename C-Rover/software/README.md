@@ -82,7 +82,22 @@ telefon doğrudan araçtan sorar. Araçta internet yoksa gelmez.
 **Ölçüler** `~/.config/rover/measures.json` dosyasına yazılır ve program yeniden başlar (araç dururken). Batarya yüzdesi
 voltajdan tahmindir, motorlar çekerken düşer.
 
-Kayıtlar `~/.local/share/rover` altındadır: `map.npz`, `home.json` (yerler ve bölgeler), `drives/`, `photos/` (en yeni 200).
+Kayıtlar `~/.local/share/rover` altındadır: `map.npz`, `home.json` (yerler ve bölgeler), `drives/`, `photos/` (en yeni 200), `notlar.json` (aracın sayfalarındaki işaretler).
+
+
+### Aracın sayfaları
+
+Araç sekmesinden açılır, hepsi girişin arkasında: **/baglanti** (kartlar ve kablolar 3D'de ve şemada; araç bir şeyin çalışmadığını
+söylerse o kart ve kablosu kırmızı yanar), **/montaj** (13 adımda kurulum), **/baski** (basılacak 44 parça), **/malzeme** (BOM ve
+vidalar, eldeki sayı), **/denemeler** (masa denemesi ve STM32 denemelerinin adımları). İşaretler araçta `notlar.json`'da durur.
+**/vitrin** girişsiz açılır: yalnız 3D model ve bağlantı şeması, evden ve sürüşten hiçbir şey yok.
+
+Kartların yeri ve kablolar `panel/arac-veri.js`'te. Model, baskı listesi, BOM, vida listesi ve deneme adımları depodaki dosyalardan
+`node panel/uret.js` ile yazılır; `--kontrol` hiçbir şey yazmaz, `board.c`'deki pinlerle sayfadaki pin tablosu ya da dosyalar
+uyuşmazsa hata verir. Model `C-Rover/mechanical/cikti`'deki STL'lerden gelir; o klasör yoksa eski model kalır.
+
+car.metehantech.com ev sunucusunda deponun dışındaki bir kopyadan çalışır. Bir dalı oraya koymak için orada:
+`C-Rover/software/deploy/panel-guncelle.sh <dal>`. Deponun o bilgisayardaki çalışma kopyasına dokunmaz; panel açılmazsa eskisini geri koyar.
 
 ## Klasörler
 

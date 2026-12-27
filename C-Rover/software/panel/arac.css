@@ -1,4 +1,4 @@
-/* C-Rover bağlantı şeması. Fonts and violet are the panel's (panel.css); the rest is this page's own. */
+/* The car's pages (bağlantı, montaj, baskı, malzeme, denemeler, vitrin). Fonts and violet are the panel's (panel.css). */
 @font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(files/inter-latin-ext.woff2) format('woff2');unicode-range:U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0}
 @font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(files/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02DC, U+2000-206F, U+20AC, U+2122, U+2212}
 @font-face{font-family:"Space Grotesk";font-weight:400 700;font-display:swap;src:url(files/space-grotesk-latin-ext.woff2) format('woff2');unicode-range:U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0}
@@ -61,9 +61,9 @@ button[aria-pressed=true],.viewbar button[aria-pressed=true]{background:var(--in
 .sw{width:18px;height:4px;border-radius:2px;display:inline-block;flex:none}
 .sw.pair{height:7px;background:linear-gradient(var(--a) 0 45%,transparent 45% 55%,var(--b) 55%)}
 #info{min-height:150px}
-#info .k{font-family:var(--mono);font-weight:500;color:var(--acc)}
-#info dl{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 10px;margin:8px 0 0;font-size:14px}
-#info dt{color:var(--grey)}#info dd{margin:0}
+#info .k,#secili .k{font-family:var(--mono);font-weight:500;color:var(--acc)}
+#info dl,#secili dl{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 10px;margin:8px 0 0;font-size:14px}
+#info dt,#secili dt{color:var(--grey)}#info dd,#secili dd{margin:0}
 #info .links{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 #info .links button{font-family:var(--mono);font-size:12.5px;min-height:30px;padding:2px 8px}
 .toggles{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px}
@@ -119,3 +119,71 @@ footer{border-top:10px solid var(--band);margin-top:44px;padding:16px 0 40px;col
 #schemInfo{min-height:1.6em;max-width:none}
 .sw.dash{background:repeating-linear-gradient(90deg,var(--c5) 0 6px,transparent 6px 10px)}
 .kchip{font-family:var(--mono);font-size:13px;min-height:32px;padding:2px 9px;margin:2px}
+/* the bar between the car's pages */
+:root{--bad:light-dark(#c92a2a,#ff6b6b);--warn:light-dark(#b35c00,#ffa94d);--good:light-dark(#2b8a3e,#69db7c)}
+nav.serit{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center;padding:8px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--rule);max-width:1240px;margin:0 auto;font-size:14px}
+nav.serit a{text-decoration:none;padding:7px 11px;border-radius:6px;min-height:36px;display:inline-flex;align-items:center}
+nav.serit a:hover,nav.serit a:focus-visible{background:var(--soft)}
+nav.serit a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav.serit a.geri{color:var(--grey);margin-right:8px}
+/* saved / not saved */
+#durum{position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:14px;transition:.2s;z-index:20}
+#durum.acik{opacity:1;transform:translate(-50%,0)}
+#durum.kotu{background:var(--bad);color:#fff}
+/* live faults on the wiring page */
+.canli .iyi{color:var(--good);margin:0;font-weight:600}
+.bulgu{border-left:4px solid var(--bad);padding:4px 0 6px 10px;margin:0 0 10px}
+.bulgu.uyari{border-color:var(--warn)}
+.bulgu b{display:block}.bulgu p{margin:2px 0 4px;font-size:14px}
+.bulgu .links,.adim .links{display:flex;flex-wrap:wrap;gap:4px}
+.bulgu .links button,.adim .links button{font-family:var(--mono);font-size:12.5px;min-height:30px;padding:2px 8px}
+#schem g.b.ariza .blk{stroke:var(--bad);stroke-width:3;fill:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+#schem g.w.ariza .kl{fill:var(--bad)}
+.lbl.ariza{border-color:var(--bad);color:var(--bad);font-weight:700}
+.lbl.ariza.sel{color:#fff;background:var(--bad)}
+/* progress */
+.bar{height:8px;border-radius:4px;background:var(--soft);border:1px solid var(--rule);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0}
+.ozet{display:flex;flex-wrap:wrap;gap:12px 36px;margin:16px 0 8px}
+.ozet div{display:grid;gap:2px}.ozet span{color:var(--grey);font-size:14px}
+/* assembly */
+.adim h3{font-family:var(--display);font-size:22px;margin:2px 0 8px}
+.adim .sayac{color:var(--grey);font-size:14px}
+.adim ol{margin:0 0 10px;padding-left:1.3em;display:grid;gap:6px;font-size:15px}
+.adim table{font-size:13.5px;margin:6px 0 10px}
+.adim .ileri{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.adimlar{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.adimlar button{font-size:13px;min-height:34px;padding:4px 10px}
+.adimlar button.bitti{border-color:var(--good)}
+.adimlar button.bitti::before{content:'✓ ';color:var(--good);font-weight:700}
+.adimlar button[aria-current=step]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* lists with a state */
+.filtre{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:8px 0 12px;font-size:14px}
+select,input[type=number],textarea{font:inherit;font-size:14px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);min-height:36px;padding:4px 8px}
+input[type=number]{width:5.5em}
+textarea{width:100%;min-height:64px;resize:vertical}
+tr.durum-basildi td:first-child,tr.durum-takildi td:first-child{box-shadow:inset 4px 0 var(--good)}
+tr.durum-basiliyor td:first-child{box-shadow:inset 4px 0 var(--warn)}
+tr.eksik td:first-child{box-shadow:inset 4px 0 var(--bad)}
+tr.tamam td:first-child{box-shadow:inset 4px 0 var(--good)}
+.etiket{font-size:12px;border:1px solid var(--rule);border-radius:4px;padding:0 6px;white-space:nowrap;color:var(--grey)}
+.etiket.tpu{color:var(--acc);border-color:var(--acc)}
+/* trials */
+.deneme{border:1px solid var(--rule);border-radius:8px;padding:14px 16px;margin:0 0 14px}
+.deneme header{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between}
+.deneme h3{font-size:18px;margin:0}
+.deneme .bar{margin:8px 0 10px}
+.deneme ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.deneme li label{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:start;padding:5px 4px;border-radius:6px;cursor:pointer;font-size:15px}
+.deneme li label:hover{background:var(--soft)}
+.deneme li input{width:18px;height:18px;margin-top:3px;accent-color:var(--acc)}
+.deneme li.gor label{font-weight:600}
+.deneme li .ne-zaman{color:var(--grey);font-size:12.5px;white-space:nowrap}
+.deneme li.yapildi span.t{color:var(--grey);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--grey) 60%,transparent)}
+.deneme .kaynak{color:var(--grey);font-size:13px}
+.deneme details{margin-top:8px}.deneme summary{cursor:pointer;font-size:14px;color:var(--grey);min-height:30px}
+/* showcase */
+.vitrin header.top{padding-top:34px}
+a.button{display:inline-flex;align-items:center;min-height:38px;padding:6px 14px;border-radius:6px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+a.button:hover{filter:brightness(1.08)}
+.asama{margin:26px 0 8px}.asama h2{font-size:24px}.asama .bar{margin:6px 0 10px;max-width:420px}

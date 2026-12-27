@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-Rover</title>
+<meta name="description" content="C-Rover: evin içinde kendi yolunu bulan, otonom bir rover. 3D modeli ve bütün elektrik bağlantıları.">
+<link rel="icon" href="files/icon.svg">
+<link rel="stylesheet" href="arac.css">
+</head>
+<body class="vitrin">
+<div class="wrap">
+<header class="top">
+  <h1>C-Rover</h1>
+  <p class="lead">Evin içinde kendi yolunu bulan otonom bir rover, prototip 02. Gövdesi 3D baskı; içinde STM32 motorları ve sensörleri sürüyor, Raspberry Pi 5 LiDAR ve kamerayla haritayı çıkarıyor, ESP32 telefondan kumandayı taşıyor. Aşağıda aracın kendisi ve bütün kabloları: modeli döndür, bir karta ya da kabloya tıkla.</p>
+  <div class="facts" id="facts"></div>
+</header>
+</div>
+<main class="wrap">
+
+<section id="uc-boyut">
+  <h2>3D: araçta ne nerede, kablo nereden geçiyor</h2>
+  <p class="note">Sürükle: döndür · sağ tık ya da iki parmak: kaydır · tekerlek: yakınlaş. Parçaya ya da kabloya tıkla. Gövde parçaları varsayılan olarak şeffaf.</p>
+  <div class="viewer">
+    <div class="stage" id="stage">
+      <div id="loading">3D model yükleniyor…</div>
+      <div id="labels"></div>
+      <div id="tip"></div>
+      <div class="viewbar" id="views"></div>
+    </div>
+    <div class="panel">
+      <div class="box" id="info" aria-live="polite"><h3>Seçili</h3><p class="note">Bir kabloya ya da parçaya tıkla. Kablo listesindeki bir satır ya da şemadaki bir kablo da seçer.</p></div>
+      <div class="box"><h3>Kablolar</h3><div class="filters" id="filters"></div></div>
+      <div class="box"><h3>Parçalar</h3><div class="layers" id="layers"></div>
+        <div class="toggles mt"><label><input type="checkbox" id="showLabels" checked> Etiketler</label><label><input type="checkbox" id="showOpt" checked> İsteğe bağlı kablolar</label></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="sema">
+  <h2>2D bağlantı şeması</h2>
+  <p>Şema bağlantıları gösteriyor, yerleri değil. Yerler 3D'de. Üst yarı alt gövdedeki güç ve motorlar, alt yarı kartlar ve sensörler. Çift çizgi bir kablo çifti (+ ve −), K kodları aşağıdaki listeyle aynı. Kesişip noktasız geçen teller birbirine bağlı değil.</p>
+  <div class="legend" id="legend"></div>
+  <div class="zoom"><button id="zin" aria-label="Şemayı büyüt">Büyüt</button><button id="zout" aria-label="Şemayı küçült">Küçült</button><button id="zfit">Sığdır</button></div>
+  <p id="schemInfo" class="note" aria-live="polite">Bir kabloya ya da kutuya tıkla.</p>
+  <div class="schem"><div class="scroll" id="schemScroll"><svg id="schem" viewBox="0 0 1600 1310" role="img" aria-label="C-Rover'ın bütün bağlantıları: batarya, sigorta ve anahtardan dağıtım noktasına, oradan iki regülatöre ve iki motor sürücüsüne; sürücülerden dört motora; LM2596'dan lojik karta; 10 kΩ kartından STM32'ye; STM32'den ESP32, Pi 5, IMU ve sensör kartına; sensör kartından beş mesafe sensörüne, çizgi sensörüne ve iki zemin sensörüne."></svg></div></div>
+</section>
+</main>
+<footer><div class="wrap">C-Rover · prototip 02. 3D: three.js 0.147.0, MIT lisansı.</div></footer>
+
+<script src="files/three.min.js"></script>
+<script src="files/orbit-controls.js"></script>
+<script src="arac-veri.js"></script>
+<script src="arac-ortak.js"></script>
+<script src="arac-3d.js"></script>
+<script src="vitrin.js"></script>
+</body>
+</html>

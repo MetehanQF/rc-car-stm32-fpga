@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-Rover baskı listesi</title>
+<link rel="icon" href="files/icon.svg">
+<link rel="stylesheet" href="arac.css">
+</head>
+<body>
+<nav class="serit" id="serit" aria-label="Araç sayfaları"></nav>
+<div class="wrap">
+<header class="top">
+  <h1>Baskı listesi</h1>
+  <p class="lead">Basılacak 44 parça, <code>mechanical/baski/parcalar.csv</code>'den. Evdeki denemeler boyunca lastikler hariç her şey PLA (ön tampon siyah, camlar koyu); dış mekâna geçince PETG. Ayarlar: 3 duvar, %15 gyroid. Bir parçanın durumunu değiştir; araçta saklanır. Satıra tıklayınca parça 3D'de parlar.</p>
+  <div class="ozet" id="ozet"></div>
+  <div class="bar" id="ilerleme"><i></i></div>
+</header>
+</div>
+<main class="wrap">
+<section id="uc-boyut">
+  <div class="viewer">
+    <div class="stage" id="stage"><div id="loading">3D model yükleniyor…</div><div id="tip"></div></div>
+    <div class="panel">
+      <div class="box" id="secili" aria-live="polite"><h3>Seçili parça</h3><p class="note">Listede bir satıra ya da 3D'de bir parçaya tıkla.</p></div>
+      <div class="box"><h3>3D'de</h3><div class="toggles"><label><input type="checkbox" id="soluk" checked> Basılmamışları soluk göster</label></div>
+        <p class="note">Dolu renk: basıldı ya da takıldı. Turuncu: tablada. Soluk: henüz basılmadı.</p></div>
+    </div>
+  </div>
+</section>
+<section id="liste">
+  <h2>Parçalar</h2>
+  <div class="filtre"><label>Göster <select id="filtre"><option value="">hepsi</option><option value="kalan">basılmayanlar</option><option value="bitti">basılanlar</option></select></label><span class="note" id="sayi"></span></div>
+  <div class="scroll"><table class="stack" id="tablo"><thead><tr><th>Parça</th><th>Malzeme</th><th>Ölçü (mm)</th><th>Gram</th><th>Destek</th><th>Durum</th></tr></thead><tbody></tbody></table></div>
+</section>
+</main>
+<footer><div class="wrap">C-Rover · prototip 02. Liste <code>mechanical/baski/parcalar.csv</code>'den, <code>software/panel/uret.js</code> ile; destek ve malzeme notları <code>docs/yapilacaklar.md</code> baskı planından. Gramlar dolu parçanın tahmini.</div></footer>
+<script src="files/three.min.js"></script>
+<script src="files/orbit-controls.js"></script>
+<script src="arac-veri.js"></script>
+<script src="arac-ortak.js"></script>
+<script src="arac-3d.js"></script>
+<script src="baski.js"></script>
+</body>
+</html>

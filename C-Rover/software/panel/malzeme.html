@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-Rover malzeme durumu</title>
+<link rel="icon" href="files/icon.svg">
+<link rel="stylesheet" href="arac.css">
+</head>
+<body>
+<nav class="serit" id="serit" aria-label="Araç sayfaları"></nav>
+<div class="wrap">
+<header class="top">
+  <h1>Malzeme durumu</h1>
+  <p class="lead">BOM'daki her parça, kaç tane gerektiği ve kaçının elde olduğu (<code>hardware/bom.py</code>). Bir parça gelince elde sayısını buradan artır; araçta saklanır, BOM dosyası değişmez. Fiyatlar burada yok.</p>
+  <div class="ozet" id="ozet"></div>
+  <div class="bar" id="ilerleme"><i></i></div>
+</header>
+</div>
+<main class="wrap">
+<section id="parcalar">
+  <div class="filtre"><label><input type="checkbox" id="eksikler"> Yalnız eksikleri göster</label><span class="note" id="sayi"></span></div>
+  <div id="asamalar"></div>
+</section>
+<section id="vidalar">
+  <h2>Vidalar</h2>
+  <p>Vida listesi <code>docs/yapilacaklar.md</code>'den. Eldeyse işaretle.</p>
+  <div class="scroll"><table class="stack" id="vidaTablo"><thead><tr><th>Elde</th><th>Yer</th><th>Vida</th><th>Adet</th><th>Karşısı</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="vidaToplam"></p>
+</section>
+</main>
+<footer><div class="wrap">C-Rover · prototip 02. Liste <code>hardware/bom.py</code>'den, <code>software/panel/uret.js</code> ile. Buradan değiştirdiğin elde sayıları araçta, <code>~/.local/share/rover/notlar.json</code>'da.</div></footer>
+<script src="arac-veri.js"></script>
+<script src="arac-ortak.js"></script>
+<script src="malzeme.js"></script>
+</body>
+</html>

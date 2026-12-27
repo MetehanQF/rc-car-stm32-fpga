@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-Rover montaj</title>
+<link rel="icon" href="files/icon.svg">
+<link rel="stylesheet" href="arac.css">
+</head>
+<body>
+<nav class="serit" id="serit" aria-label="Araç sayfaları"></nav>
+<div class="wrap">
+<header class="top">
+  <h1>Montaj, adım adım</h1>
+  <p class="lead">Aracı boş gövdeden tekerleklere kadar sırayla kur. Her adımda 3D'de yalnız o ana kadar takılanlar görünür, o adımda takılacaklar renkli parlar. Vidalar <code>docs/yapilacaklar.md</code> vida listesinden, kablolar bağlantı şemasındaki K kodlarıyla. Bitirdiğin adımı işaretle; araçta saklanır, telefonda da görünür.</p>
+  <div class="ozet" id="ozet"></div>
+  <div class="bar" id="ilerleme"><i></i></div>
+</header>
+</div>
+<main class="wrap">
+<section id="uc-boyut">
+  <div class="viewer">
+    <div class="stage" id="stage">
+      <div id="loading">3D model yükleniyor…</div>
+      <div id="labels"></div>
+      <div id="tip"></div>
+    </div>
+    <div class="panel">
+      <div class="box adim" id="adim" aria-live="polite"></div>
+      <div class="box" id="info"><h3>Seçili</h3><p class="note">3D'de bir karta ya da kabloya tıkla.</p></div>
+    </div>
+  </div>
+  <ol class="adimlar" id="adimlar" aria-label="Adımlar"></ol>
+</section>
+</main>
+<footer><div class="wrap">C-Rover · prototip 02. Adımlar bu sayfanın önerisi; sıra <code>docs/masa-denemesi.md</code> ve bağlantı şemasındaki ilk enerji sırasıyla uyumlu. Kablolamaya başlamadan önce <a href="denemeler">masa denemelerini</a> bitir.</div></footer>
+<script src="files/three.min.js"></script>
+<script src="files/orbit-controls.js"></script>
+<script src="arac-veri.js"></script>
+<script src="arac-ortak.js"></script>
+<script src="arac-3d.js"></script>
+<script src="montaj.js"></script>
+</body>
+</html>

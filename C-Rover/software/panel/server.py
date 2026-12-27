@@ -20,20 +20,28 @@ from .report import report
 HERE = Path(__file__).parent
 FILES = {'/': ('index.html', 'text/html'), '/panel.js': ('panel.js', 'text/javascript'),
          '/scene.js': ('scene.js', 'text/javascript'), '/room.js': ('room.js', 'text/javascript'), '/sw.js': ('sw.js', 'text/javascript'), '/more.js': ('more.js', 'text/javascript'),
-         '/panel.css': ('panel.css', 'text/css'), '/login.js': ('login.js', 'text/javascript'),
-         '/baglanti': ('baglanti.html', 'text/html'), '/baglanti.css': ('baglanti.css', 'text/css'), '/baglanti.js': ('baglanti.js', 'text/javascript')}
-PAGES = ('/', '/baglanti')              # shown as the login page to whoever has not logged in
+         '/panel.css': ('panel.css', 'text/css'), '/login.js': ('login.js', 'text/javascript')}
+# The car's own pages, each <name>.html and <name>.js, and what they share. vitrin is the one anybody may see: the car in 3D
+# and its wiring, nothing of the house and nothing that drives.
+CAR_PAGES = ('baglanti', 'montaj', 'baski', 'malzeme', 'denemeler', 'vitrin')
+SHARED = ('arac.css', 'arac-veri.js', 'arac-3d.js', 'arac-ortak.js')
+FILES.update({f'/{p}': (f'{p}.html', 'text/html') for p in CAR_PAGES})
+FILES.update({f'/{p}.js': (f'{p}.js', 'text/javascript') for p in CAR_PAGES})
+FILES.update({f'/{f}': (f, 'text/css' if f.endswith('.css') else 'text/javascript') for f in SHARED})
+FILES['/arac-veri.json'] = ('arac-veri.json', 'application/json')          # print list, BOM, screws, trials: uret.js
+PAGES = ('/', *(f'/{p}' for p in CAR_PAGES if p != 'vitrin'))         # shown as the login page to whoever has not logged in
 KINDS = {'.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.bin': 'application/octet-stream', '.png': 'image/png', '.webmanifest': 'application/manifest+json',
-         '.js': 'text/javascript', '.json': 'application/json'}           # .js and .json: three.js and the wiring page's model
+         '.js': 'text/javascript', '.json': 'application/json'}           # .js and .json: three.js, the car's model and lists (uret.js)
 LASTING = {f'/files/{f.name}': (f'files/{f.name}', KINDS[f.suffix]) for f in (HERE / 'files').iterdir() if f.suffix in KINDS}
-OPEN_TO_ALL = ('/panel.css', '/login.js', '/scene.js', *LASTING)      # what the login page is made of
+OPEN_TO_ALL = ('/panel.css', '/login.js', '/scene.js', '/vitrin', '/vitrin.js', *(f'/{f}' for f in SHARED), *LASTING)    # the login page and the showcase
 POLICY = "default-src 'self'; img-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 EVERY = 0.2                             # seconds between two reports to a browser
 WATCHERS = 8                            # browsers at once
 
 
-def make_handler(car, camera, access, name, recorder=None, album=None, bell=None, health=None, measure=None):
-    """`measure` takes corrected measures of the car and starts the program again with them."""
+def make_handler(car, camera, access, name, recorder=None, album=None, bell=None, health=None, measure=None, notes=None):
+    """`measure` takes corrected measures of the car and starts the program again with them. `notes` keeps what the car's
+    pages note about building it (notes.py); without it they can read nothing back and keep nothing."""
     watchers = threading.BoundedSemaphore(WATCHERS)
 
     class Handler(BaseHTTPRequestHandler):
@@ -90,6 +98,8 @@ def make_handler(car, camera, access, name, recorder=None, album=None, bell=None
             if path in FILES or path in LASTING:
                 name, kind = FILES.get(path) or LASTING[path]
                 self.reply(200, (HERE / name).read_bytes(), kind)
+            elif path == '/notlar':
+                self.reply(200, notes.all() if notes else {})
             elif path == '/session':
                 self.reply(200, {'password': access is not None})
             elif path == '/events':
@@ -184,6 +194,16 @@ def make_handler(car, camera, access, name, recorder=None, album=None, bell=None
             if self.path == '/logout' and access:
                 access.log_out(self.cookie() or '')
                 return self.reply(200, {}, Set_Cookie='rover=; Path=/; Max-Age=0')
+            if self.path == '/notlar':
+                if not notes:
+                    return self.reply(503, {'error': 'notes are not kept (--data "")'})
+                try:
+                    notes.put(asked.get('name'), asked.get('value'))
+                except ValueError as e:
+                    return self.reply(400, {'error': str(e)})
+                except OSError:
+                    return self.reply(500, {'error': 'not kept'})
+                return self.reply(200, {'ok': True})
             if self.path != '/command':
                 return self.reply(404, {'error': 'not found'})
             try:

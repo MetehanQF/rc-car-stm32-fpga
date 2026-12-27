@@ -12,6 +12,7 @@ os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 import numpy as np
 
 from panel import access as gate
+from panel.notes import Notes
 from panel.server import serve
 from rover.camera import Camera
 from rover.car import GOAL_WAITS
@@ -159,7 +160,8 @@ class Panel(unittest.TestCase):
         for _ in range(200):
             self.sim.step()
         self.access = gate.Access(file, lambda: self.now)
-        self.server = serve(self.sim.car, Camera(['false']), self.access, port=0)
+        self.notes = Notes(Path(self.folder.name) / 'notlar.json')
+        self.server = serve(self.sim.car, Camera(['false']), self.access, port=0, notes=self.notes)
         self.base = f'http://127.0.0.1:{self.server.server_address[1]}'
 
     def tearDown(self):
@@ -200,6 +202,32 @@ class Panel(unittest.TestCase):
         for command in ('goal', 'stop', 'forget'):
             self.assertEqual(self.ask('/command', {'do': command, 'x': 1, 'y': 0})[0], 401)
         self.assertIsNone(self.sim.autonomy.goal)
+
+    def test_the_car_pages(self):
+        for page in ('/baglanti', '/montaj', '/baski', '/malzeme', '/denemeler'):
+            status, body = self.ask(page)
+            self.assertEqual(status, 200, page)
+            self.assertIn(b'/login.js', body, page)                     # the login page, not the page itself
+            self.assertEqual(self.ask(page + '.js')[0], 401, page)
+        self.assertEqual(self.ask('/notlar')[0], 401)
+        self.assertEqual(self.ask('/arac-veri.json')[0], 401)
+        self.assertEqual(self.ask('/notlar', {'name': 'baski:govde_on', 'value': 'basildi'})[0], 401)
+        status, body = self.ask('/vitrin')                              # the showcase is for anybody
+        self.assertEqual(status, 200)
+        self.assertIn(b'vitrin.js', body)
+        for path in ('/vitrin.js', '/arac-veri.js', '/arac-3d.js', '/arac-ortak.js', '/arac.css', '/files/arac-model.json', '/files/three.min.js'):
+            self.assertEqual(self.ask(path)[0], 200, path)
+        cookie = self.log_in()
+        self.assertIn(b'baglanti.js', self.ask('/baglanti', cookie=cookie)[1])
+        self.assertEqual(self.ask('/notlar', {'name': 'baski:govde_on', 'value': 'basildi'}, cookie=cookie)[0], 200)
+        self.assertEqual(self.ask('/notlar', {'name': 'deneme:masa-1:2:not', 'value': 'kırmızı LED yanmadı'}, cookie=cookie)[0], 200)
+        kept = json.loads(self.ask('/notlar', cookie=cookie)[1])
+        self.assertEqual((kept['baski:govde_on']['v'], kept['deneme:masa-1:2:not']['v']), ('basildi', 'kırmızı LED yanmadı'))
+        self.assertEqual(Notes(self.notes.file).all()['baski:govde_on']['v'], 'basildi')    # on disk, for the next start
+        for name, value in (('../../etc', 1), ('house:x', 1), ('baski:govde_on', 'x' * 301), ('baski:govde_on', [1]), (5, 1)):
+            self.assertEqual(self.ask('/notlar', {'name': name, 'value': value}, cookie=cookie)[0], 400, name)
+        self.assertEqual(self.ask('/notlar', {'name': 'baski:govde_on', 'value': None}, cookie=cookie)[0], 200)
+        self.assertNotIn('baski:govde_on', json.loads(self.ask('/notlar', cookie=cookie)[1]))
 
     def test_logging_in_and_out(self):
         self.assertEqual(self.ask('/login', {'password': 'yanlış parola'})[0], 403)

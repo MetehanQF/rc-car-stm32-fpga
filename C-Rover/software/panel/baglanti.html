@@ -4,18 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>C-Rover bağlantı şeması</title>
-<meta name="claude:search" content="Bir otonom rover prototipinin bütün elektrik bağlantıları: döndürülebilen 3D modelde her kartın yeri ve kabloların gövde içindeki yolu, yanında 2D bağlantı şeması. Kabloya ya da parçaya tıklayınca iki görünümde de seçilir ve ayrıntısı açılır. Altta kablo listesi, STM32 pin tablosu, parçaların montaj vidaları ve alınacak malzeme var. Kablo demeti çizimi, wiring harness, elektrik şeması.">
 <link rel="icon" href="files/icon.svg">
-<link rel="stylesheet" href="baglanti.css">
+<link rel="stylesheet" href="arac.css">
 </head>
 <body>
+<nav class="serit" id="serit" aria-label="Araç sayfaları"></nav>
 <div class="wrap">
 <header class="top">
-  <a class="back" href="./">← Panele dön</a>
   <h1>C-Rover bağlantı şeması</h1>
   <p class="lead">Aracın bütün elektrik bağlantıları tek yerde. Batarya, sürücüler ve regülatörler alt gövdede. STM32, Pi 5 ve 10 kΩ kartı kabinde. ESP32 kabinin arkasında, kapağın üstünde. Sensörler ön tamponda, kamera ile LiDAR tavanda. 3D modelde ya da şemada bir kabloya tıkla: nereden nereye gittiği, hangi delikten geçtiği, hangi kabloyla ve hangi uçla yapılacağı açılır.</p>
   <div class="facts" id="facts"></div>
-  <div class="meta"><span>Yerleşim: <code>mechanical/rover.py</code> ve <code>cikti/</code> STL'leri, 27.12.2026</span><span>Parçalar: <code>hardware/bom.py</code></span><span>Bu sayfa <code>docs/alt-govde-kablo-semasi.pdf</code>'in yerini alıyor</span></div>
+  <div class="meta"><span>Yerleşim: <code>mechanical/rover.py</code> ve <code>cikti/</code> STL'leri, 27.12.2026</span><span>Parçalar: <code>hardware/bom.py</code></span><span>Pinler: <code>firmware/stm32/board/board.c</code>, <code>uret.js --kontrol</code> karşılaştırıyor</span></div>
 </header>
 </div>
 <nav class="toc" aria-label="Bölümler"><div class="wrap"><div class="scroll">
@@ -25,7 +24,7 @@
 
 <section id="uc-boyut">
   <h2>3D: araçta ne nerede, kablo nereden geçiyor</h2>
-  <p class="note">Sürükle: döndür · sağ tık ya da iki parmak: kaydır · tekerlek: yakınlaş. Parçaya ya da kabloya tıkla. Gövde parçaları varsayılan olarak şeffaf.</p>
+  <p class="note">Sürükle: döndür · sağ tık ya da iki parmak: kaydır · tekerlek: yakınlaş. Parçaya ya da kabloya tıkla. Gövde parçaları varsayılan olarak şeffaf. Araç bir şeyin çalışmadığını söylerse ilgili kart ve kablo kırmızı yanar.</p>
   <div class="viewer">
     <div class="stage" id="stage">
       <div id="loading">3D model yükleniyor…</div>
@@ -34,6 +33,8 @@
       <div class="viewbar" id="views"></div>
     </div>
     <div class="panel">
+      <div class="box canli"><h3>Canlı durum</h3><div id="canliDurum" aria-live="polite"></div>
+        <div class="toggles"><label><input type="checkbox" id="showFaults" checked> Arızaları modelde ve şemada göster</label></div></div>
       <div class="box" id="info" aria-live="polite"><h3>Seçili</h3><p class="note">Bir kabloya ya da parçaya tıkla. Kablo listesindeki bir satır ya da şemadaki bir kablo da seçer.</p></div>
       <div class="box"><h3>Kablolar</h3><div class="filters" id="filters"></div></div>
       <div class="box"><h3>Parçalar</h3><div class="layers" id="layers"></div>
@@ -110,10 +111,13 @@
   </div>
 </section>
 </main>
-<footer><div class="wrap">C-Rover · prototip 02. Model: <code>mechanical/cikti</code> STL'leri, <code>mechanical/baglanti_modeli.js</code> ile <code>software/panel/files/baglanti-model.bin</code>'e paketlendi. three.js 0.147.0, MIT lisansı. Pinler STM32 programıyla aynı. SK1, LK1 ve dağıtım noktası bu sayfanın önerisi; kablolamadan önce kartlarının üstündeki etiketlerle karşılaştır.</div></footer>
+<footer><div class="wrap">C-Rover · prototip 02. Model: <code>mechanical/cikti</code> STL'leri, <code>software/panel/uret.js</code> ile <code>files/arac-model.bin</code>'e paketlendi. three.js 0.147.0, MIT lisansı. Pinler STM32 programıyla aynı. SK1, LK1 ve dağıtım noktası bu sayfanın önerisi; kablolamadan önce kartlarının üstündeki etiketlerle karşılaştır.</div></footer>
 
 <script src="files/three.min.js"></script>
 <script src="files/orbit-controls.js"></script>
+<script src="arac-veri.js"></script>
+<script src="arac-ortak.js"></script>
+<script src="arac-3d.js"></script>
 <script src="baglanti.js"></script>
 </body>
 </html>

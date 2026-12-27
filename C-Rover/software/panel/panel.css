@@ -235,3 +235,4 @@ p.note { pointer-events: none; }
   .scene img { width: auto; height: 34dvh; max-width: 86%; object-fit: contain; }
   .login form { align-self: start; }
 }
+.sayfalar { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }

@@ -16,6 +16,7 @@ from pathlib import Path
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 os.environ.setdefault('ROVER_SETUP_FILE', str(Path.home() / '.config/rover/measures.json'))        # read by rover/params.py
 from panel.access import FILE, Access
+from panel.notes import Notes
 from panel.recorder import Recorder
 from panel.server import serve
 from rover import camera, lidar
@@ -63,7 +64,8 @@ def main():
         file.with_suffix('.new').write_text(json.dumps(values))
         os.replace(file.with_suffix('.new'), file)
         threading.Timer(0.5, again.set).start()                     # the answer goes out first
-    serve(car, eye, access, a.host, a.port, a.name, recorder=recorder, album=kept.get('album'), bell=bell, health=Health(data or Path('/')), measure=measure)
+    serve(car, eye, access, a.host, a.port, a.name, recorder=recorder, album=kept.get('album'), bell=bell, health=Health(data or Path('/')), measure=measure,
+          notes=Notes(data / 'notlar.json') if data else None)
     print(f'Panel: http://{a.host}:{a.port}', flush=True)
     signal.signal(signal.SIGTERM, lambda *_: exit(0))
 
