@@ -8,7 +8,8 @@ import numpy as np
 
 from .grid import RES, GridMap
 
-FILE = Path(os.environ.get('ROVER_MAP_FILE', Path.home() / '.local/share/rover/map.npz'))
+FOLDER = Path.home() / '.local/share/rover'
+FILE = FOLDER / 'map.npz'
 KEPT = ('log', 'low', 'low_from', 'count', 'cx', 'cy')              # not what was felt or checked: that does not last
 EVERY = 20.0                     # seconds between two saves
 FORMAT = 1

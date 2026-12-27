@@ -11,6 +11,7 @@ from .grid import RES, GridMap
 
 LETHAL = 0.185              # half the vehicle's width plus a little: the centre may not come closer
 GOAL_CLEAR = 0.27           # the rover must be able to turn on the goal
+TOLL = 20                   # price of ground the owner has forbidden, on the way out of it
 GOAL_SHIFT = 0.60           # how far a goal inside an obstacle may be moved
 
 
@@ -38,7 +39,12 @@ def plan(grid, pose, goal):
     window = np.s_[r0:r1, c0:c1]
     rr, cc = rr + grid.r0, cc + grid.c0                             # from here on, cell numbers
     r0, c0 = r0 + grid.r0, c0 + grid.c0
-    occ = grid.obstacles[window]
+    occ, closed = grid.obstacles[window], grid.forbidden[window]
+    off = np.nonzero(closed)
+    # carried or driven there by hand, it may leave a forbidden area, by the shortest way
+    leaving = len(off[0]) > 0 and np.hypot(off[0] - (rr[0] - r0), off[1] - (cc[0] - c0)).min() * RES < LETHAL
+    if len(off[0]) and not leaving:
+        occ = occ | closed
     dist = distance_transform_edt(~occ) * RES if occ.any() else np.full(occ.shape, 9.0)
     rows, cols = np.indices(occ.shape)
 
@@ -49,7 +55,7 @@ def plan(grid, pose, goal):
     passable[rr[0] - r0, cc[0] - c0] = True
 
     off = np.hypot(rows - (rr[1] - r0), cols - (cc[1] - c0)) * RES
-    off[dist < GOAL_CLEAR] = np.inf
+    off[(dist < GOAL_CLEAR) | closed] = np.inf
     g = int(off.argmin())
     if off.flat[g] > GOAL_SHIFT:
         return Plan(r0, c0, dist, None, None, None), 'goal blocked'
@@ -59,6 +65,8 @@ def plan(grid, pose, goal):
     price = 1 + 6 * np.exp(-(dist - LETHAL) / 0.07)
     price[~known[window]] *= 2
     price[squeezed] = 25
+    if leaving:
+        price[closed] *= TOLL
     h, w = occ.shape
     # The graph over the passable cells, written down as scipy keeps it: for a whole house, building it out of lists of
     # edges took longer than the search. Each cell's eight neighbours, those that are passable.

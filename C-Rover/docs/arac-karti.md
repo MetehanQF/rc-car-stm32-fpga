@@ -133,6 +133,9 @@ cd ~/rc-car-stm32-fpga && git pull && sudo C-Rover/software/deploy/setup.sh && s
 kendiliğinden kaydedilir. Sonraki açılışlarda aracı evin herhangi bir yerine koyabilirsin, birkaç saniyede nerede olduğunu
 bulur. Yeni eve taşınırsan ya da harita bozulursa panelden "Haritayı sil" de ve yeniden gezdir.
 
+Gezdirdikten sonra panelde **Ev** sekmesinden odalara ad ver ve girmesini istemediğin yerleri çiz. Her sürüşten önce **Araç**
+sekmesindeki denetime bak.
+
 ## Aklında olsun
 
 - **Kart kaybolursa** tünelin anahtarını Cloudflare'den yenile, yeni anahtarı sunucuya da koy.

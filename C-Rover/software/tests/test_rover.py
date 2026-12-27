@@ -8,10 +8,11 @@ os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 import numpy as np
 
 import corner
-from rover import matcher
+from rover import autonomy, controller, grid, matcher, params
 from rover.geometry import inverse, transform
 from rover.grid import GridMap
 from rover.params import HALF_L, HALF_W, TOF, V_MAX
+from sim import sensors
 from sim.sensors import Sensors
 from sim.simulation import DT, Simulation
 from sim.vehicle import WATCHDOG, Vehicle
@@ -191,6 +192,9 @@ class Driving(unittest.TestCase):
 
     def test_low_box_beside_the_nose(self):
         """In the blind spot between the front sensors and the front corner (see corner.py)."""
+        for module, names in ((params, ['TOF']), (grid, ['TOF']), (sensors, ['TOF', 'TOF_Z']), (autonomy, ['TOF', 'TOF_STOP']), (controller, ['BLIND'])):
+            for name in names:                              # trial() changes them for this whole process
+                self.addCleanup(setattr, module, name, getattr(module, name))
         for seed in range(4):
             _, arrived, contact, _ = corner.trial((1, seed))
             self.assertEqual((arrived, contact), (True, False), seed)

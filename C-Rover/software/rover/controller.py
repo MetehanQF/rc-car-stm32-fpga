@@ -25,7 +25,7 @@ OUTLINE = _outline()
 
 @functools.lru_cache(8)
 def _fan(limit):
-    top = 0.34 * limit
+    top = min(0.34, V_MAX - 0.01) * limit
     v, w = np.meshgrid([v for v in (0, 0.07, 0.14, 0.21, 0.28) if v < top] + [top], np.linspace(-W_MAX, W_MAX, 17), indexing='ij')
     v, w = v.ravel(), w.ravel()
     ok = v + np.abs(w) * TRACK * SCRUB / 2 <= V_MAX * 1.02 * limit

@@ -1,0 +1,2 @@
+{"name": "C-Rover", "short_name": "C-Rover", "lang": "tr", "start_url": "/", "display": "standalone", "background_color": "#15171a", "theme_color": "#4a1f9e",
+ "icons": [{"src": "/files/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/files/icon-512.png", "sizes": "512x512", "type": "image/png"}]}
