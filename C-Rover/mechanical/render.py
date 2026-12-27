@@ -146,7 +146,7 @@ if __name__ == "__main__":
            (520, 420, 560), focal=(0, 0, 90), zoom=1.3)
     render("5_parcalar_patlatilmis", actors(explode=True), (900, 700, 650), focal=(0, 0, 120), zoom=1.15)
     render("6_ustten", actors(), (0, 0, 900), focal=(0, 0, 0), up=(1, 0, 0), zoom=1.3, ortho=True)
-    render("7_on_tampon_sensorler", actors(keep=("tampon_on", "cizgi", "govde_on", "_tof", "_qtr", "camurluk_on", "jant_on",
+    render("7_on_tampon_sensorler", actors(keep=("tampon_on", "cizgi", "govde_on", "_tof", "_qtr", "zemin", "_zemin", "camurluk_on", "jant_on",
                                               "lastik_tpu_on", "kilit_halkasi_on")),
            (460, 170, 150), focal=(150, 0, 60), zoom=2.2)
     render("7_on_tampon_ici", actors(keep=("tampon_on", "cizgi", "_tof", "_qtr", "_lamba_on")), (40, 60, 200), focal=(165, 0, 55),

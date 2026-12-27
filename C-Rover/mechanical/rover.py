@@ -98,6 +98,14 @@ TOF_SIDE_WALL = 4.5                           # wall in front of the chip
 TOF_VIEW = 13.5                               # half of the 27 deg cone, kept clear of the whole vehicle
 POD_Z1, POD_ROOF = BUMP_Z0 + 31, 1.6          # top of the pods (the lamp holes start 2.4 above), roof thickness
 TOF_FENDER_VIEW = 16.5                        # the front fenders' tips are cut back to this half angle around that view
+# FC-51 infrared switches that look down in front of the front wheels, so the car stops at a stair before a wheel is
+# over it. Each hangs on its own arm bolted under the bumper's floor, in the 14 mm between the tyre and the front end.
+# !! board 32 x 14 is the common size, no drawing found; LED length and the parts' height are guesses: measure.
+CLIFF_BOARD, CLIFF_Y = (14.0, 32.0, 1.6), 130.0   # board width, length, thickness; |y|, the middle of the tyre
+CLIFF_X, CLIFF_Z = 163.2, 30.0                    # back of the holder (the tyre ends at 160), board's lower edge
+CLIFF_LED, CLIFF_PARTS = 9.0, 6.8                 # LEDs below the board's edge, parts in front of the board
+CLIFF_BACK, CLIFF_FRONT = 2.4, 168.0              # back plate thickness; front plane, which lies on the print bed
+CLIFF_SCREWS = ((154.0, 86.0), (156.0, 68.0))     # M3 x 10 up through the bumper's floor, nuts inside the bumper
 # Pololu QTR-8RC (drawing irs02a): 74.9 x 12.7 board, sensors along one long edge, header strip and
 # M2 holes along the other; the two end holes are 69.85 apart
 QTR = (74.93, 12.7, 1.6)
@@ -147,8 +155,10 @@ REGS = {
 TRAY_T, TRAY_EAR, TRAY_STANDOFF = 3.0, 8.0, 4.0
 # STM32F4DISCOVERY has no mounting holes (ST UM1472 fig. 5: only header pins), so it sits in a printed
 # holder screwed to the deck: 66 x 97, double-sided headers 6.33 in from the long edges -> rests on a ring
-# under its edges, held by snap tongues.
-STM32_BOARD, STM32_POS, STM32_LIFT = (66.0, 97.0), (70.0, -10.0), 12.0
+# under its edges, held by snap tongues. The jumpers go on the long pins underneath (the ones on top are short and
+# work loose), so the board stands high enough for their 14 mm housings and the bend of the wires.
+STM32_BOARD, STM32_POS, STM32_LIFT = (66.0, 97.0), (70.0, -10.0), 25.0
+STM32_PLUG = 16.5                             # jumper housings, below the board
 # Raspberry Pi 5 on its own (Raspberry Pi mechanical drawing RP-008347): 85 x 56 board, 4 x M2.5 holes on 58 x 49,
 # 3.5 in from the edges, starting at the microSD end. USB and Ethernet face forwards, 3 past the board, with ~37 mm
 # to the STM32 for straight plugs; the USB-C edge looks right (-y), the 40-pin header left (+y), microSD to the rear.
@@ -506,6 +516,9 @@ def bumper(front=True):
     if front:
         for y in (-30, 30):                                            # line sensor bracket screws
             b = b.cut(cyl(1.7, 10, (x0 + 11, y, BUMP_Z0 - 2), (0, 0, 1)))
+        for x, y in CLIFF_SCREWS:                                      # cliff sensor arms
+            for sy in (1, -1):
+                b = b.cut(cyl(1.7, 6, (x, sy * y, BUMP_Z0 - 1), (0, 0, 1)))
     for y in BUMP_SCREW_Y:
         b = b.cut(cyl(1.7, 30, (x0 - s * 5, y, BUMP_Z0 + 23), (s, 0, 0)))
         xc = x0 + s * (bump_face(abs(y) + 3.2) - 0.3)              # flat seat for the head on the sloped face
@@ -680,10 +693,12 @@ def reg_tray(name):
 def snap_tongue(px, py, ang, zb, z_base, length):
     """A flexible tongue with a lip that clicks over a board edge. (px, py) is the middle of the
     board edge, ang the direction pointing into the board, zb the board's underside.
-    Returns (cut, add): the slot that frees the tongue from the holder, and the tongue itself."""
+    Returns (cut, add): the slot that frees the tongue from the holder, and the tongue itself.
+    0.5 clear of the board, lip 1.0 over it. It needs length to bend: the first ones, 9 mm long with 0.3 of
+    play, were too stiff to let the board in; from 19 mm it takes a few newtons."""
     cut = box(3.45, length + 1, zb + 6 - z_base - 3, -1.475, 0, z_base + 3)
-    tongue = box(1.6, length, zb + 3.4 - z_base - 2.5, -1.1, 0, z_base + 2.5)
-    lip = (cq.Workplane("XZ").polyline([(-0.3, zb + 1.75), (0.7, zb + 1.75), (-0.3, zb + 3.4)]).close()
+    tongue = box(1.6, length, zb + 4.0 - z_base - 2.5, -1.3, 0, z_base + 2.5)
+    lip = (cq.Workplane("XZ").polyline([(-0.5, zb + 1.8), (1.0, zb + 1.8), (-0.5, zb + 4.0)]).close()
            .extrude(length / 2, both=True))
     move = lambda w: w.rotate((0, 0, 0), (0, 0, 1), ang).translate((px, py, 0))
     return move(cut), move(tongue.union(lip))
@@ -691,18 +706,29 @@ def snap_tongue(px, py, ang, zb, z_base, length):
 
 def stm32_holder():
     """STM32F4DISCOVERY holder: a ring the board's edges rest on (2.5 mm ledge, clear of the header
-    pins), two snap tongues on each long side, corner stops at the ends (USB and jack stay open)."""
+    pins), two snap tongues on each long side, corner stops at the ends (USB and jack stay open).
+    Windows on all four sides let the wires out; their tops slope at 45 deg, so they print without support."""
     (L, W), (cx, cy) = STM32_BOARD, STM32_POS
     z0 = HULL_Z1 + DECK_T
     zb = z0 + STM32_LIFT
     h = box(L + 6, W + 6, STM32_LIFT, cx, cy, z0).cut(box(L - 5, W - 3, STM32_LIFT + 2, cx, cy, z0 - 1))  # 1.5 ledge at the ends: last pins 2.2 in
+    def window(half, top):
+        """Outline (across, z) from the 3 mm sill up to 6 mm under the board, with a flat of 2 * top."""
+        zt = zb - 6
+        return [(-half, z0 + 3), (half, z0 + 3), (half, zt - (half - top)), (top, zt), (-top, zt), (-half, zt - (half - top))]
+
+    for sx in (1, -1):                                                              # the end jumpers reach 0.9 from the board's edge
+        h = h.cut(box(9, W - 0.4, STM32_LIFT + 2, cx + sx * (L / 2 - 7.6), cy, z0 + 3))
+    long_side = cq.Workplane("YZ").polyline(window(15.5, 7)).close().extrude(L + 20, both=True)
+    ends = cq.Workplane("XZ").polyline(window(22, 9)).close().extrude(W + 20, both=True)
+    h = h.cut(long_side.translate((cx, cy, 0))).cut(ends.translate((cx, cy, 0)))
     for sx in (1, -1):
         for dy in (-25, 25):
-            c, a = snap_tongue(cx + sx * L / 2, cy + dy, 0 if sx < 0 else 180, zb, z0, 12)
+            c, a = snap_tongue(cx + sx * L / 2, cy + dy, 0 if sx < 0 else 180, zb, zb - 22, 12)
             h = h.cut(c).union(a)
     for sy in (1, -1):
         for sx in (1, -1):
-            h = h.union(box(8, 2.4, 3.2, cx + sx * (L / 2 - 6), cy + sy * (W / 2 + 1.5), zb))
+            h = h.union(box(8, 2.4, 3.2, cx + sx * (L / 2 - 6), cy + sy * (W / 2 + 1.7), zb))
     for x, y in holder_screws():
         h = h.union(box(8, 8, 3, x, y, z0)).cut(cyl(1.7, 10, (x, y, z0 - 1), (0, 0, 1)))
     return h
@@ -796,13 +822,44 @@ def pi_power_plug():
     return pi_box(5.2, 17.2, -29, -1, z - 3.5, z + 3.5)
 
 
+def cliff_arm(sy):
+    """Holder for one FC-51 looking down in front of a front wheel. A foot under the bumper's floor (2 x M3), an arm
+    outwards below the fender, and a pocket the board stands in, LEDs down, held by one or two cable ties: it can
+    be slid up and down. Prints on its front face, no support."""
+    w, ln, t = CLIFF_BOARD
+    x0, x1, zf = CLIFF_X, CLIFF_FRONT, BUMP_Z0
+    foot = [(HULL_L / 2 + 0.5, 60), (x1, 60), (x1, 105), (x0, 105), (HULL_L / 2 + 0.5, 92)]
+    a = cq.Workplane("XY", origin=(0, 0, zf - 3)).polyline(foot).close().extrude(3)
+    a = a.union(box(x1 - x0, CLIFF_Y - 84, 14, (x0 + x1) / 2, (CLIFF_Y + 84) / 2, zf - 3))       # arm, beside the corner sensor's pod
+    a = a.union(box(x1 - x0, w + 14, ln, (x0 + x1) / 2, CLIFF_Y, CLIFF_Z))
+    a = a.cut(box(20, w + 0.6, ln + 20, x0 + CLIFF_BACK + 10, CLIFF_Y, CLIFF_Z - 10))           # pocket, open below, above and in front
+    for z in (CLIFF_Z + 8, CLIFF_Z + 22):                                                    # cable ties, let into the back
+        for dy in (-1, 1):
+            a = a.cut(box(20, 1.8, 3.2, x0, CLIFF_Y + dy * (w / 2 + 3.4), z))
+        a = a.cut(box(2.4, w + 8.6, 3.2, x0, CLIFF_Y, z))
+    for x, y in CLIFF_SCREWS:
+        a = a.cut(cyl(1.7, 10, (x, y, zf - 6), (0, 0, 1)))
+    return a if sy > 0 else a.mirror("XZ")
+
+
+def cliff_standin(sy):
+    """FC-51: board, parts, the two LEDs pointing down, and the pins with soldered wires at the top."""
+    w, ln, t = CLIFF_BOARD
+    x = CLIFF_X + CLIFF_BACK
+    s = box(t, w, ln, x + t / 2, CLIFF_Y, CLIFF_Z).union(box(CLIFF_PARTS, w - 2, ln, x + t + CLIFF_PARTS / 2, CLIFF_Y, CLIFF_Z))
+    for dy in (-3.2, 3.2):
+        s = s.union(cyl(2.5, CLIFF_LED, (x + t + 3.5, CLIFF_Y + dy, CLIFF_Z), (0, 0, -1)))
+    s = s.union(box(2, 8, 4.5, x + t + 1, CLIFF_Y, CLIFF_Z + ln))
+    return s if sy > 0 else s.mirror("XZ")
+
+
 def stm32_standin():
-    """STM32F4DISCOVERY: board, the parts and jumper plugs on top, and the header pins underneath."""
+    """STM32F4DISCOVERY: board, the parts and short pins on top, and the jumper plugs on the pins underneath."""
     (L, W), (cx, cy) = STM32_BOARD, STM32_POS
     zb = HULL_Z1 + DECK_T + STM32_LIFT
-    s = box(L, W, 1.6, cx, cy, zb).union(box(L - 3, W - 3, 22, cx, cy, zb + 1.6))
+    s = box(L, W, 1.6, cx, cy, zb).union(box(L - 8, W - 3, 9, cx, cy, zb + 1.6))
     for sx in (1, -1):
-        s = s.union(box(6, 61.6, 10, cx + sx * (L / 2 - 7.6), cy + W / 2 - 33.8 - 30.5, zb - 10))
+        s = s.union(box(6, 63.5, STM32_PLUG, cx + sx * (L / 2 - 7.6), cy + W / 2 - 33.8 - 30.5, zb - STM32_PLUG))
     return s
 
 
@@ -1059,6 +1116,7 @@ def electronics():
     }
     for (a, y), n in zip(TOF, ("sag", "orta", "sol")):
         parts[f"tof_{n}"] = tof_place(tof_board(), a, y)
+    parts["zemin_sol"], parts["zemin_sag"] = cliff_standin(1), cliff_standin(-1)
     parts["tof_kose_sol"], parts["tof_kose_sag"] = tof_side_place(tof_board(), 1), tof_side_place(tof_board(), -1)
     return parts
 
@@ -1084,6 +1142,7 @@ def build():
         "yuva_stm32": stm32_holder(), "yuva_pi5": pi_holder(),
         "yuva_esp32": esp32_holder(), "esp32_kapagi": esp32_lid(), "direnc_tutucu": resistor_holder(),
         "tabla_lm2596": reg_tray("lm2596"), "tabla_xl4016": reg_tray("xl4016"),
+        "zemin_kolu_sol": cliff_arm(1), "zemin_kolu_sag": cliff_arm(-1),
     }
     printed.update(windows())
     other = dict(electronics())
@@ -1103,7 +1162,7 @@ def build():
     solids["kabin"] = printed["kabin"]
     solids["kapak"] = d_front.union(d_rear)
     solids["alt_kapak"] = printed["alt_kapak"]
-    for k in ("tampon_on", "tampon_arka", "cizgi_sensoru_tutucu", "imu_tutucu", "tabla_lm2596", "tabla_xl4016",
+    for k in ("tampon_on", "tampon_arka", "cizgi_sensoru_tutucu", "zemin_kolu_sol", "zemin_kolu_sag", "imu_tutucu", "tabla_lm2596", "tabla_xl4016",
               "yuva_stm32", "yuva_pi5", "yuva_esp32", "esp32_kapagi", "direnc_tutucu", "kamera_tabani", "kamera_plakasi", "tavan_rafi", "lidar_diregi"):
         solids[k] = printed[k]
     pairs = []
@@ -1113,7 +1172,8 @@ def build():
             if True:
                 pairs.append((a, solids[a], b, solids[b]))
     body = {"govde": solids["govde"]}
-    body.update({k: v for k, v in printed.items() if k.startswith(("camurluk", "tampon"))})
+    body.update({k: v for k, v in printed.items() if k.startswith(("camurluk", "tampon", "zemin_kolu"))})
+    body.update({k: v for k, v in other.items() if k.startswith("zemin")})
     for k, v in printed.items():
         if k.startswith(("lastik", "jant", "kilit")):
             for bn, bv in body.items():
@@ -1127,7 +1187,7 @@ def build():
     for c in clashes:
         print("CAKISMA", c)
     for n, view in tof_views().items():       # a sensor that sees its own vehicle always reports an obstacle
-        for part, wp in {**printed, "qtr8rc": other["qtr8rc"]}.items():
+        for part, wp in {**printed, **{k: other[k] for k in ("qtr8rc", "zemin_sol", "zemin_sag")}}.items():
             common = view.intersect(wp)
             v = common.val().Volume() if common.vals() else 0
             if v > 0.5:
@@ -1163,7 +1223,7 @@ COLORS = [  # first matching prefix wins; also used by render.py
     ("batarya_fisi", "#E8B400"), ("batarya", "#B83A2E"), ("surucu", "#2E6DB4"), ("regulator", "#2E6DB4"),
     ("pi_regulator", "#2E6DB4"), ("stm32", "#2F7D55"),
     ("pi", "#2F7D55"), ("lidar", "#2A2A2A"), ("kamera", "#111111"),
-    ("imu_tutucu", "#22252A"), ("imu", "#2E6DB4"), ("tof", "#2F7D55"), ("qtr", "#A0302A"),
+    ("imu_tutucu", "#22252A"), ("imu", "#2E6DB4"), ("tof", "#2F7D55"), ("zemin_kolu", "#22252A"), ("zemin", "#2E6DB4"), ("qtr", "#A0302A"),
     ("lamba", "#F2EEDC"), ("tabla", "#22252A"), ("yuva", "#22252A"), ("esp32_kapagi", "#22252A"), ("direnc_tutucu", "#22252A"),
     ("esp32", "#2F7D55"), ("direnc", "#C9A227"), ("anahtar", "#111111"), ("sigorta", "#111111"), ("acil_stop", "#C8302A"),
 ]

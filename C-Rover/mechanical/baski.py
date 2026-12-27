@@ -28,6 +28,7 @@ ORDER = [  # print order: the part that answers the biggest open question first
                   "cam_yan_kucuk_sol", "cam_yan_kucuk_sag"]),
     ("07_ust", ["tavan_rafi", "lidar_diregi", "kamera_tabani", "kamera_plakasi"]),
     ("08_regulator_tablalari", ["tabla_lm2596", "tabla_xl4016"]),
+    ("09_zemin_sensoru", ["zemin_kolu_sol", "zemin_kolu_sag"]),
 ]
 
 MATERIAL = {"lastik": ("TPU 95A", 1.21), "cam_": ("PETG (koyu)", 1.27)}
@@ -50,6 +51,8 @@ def orient(name, wp):
     elif name == "kamera_plakasi":                                # back upright, barrel flat on the bed
         wp = wp.rotate((0, 0, 0), (0, 1, 0), -CAM_TILT)
     elif name == "cizgi_sensoru_tutucu":                          # back wall on the bed, both plates upright
+        wp = wp.rotate((0, 0, 0), (0, 1, 0), 90)
+    elif name.startswith("zemin_kolu"):                           # front face on the bed
         wp = wp.rotate((0, 0, 0), (0, 1, 0), 90)
     elif name.startswith("cam_yan"):
         wp = wp.rotate((0, 0, 0), x, 90)                         # thin panel flat

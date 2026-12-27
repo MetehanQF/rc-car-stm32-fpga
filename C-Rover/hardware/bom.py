@@ -42,6 +42,7 @@ ROWS = [
     ("1 - Gövde", "Kablo bağı 2,5 mm (paket)", 1, 0, "", "Kablo toplama"),
     ("1 - Gövde", "Isıyla daralan makaron seti", 1, 0, "", ""),
     ("2 - Engelden kaçma", "VL53L1X ToF mesafe sensörü (Pololu)", 5, 0, "Robotistan", "Sepette 3 adet, 2 adet daha gerekli; ön tamponda -45°, -30°, 0°, 30°, 45°. Adresler XSHUT pinleriyle atanır"),
+    ("2 - Engelden kaçma", "FC-51 kızılötesi engel sensörü", 2, 0, "", "Merdiven algılama; ön tekerleklerin önünde yere bakar (zemin_kolu_sol / sag). 3,3 V ile besle"),
     ("3 - IMU (enkodersiz)", "MPU6050 + HMC5883L + BMP180 10DOF (GY-87)", 1, 0, "Robotistan", "Sepette; kapaktaki tutucuya, ince çift taraflı bantla"),
     ("4 - Çizgi / şerit", "QTR-8RC çizgi sensörü (Pololu PL-961)", 1, 0, "Robotistan", "Sepette; ön tamponun altındaki tutucuya, 2 × M2"),
     ("4 - Çizgi / şerit", "XL4016 ayarlı voltaj düşürücü (dijital göstergeli)", 1, 0, "Robotistan", "Sepette; Pi 5'i besler (5,1 V)"),
@@ -98,7 +99,7 @@ def write(path, prices):
     wb = Workbook()
     ws = wb.active
     ws.title = "BOM"
-    ws.append(["Rover BOM — STM32, enkodersiz (güncelleme: 26.12.2026)"])
+    ws.append(["Rover BOM — STM32, enkodersiz (güncelleme: 27.12.2026)"])
     ws["A1"].font = Font(bold=True, size=14)
     ws.append(["Fiyatlı sürüm yalnızca bu bilgisayarda." if prices is not None else "Fiyatlar bu dosyada yok."])
     ws["A2"].font = Font(italic=True, color="666666")

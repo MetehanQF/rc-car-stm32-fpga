@@ -35,17 +35,21 @@ düzeltilecek ya da kontrol edilecek.
 - [x] Acil stop Gwest A5-01ZS oldu (22 mm, 40 mm mantar, kalıcı, çevirerek açılır, 1NC): kapakta 22,5 mm delik, x = -122
 - [ ] Gwest gelince kontak bloğunun ölçüsünü kontrol et (modelde Ø30 × 45 mm ayrıldı)
 - [x] Ön tampon: 3 VL53L1X yuvası (-30°, 0°, 30°), 2 × M2 vida, 6° yukarı eğik, konik pencere; boş ±60° delikleri kaldırıldı
-- [x] Ön tampon: köşelere 2 VL53L1X yuvası daha (±45°, yerden 66 mm). LiDAR 256 mm'den alçak engelleri, öndeki üç sensör de burnun yanını görmüyor; araç dönerken köşesini alçak bir engele sürtebiliyordu. Simülasyonda bu durumda 60 denemenin 14'ünde temas vardı, köşe sensörleriyle 0. Yuvalar y = 60 ve 85 vidalarının arasında, lambaların altında; tamponun dış ölçüsü, vidaları ve gövde değişmedi. Açı ±60° değil, çünkü orada koni çamurluğa çarpıyor; ±50°'de de ucuna değiyor
+- [x] Ön tampon: köşelere 2 VL53L1X yuvası daha (±45°, y = ±74, yerden 66 mm; 25.12.2026). LiDAR 256 mm'den alçak engelleri, öndeki üç sensör de burnun yanını görmüyor; araç dönerken köşesini alçak bir engele sürtebiliyordu. Simülasyonda bu durumda 60 denemenin 14'ünde temas vardı, köşe sensörleriyle 0. Yuvalar y = 60 ve 85 vidalarının arasında, lambaların altında; tamponun dış ölçüsü, vidaları ve gövde değişmedi. Açı ±60° değil, çünkü orada koni çamurluğa çarpıyor; ±50°'de de ucuna değiyor
 - [x] rover.py artık her mesafe sensörünün görüş konisini araçla karşılaştırıyor; kapanan varsa GORUS KAPALI yazar
-- [ ] Köşe yuvası: kartı dene (kartın üstüyle yuvanın tavanı arasında 1,8 mm var); vidalara arkadan, 45° açıyla ince tornavidayla ulaşılır
+- [ ] Köşe yuvası: ilk tampon baskısında kartı dene (kartın üstüyle yuvanın tavanı arasında 1,8 mm var); vidalara arkadan, 45° açıyla ince tornavidayla ulaşılır
 - [x] Tamponların yanları 0,5 mm içeri alındı (25.12.2026): çamurluğun ucuna sıfır payla değiyordu. Ön çamurlukların ucunda köşe sensörünün konisine 1,2 mm pay açıldı
 - [x] Lamba yuvaları (prototip 03 için şimdiden): tamponlardaki 22 × 8 mm'lik boş yarıklar yerine her köşede 4 × Ø5,2 mm LED deliği (y = 58, 66, 74, 82; yerden 83 mm). 5 mm LED içeriden itilir, flanşı duvarda durur, kubbesi ~2 mm dışarı çıkar; gevşekse bir damla sıcak tutkal. Dıştan içe ön: sarı sinyal, beyaz, beyaz, 850 nm IR; arka: sarı sinyal, kırmızı, kırmızı, beyaz geri vites. Bağlantıları prototip 03'te ([prototip-03-plani.md](prototip-03-plani.md))
 - [x] Ön tampon vidaları 4 tane oldu (y = ±60, ±85); ortadaki vida orta sensörün içinden geçiyordu. Arkadaki orta vida da XT60 deliğine denk geliyordu, o da kaldırıldı
 - [x] Gövdenin ön duvarında sensör kabloları için delik (tamponun arkasında, görünmez)
 - [x] Çizgi sensörü tutucusu QTR-8RC'ye göre yeniden yapıldı: 2 × M2 delik (69,85 mm arayla), pin/kablo yarığı, tampona kablo deliği
+- [x] Zemin (merdiven) sensörü kolları (zemin_kolu_sol, zemin_kolu_sag; 27.12.2026): ön tekerleklerin önünde yere bakan iki FC-51 için, y = ±130, LED'ler x ≈ 171 mm'de ve yerden yaklaşık 21 mm. Kol tamponun tabanına alttan 2 × M3 × 10 ile bağlanır; aracın dış ölçüsü değişmez
+- [ ] FC-51 gelince ölç: kart 14 × 32 mm mi, parçaları 6,8 mm'den yüksek mi? Çizim bulunamadı, bu ölçüler varsayım. Kolu ondan sonra bas
+- [ ] Basılmış ön tamponun tabanında kol için delik yok: kolu yerine tutup dört yerden 3,4 mm del (yeni tampon STL'inde delikler var)
 - [x] IMU tutucusu (imu_tutucu): kapağa 2 × M3 ile bağlanan cep; ok işareti ileriyi gösterir, kart ince çift taraflı bantla yapışır
 - [x] STM32 ve ESP32 kapağa yerleşti. İkisinde de montaj deliği yok (ST UM1472 şekil 5: sadece pinler; DOIT DevKit V1: delik yok), bu yüzden kenarlarından tutan, kapağa 4 ve 2 × M3 ile vidalanan yuvalar yapıldı (yuva_stm32, yuva_esp32). Kart üstten bastırınca dillere oturur
-- [ ] STM32 yuvası: kart kenarları 2,5 mm (uçlarda 1,5 mm) kenara oturur, alttaki pinler 10 mm boşlukta. Basınca kartı bir dene; dil çok sıkıysa ya da gevşekse söyle
+- [x] STM32 yuvası yükseltildi (26.12.2026): jumper'lar kartın altındaki uzun pinlere takılır, üsttekiler kısa ve gevşek. Kartın altında 25 mm yer var, dört yanda kablo penceresi; arka pencere kapaktaki deliğe açılır. Vida delikleri aynı. İlk basılan alçak yuva (15 mm) kullanılmayacak; onda diller sertti, kart girmedi. Yeni dillerin boyu 9 mm yerine 19 mm, kartla arası 0,3 yerine 0,5 mm
+- [ ] STM32 yuvası: önce jumper'ları alttan tak, telleri pencerelerden geçir, sonra kartı bastır. Dil çok sıkıysa ya da gevşekse söyle
 - [x] Kamera tutucusu (kamera_tabani + kamera_plakasi): Camera Module 3 çizimine göre 4 × M2 (21 × 12,5). Plaka M3 eksende 0–35° eğilir, model 20°'de. Görüş alanında aracın hiçbir parçası yok; görüntünün alt kenarı yere tampon ucundan 13 cm ileride değiyor. Kamera ters takılı, kablosu doğrudan tavandaki yarıktan kabine iner; görüntüyü yazılımda 180° çevir (rpicam: --rotation 180)
 - [x] LiDAR direği: C1 çizimine göre 4 × M2.5, 43 × 43 mm. Vida M2.5 × 8'den uzun olmasın (LiDAR'a en çok 4 mm girer). LiDAR'ın üstündeki üçgen ileri baksın
 - [x] Tavan rafının ön çubuğu kameranın arkasına alındı (x = 20)
@@ -138,6 +142,7 @@ Montaj sırası (bazı vidalara sonra ulaşılmıyor):
 | Tampon (her biri) | M3 × 20 (dış, y = ±85), M3 × 30 (iç, y = ±60) | 2 + 2 | somun, gövdenin içinde. Dış vidalar 25 mm'den uzun olmasın: motor yuvasına değer |
 | Çamurluk | M3 × 12 | 8 | somun, gövdenin içinde |
 | Çizgi sensörü tutucusu | M3 × 10 | 2 | somun |
+| Zemin sensörü kolları | M3 × 10 | 4 | somun, tamponun içinde |
 | Regülatör tablaları | M3 × 10 | 8 | ayaklara diş açar |
 | BTS7960 | M3 × 10 | 8 | ayaklara diş açar |
 | Motorlar | M3 × 12 | 24 | redüktörün dişli delikleri |
@@ -150,7 +155,7 @@ Montaj sırası (bazı vidalara sonra ulaşılmıyor):
 | LiDAR | M2.5 × 10 | 4 | LiDAR'ın dişli delikleri (en çok 4 mm) |
 | VL53L1X, QTR-8RC, kamera | M2 × 6 | 10 + 2 + 4 | plastiğe diş açar |
 
-Toplam M3: 16 × 8, 59 × 10, 78 × 12, 4 × 20, 4 × 30, 1 × 40; 35 somun ve 1 fiberli somun.
+Toplam M3: 16 × 8, 63 × 10, 78 × 12, 4 × 20, 4 × 30, 1 × 40; 39 somun ve 1 fiberli somun.
 
 ## Baskı planı
 
@@ -179,6 +184,7 @@ Fiyatlar repoda tutulmuyor: hardware/fiyatlar.csv'de, sadece bu bilgisayarda (BO
 
 ## Sonra
 
+- [ ] Deneme sürümü bitince sağlam sürüm: insert somunlu, PETG ([saglam-surum.md](saglam-surum.md)). Denemede çıkan düzeltmeler önce `rover.py`'ye girer, sonra `rover_saglam.py` yeniden çalıştırılır
 - [ ] Sipariş gelince BOM.xlsx'te "Elde var" sütununu güncelle
 - [ ] Al: Raspberry Pi Active Cooler (resmî, 13,7 mm; yuvaya sığdığı çizimden doğrulandı), microSD kart, ucu açık kısa USB-C güç kablosu. Soğutucuyu kart yuvaya girmeden tak
 - [ ] Pi 5 gücü: XL4016'yı 5,1 V'a ayarla. USB-C kablosunun açık ucunu kapağın arkasındaki 6 × 24 mm delikten aşağı indirip XL4016'ya bağla (kırmızı +, siyah −, önce ölç), kabloyu yuvadaki iki yarıktan kablo bağıyla sabitle. usb_max_current_enable=1 ayarını kurulum betiği yapıyor
