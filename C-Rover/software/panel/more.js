@@ -60,6 +60,9 @@ function checks() {
   add('Jiroskop', !s.working.gyro ? 'bad' : s.autonomy === 'calibrating' ? 'wait' : 'ok', !s.working.gyro ? HINDRANCES.gyro[1] : s.autonomy === 'calibrating' ? 'Sıfırlanıyor. Aracı kıpırdatma.' : 'Sıfırlandı');
   const fitted = shape.sensors.map((x, i) => x.fitted ? i : -1).filter(i => i >= 0), dead = fitted.filter(i => s.ranges[i] === null);
   add('Mesafe sensörleri', !on ? 'none' : dead.length ? 'bad' : 'ok', !on ? 'STM32 olmadan bilinmiyor' : dead.length ? `Cevap yok: ${dead.map(i => SENSOR_NAMES[i]).join(', ')}. Kablosuna bak.` : `${fitted.length} sensör çalışıyor`);
+  const floor = s.floor || [], places = ['sağ köşe', 'orta', 'sol köşe'], none = places.filter((_, i) => floor[i] === 0), absent = places.filter((_, i) => floor[i] === null);
+  add('Zemin sensörleri', !on || absent.length === 3 ? 'none' : none.length ? 'bad' : absent.length ? 'wait' : 'ok', !on ? 'STM32 olmadan bilinmiyor' : absent.length === 3 ? 'Takılı değil. Araç merdiven boşluğunu göremez.'
+    : none.length ? `Zemin yok: ${none.join(', ')}. Araç kaldırılmış olabilir.` : absent.length ? `Zemini henüz görmedi: ${absent.join(', ')}` : 'Üçü de zemini görüyor');
   add('Konum', s.autonomy === 'lost' || s.place === 'searching' ? 'wait' : s.quality < 0.5 ? 'wait' : 'ok', s.autonomy === 'lost' || s.place === 'searching' ? 'Haritada yerini arıyor. Kumandayla biraz gezdir.' : `Haritaya uyumu %${Math.round(s.quality * 100)}`);
   add('Kamera', { none: 'none', missing: 'bad', starting: 'wait' }[s.camera] || 'ok', { none: 'Takılı değil', missing: 'Görüntü yok. Kablosuna bak.', starting: 'Açılıyor', off: 'Kimse izlemediği için kapalı' }[s.camera] || 'Çalışıyor');
   if ('heat' in health || 'weak' in health) {
@@ -73,7 +76,7 @@ function showChecks() {
   const list = checks();
   if (!changed('checks', list)) return;
   // what does not keep it from driving: camera, disk, and the battery until it is empty
-  const missing = list.filter(([name, state]) => state === 'bad' || state === 'wait' && !['Kamera', 'Disk', 'Batarya', 'Pi 5'].includes(name)), warned = list.some(([, state]) => state === 'wait');
+  const missing = list.filter(([name, state]) => state === 'bad' || state === 'wait' && !['Kamera', 'Disk', 'Batarya', 'Pi 5', 'Zemin sensörleri'].includes(name)), warned = list.some(([, state]) => state === 'wait');
   $('ready').className = 'ready ' + (missing.some(([, state]) => state === 'bad') ? 'bad' : missing.length || warned ? 'wait' : 'ok');
   set('readyText', !missing.length ? warned ? 'Sürebilir, bir uyarı var' : 'Sürmeye hazır' : missing.length === 1 ? `Eksik: ${missing[0][0]}` : `${missing.length} eksik var`);
   $('checks').replaceChildren(...list.map(([name, state, says]) => make('li', { className: state }, make('b', { textContent: name }), make('span', { textContent: says }))));
@@ -100,6 +103,11 @@ function showHome() {
       make('button', { textContent: 'Sil', disabled: !known, ariaLabel: `Bölge ${i + 1}: sil`, onclick: () => confirm(`Bölge ${i + 1} silinsin mi? Araç oraya girebilir.`) && send({ do: 'remove', id: z.id }) }));
   }));
   $('tourMaker').hidden = none;
+  const nameOf = id => (home.places.find(p => p.id === id) || {}).name;
+  $('plans').replaceChildren(...(home.plans || []).map(p => make('li', { className: 'tall' }, make('b', { textContent: `${p.at}, ${p.days.length === 7 ? 'her gün' : p.days.map(d => DAYS[d]).join(' ')}` }),
+    make('span', { textContent: p.places.map(nameOf).join(', ') + (p.photos ? ', fotoğraflı' : '') + (p.back ? ', sonra ev' : '') }),
+    make('button', { textContent: 'Sil', disabled: !known, ariaLabel: `${p.at} turunu sil`, onclick: () => confirm(`${p.at} turu silinsin mi?`) && send({ do: 'remove', id: p.id }) }))));
+  $('lowHome').checked = !!home.back_when_low;
   route_ = route_.filter(id => home.places.some(p => p.id === id));
   showRoute();
   if (homeShown !== JSON.stringify(home.places)) { homeShown = JSON.stringify(home.places); if (!replay) again(); }
@@ -111,9 +119,28 @@ function showRoute() {
   }));
   $('tourGo').disabled = !route_.length || !s.house;
   $('tourGo').className = route_.length ? 'primary' : '';
+  $('planGo').disabled = $('tourGo').disabled;
 }
 $('tourGo').addEventListener('click', async () => {
   if (await send({ do: 'tour', places: route_, photos: $('tourPhotos').checked, back: $('tourBack').checked })) { route_ = []; showRoute(); turnTo('drive'); uncover(); }
+});
+const DAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+$('planDays').append(...DAYS.map((d, i) => make('label', {}, make('input', { type: 'checkbox', value: i, checked: i < 5 }), d)));
+$('planner').addEventListener('submit', async e => {
+  e.preventDefault();
+  const days = [...$('planDays').querySelectorAll(':checked')].map(x => +x.value);
+  if (await send({ do: 'plan', at: $('planAt').value, days, zone: Intl.DateTimeFormat().resolvedOptions().timeZone, places: route_, photos: $('tourPhotos').checked, back: $('tourBack').checked })) { route_ = []; showRoute(); note('Tur planlandı.'); }
+});
+$('lowHome').addEventListener('change', async () => { if (await send({ do: 'back when low', on: $('lowHome').checked })) note($('lowHome').checked ? 'Batarya azalınca eve dönecek.' : 'Kendiliğinden eve dönmeyecek.'); });
+$('bringIn').addEventListener('click', () => $('houseFile').click());
+$('houseFile').addEventListener('change', async () => {
+  const file = $('houseFile').files[0];
+  $('houseFile').value = '';
+  if (!file || !confirm(`“${file.name}” yüklensin mi? Aracın şimdiki haritası, yerleri ve planları kenara konur.`)) return;
+  try {
+    const r = await fetch('/house', { method: 'POST', headers: { 'Content-Type': 'application/x-rover-house' }, body: file });
+    note(r.ok ? 'Ev yüklendi. Araç yerini arıyor.' : PROBLEMS[(await r.json()).error] || 'Dosya yüklenemedi.', 6000);
+  } catch { note('Dosya araca ulaşmadı.'); }
 });
 const STOPS = { waiting: ['', 'sırada'], going: ['wait', 'gidiyor'], there: ['ok', 'vardı'], missed: ['bad', 'ulaşamadı'] };
 function showTour() {

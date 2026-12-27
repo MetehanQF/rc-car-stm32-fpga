@@ -15,7 +15,7 @@ static const char *current;
     if (FIRST_ONLY) exit(1); } } while (0)
 
 static bench_t b;
-static struct { int gyros, ranges, statuses; int turn_rate; int mm[TOF_COUNT]; int status[7]; int radio_ranges; } heard;
+static struct { int gyros, ranges, statuses; int turn_rate; int mm[TOF_COUNT]; int status[7]; int radio_ranges; int floors; int floor[FLOOR_COUNT]; } heard;
 static bool sticks;                         /* the controller is on */
 static int throttle, mode;
 
@@ -44,6 +44,10 @@ static void listen(void)
                 memcpy(heard.mm, v, sizeof heard.mm);
             } else if (sscanf(line[port], "S,%u,%d,%d,%d,%d,%d,%d*", &n, v, v + 1, v + 2, v + 3, v + 4, v + 5) == 7) {
                 if (port == PORT_PI) { heard.statuses++; memcpy(heard.status, v, sizeof heard.status); }
+            } else if (sscanf(line[port], "F,%u,%d,%d,%d*", &n, v, v + 1, v + 2) == 4) {
+                CHECK(port == PORT_PI);
+                heard.floors++;
+                memcpy(heard.floor, v, sizeof heard.floor);
             } else CHECK(!"a line that nobody knows");
         }
     }
@@ -291,6 +295,80 @@ static void test_assisted(void)
     CHECK(b.leds.link && !b.leds.stopped);
 }
 
+static void test_floor(void)
+{
+    fresh("the floor ends");
+    sticks = true;
+    run(1000);
+    CHECK(heard.floors >= 19 && heard.floor[0] == 1 && heard.floor[1] == 1 && heard.floor[2] == 1);
+    for (int place = 0; place < FLOOR_COUNT; place++) {
+        mode = MODE_ASSIST;
+        throttle = 1000;
+        run(600);
+        CHECK(b.left == 1000);
+        b.floor[place] = 0;
+        run(20);
+        CHECK(b.left == 0 && b.right == 0);                         /* at once, not down the ramp */
+        CHECK(heard.floor[place] == 0 && heard.floors >= 1);
+        run(500);
+        CHECK(b.left == 0 && heard.status[0] == STATE_ASSISTED);
+        throttle = -500;
+        run(400);
+        CHECK(b.left < 0 && b.right < 0);                           /* backwards is the way out */
+        mode = MODE_MANUAL;
+        throttle = 1000;
+        run(600);
+        CHECK(b.left == 1000);                                      /* whoever drives in MANUAL has to see it */
+        mode = MODE_ASSIST;
+        run(20);
+        CHECK(b.left == 0);
+        b.floor[place] = 1;
+        run(600);
+        CHECK(b.left == 1000);
+    }
+    throttle = 0;
+    run(300);
+
+    fresh("a gap in the boards is no stairs");
+    sticks = true;
+    run(1000);
+    mode = MODE_ASSIST;
+    throttle = 1000;
+    run(600);
+    for (int gap = 0; gap < 20; gap++) {
+        b.floor[1] = 0;
+        bench_run(&b, 4);
+        listen();
+        b.floor[1] = 1;
+        run(40);
+        CHECK(b.left == 1000);
+    }
+    CHECK(b.left == 1000);
+
+    fresh("floor sensors that are not there");
+    for (int i = 0; i < FLOOR_COUNT; i++) b.floor[i] = -1;
+    bench_restart(&b);
+    sticks = true;
+    mode = MODE_MANUAL;
+    throttle = 0;
+    run(1000);
+    mode = MODE_ASSIST;
+    throttle = 1000;
+    run(1000);
+    CHECK(b.left == 1000 && heard.floor[0] == -1 && heard.floor[1] == -1 && heard.floor[2] == -1);
+    b.floor[2] = 1;                                                 /* seen for a moment only: still nothing to rely on */
+    run(100);
+    b.floor[2] = 0;
+    run(100);
+    CHECK(b.left == 1000 && heard.floor[2] == -1);
+    b.floor[2] = 1;
+    run(400);
+    CHECK(heard.floor[2] == 1);
+    b.floor[2] = -1;                                                /* and then its wire breaks */
+    run(100);
+    CHECK(b.left == 0 && heard.floor[2] == 0);
+}
+
 static void test_wrap(void)
 {
     fresh("millisecond counter wraps after 49 days");
@@ -309,7 +387,7 @@ static void test_wrap(void)
 
 int main(void)
 {
-    test_start(); test_values(); test_timing(); test_sensor_faults(); test_assisted(); test_wrap();
+    test_start(); test_values(); test_timing(); test_sensor_faults(); test_assisted(); test_floor(); test_wrap();
     printf("whole firmware: %d checks, %d failed\n", checks, failures);
     return failures != 0;
 }

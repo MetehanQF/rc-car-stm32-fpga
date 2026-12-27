@@ -1,5 +1,6 @@
 """What the panel adds to driving: the house, tours, photos, recorded drives, messages, measures, battery."""
 import base64
+import io
 import json
 import os
 import subprocess
@@ -7,13 +8,16 @@ import sys
 import tempfile
 import time
 import unittest
+import zipfile
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 import numpy as np
 
 from panel.recorder import Recorder
-from rover import planner
+from rover import house_file, planner
 from rover.album import Album
 from rover.battery import Battery, percent
 from rover.bell import Bell, Watch
@@ -272,6 +276,103 @@ class Messages(WithFolder):
         sim.board.controller['auto'] = True
         go_on(25)
         self.assertEqual(told.all[1:], [('autonomy', 'arrived')])
+
+
+class ByItself(WithFolder):
+    ISTANBUL = 'Europe/Istanbul'
+
+    def ready(self, clock):
+        sim = simulation()
+        sim.car.clock = lambda: clock + sim.t
+        self.pass_time(sim, 4)
+        sim.car.home.add_place('Masa', 2, 0)
+        return sim, sim.car.home.places[0]['id']
+
+    def test_a_tour_at_its_time(self):
+        at = datetime(2027, 3, 1, 7, 29, 50, tzinfo=ZoneInfo(self.ISTANBUL)).timestamp()         # a Monday
+        sim, table = self.ready(at)
+        sim.car.plan(at='07:30', days=[0, 3], zone=self.ISTANBUL, places=[table], back=False)
+        self.pass_time(sim, 4)
+        self.assertIsNone(sim.car.tour)
+        self.assertTrue(self.pass_time(sim, 8, lambda: sim.car.tour is not None))
+        self.assertTrue(self.pass_time(sim, 40, lambda: sim.car.tour['over']))
+        self.pass_time(sim, 30)
+        self.assertEqual([v for _, _, what, v in sim.car.events if what == 'plan'], ['begun'])       # once that day
+
+    def test_put_off_while_the_switch_is_off_and_then_left_out(self):
+        at = datetime(2027, 3, 1, 7, 29, 55, tzinfo=ZoneInfo(self.ISTANBUL)).timestamp()
+        sim, table = self.ready(at)
+        sim.car.plan(at='07:30', days=[0], zone=self.ISTANBUL, places=[table])
+        sim.board.controller['auto'] = False
+        self.pass_time(sim, 12)
+        self.assertIsNone(sim.car.tour)
+        sim.board.controller['auto'] = True
+        self.assertTrue(self.pass_time(sim, 4, lambda: sim.car.tour is not None))
+        sim.car.stop()
+        sim.car._due[sim.car.home.plans[0]['id']] = sim.t - 1
+        self.pass_time(sim, 3)
+        self.assertEqual([v for _, _, what, v in sim.car.events if what == 'plan'], ['begun', 'missed'])
+        self.assertIsNone(sim.car.tour)
+
+    def test_nonsense(self):
+        home = Home(self.folder / 'home.json')
+        home.add_place('Masa', 1, 1)
+        home.add_place('Salon', 2, 1)
+        good = dict(at='7:05', days=[1], zone=self.ISTANBUL, places=[1, 2])
+        for bad in (dict(at='25:00'), dict(at='x'), dict(days=[]), dict(days=[7]), dict(zone='Mars/Base'), dict(zone='../../etc/passwd'), dict(places=[]), dict(places=[9])):
+            self.assertRaises(ValueError, lambda: home.add_plan(**{**good, **bad}))
+        home.add_plan(**good)
+        home.go_back_when_low(True)
+        again = Home(self.folder / 'home.json')
+        self.assertEqual((again.plans[0]['at'], again.back_when_low, again.as_told()), ('07:05', True, home.as_told()))
+        home.remove(1)
+        self.assertEqual(home.plans[0]['places'], [2])
+        home.remove(2)
+        self.assertEqual(home.plans, [])                        # nowhere left to go
+
+    def test_home_when_the_battery_runs_low(self):
+        sim, _ = self.ready(1.8e9)
+        sim.car.home.go_back_when_low(True)
+        sim.car.set_goal(3, 0)
+        self.pass_time(sim, 6)
+        self.assertGreater(sim.autonomy.pose[0], 1)
+        sim.board.battery = 10.5
+        self.assertTrue(self.pass_time(sim, 60, lambda: sim.autonomy.state == 'arrived' and np.hypot(*sim.autonomy.pose[:2]) < 0.3))
+        sim.car.set_goal(1.5, 0)                                # whoever wants it to go somewhere all the same is obeyed
+        self.assertTrue(self.pass_time(sim, 30, lambda: sim.autonomy.state == 'arrived'))
+        self.pass_time(sim, 10)
+        self.assertGreater(sim.autonomy.pose[0], 1.2)
+
+
+class HouseFile(WithFolder):
+    def test_from_one_car_to_another(self):
+        world = World(7, 3)
+        world.add(box(4, 0.6, 0.8, 0.5))
+        sim = Simulation(world, (0.8, 1.5, 0.0), 2, stm32=True, keeper=Keeper(self.folder / 'a/map.npz'))
+        self.pass_time(sim, 4)
+        sim.car.set_goal(4, 0)
+        self.assertTrue(self.pass_time(sim, 60, lambda: sim.autonomy.state == 'arrived'))
+        sim.car.home.add_place('Masa', 4, 0)
+        data = sim.car.house()
+        other = Simulation(world, (3, 1.5, 0.5), 3, stm32=True, keeper=Keeper(self.folder / 'b/map.npz'), origin=sim.start)
+        self.pass_time(other, 4)
+        for bad in (b'', b'PK', data[:-50], data[:200] + b'x' * 200 + data[400:]):
+            with self.assertRaises(ValueError):
+                other.car.take_house(bad)
+        self.assertEqual(other.car.home.places, [])
+        other.car.take_house(data)
+        self.assertTrue(self.pass_time(other, 25, lambda: other.autonomy.place == 'found'))
+        at = compose(inverse(sim.start), other.vehicle.pose)
+        self.assertLess(np.hypot(*(other.autonomy.pose - at)[:2]), 0.1)
+        self.assertEqual(other.car.home.places, sim.car.home.places)
+        self.assertTrue((self.folder / 'b/map.npz').exists())   # it would know the house after a restart too
+
+    def test_does_not_swell_up(self):
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+            z.writestr('house.json', '{"kind": "c-rover house"}')
+            z.writestr('map.npz', b'\0' * 30_000_000)
+        self.assertRaises(ValueError, house_file.read, out.getvalue())
 
 
 class Small(WithFolder):

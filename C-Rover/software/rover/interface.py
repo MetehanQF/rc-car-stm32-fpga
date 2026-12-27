@@ -7,6 +7,7 @@ A driver feeds sensor data in with timestamps from one monotonic clock and appli
                               when every one of them works
     on_scan(scan)             one LiDAR revolution
     on_motors(t, left, right, engaged, limit)   from the STM32, 10 Hz
+    on_floor(t, floor)        is there a floor under the right corner, the middle, the left corner? None: no sensor
     control(t) -> TrackCommand
 
 rover/stm32.py calls all of them but on_scan. on_motors tells what the wheels are really given (-1..1), whether that comes from here (engaged), and the

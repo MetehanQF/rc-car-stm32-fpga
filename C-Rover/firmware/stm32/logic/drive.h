@@ -18,6 +18,8 @@
 #define START_RAMP_MS   300     /* standstill to full speed; gentler on the gearboxes and the supply */
 #define ESTOP_STEPS     3       /* steps the emergency stop input must read pressed; the hardware is instant */
 #define FRONT_LIMIT_MM  200     /* assisted mode: nothing closer than this ahead, or no driving forwards */
+/* At a drop, no wheel turns forwards, unless somebody drives in MANUAL and has to see for themselves. There is no ramp
+ * then: from the sensors to the front wheels it is 5 cm. */
 
 typedef enum {                  /* sent as a number in the status line */
     STATE_WAITING,              /* not allowed to move yet: let go of the sticks (at power-up also MANUAL) */
@@ -35,6 +37,7 @@ typedef struct {
     bool     front_known;       /* the distance sensors are there and fresh */
     uint16_t front_mm;
     uint16_t battery_mv;        /* 0 when it is not measured */
+    bool     drop;              /* no floor in front of a wheel (floor.h) */
 } sensors_t;
 
 typedef struct {

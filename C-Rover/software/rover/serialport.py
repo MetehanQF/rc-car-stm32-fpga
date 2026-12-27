@@ -1,10 +1,14 @@
-"""A serial port that never waits (Linux)."""
+"""A serial port that never waits. On the car that is Linux's own; elsewhere (walk.py on Windows) pyserial's."""
 import os
-import termios
-import tty
+
+try:
+    import termios
+    import tty
+except ImportError:
+    termios = None
 
 
-class SerialPort:
+class LinuxPort:
     """Raw bytes; read() returns at once with what is there. Raises OSError when the device is unplugged."""
     def __init__(self, path, baud=115200):
         self.fd = os.open(path, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
@@ -37,3 +41,22 @@ class SerialPort:
 
     def close(self):
         os.close(self.fd)
+
+
+class OtherPort:
+    """The same with pyserial, whose errors are OSErrors too."""
+    def __init__(self, path, baud=115200):
+        import serial
+        self.port = serial.Serial(path, baud, timeout=0, write_timeout=1)
+
+    def read(self):
+        return self.port.read(65536)
+
+    def write(self, data):
+        self.port.write(data)
+
+    def close(self):
+        self.port.close()
+
+
+SerialPort = LinuxPort if termios else OtherPort

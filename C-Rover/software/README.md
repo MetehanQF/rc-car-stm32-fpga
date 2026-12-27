@@ -27,6 +27,8 @@ bir araç vardır: STM32'nin gerçek programı, LiDAR'ın kendi protokolünü ko
 Tek oda yerine bütün bir daire için `python3 virtual.py --house 3`: haritası ve oda adları hazır gelir, araç açılınca
 yerini bulur. `--data KLASÖR` haritayı, sürüş kayıtlarını ve fotoğrafları kapanınca da saklar.
 
+`--people 2` daireye yürüyen iki kişi koyar.
+
 Yalnız otonomiyi izlemek için eski sade ekran da duruyor: `python3 run.py`, sonra <http://127.0.0.1:8090>.
 
 Gerekenler: `numpy`, `scipy`; sanal araç için ayrıca `gcc` ve `Pillow`. STM32'nin programı `../firmware/stm32`'den
@@ -65,7 +67,10 @@ Panel yalnız Pi'nin kendisini dinler (`127.0.0.1:8091`). Dışarıdan Cloudflar
   verilmiş yerler. Kamera eğimi yanlış girilmişse çizilen yol zemine oturmaz.
 - **Ev:** Eve dön, yerlere ad verme, tur (sırayla birkaç yer, istenirse her birinde fotoğraf), yasak bölgeler, fotoğraflar.
 - **Kayıtlar:** Son 100 sürüş haritada yeniden oynatılır. Bu sırada üstteki durum ve DUR canlı kalır.
-- **Araç:** Sürüş öncesi denetim, bildirimler, ölçüler, haritayı silme.
+- **Araç:** Sürüş öncesi denetim, bildirimler, ölçüler, evin yedeği (indir, yükle), haritayı silme.
+
+**Kendiliğinden yaptıkları** (ikisi de sen istersen, Ev sekmesinde): batarya azalınca eve dönmek ve belli saatlerde tur atmak. İkisi için
+de kumanda açık ve OTONOM'da olmalı. Planlı tur on dakika içinde başlayamazsa atlanır ve bildirim gelir.
 
 **Yasak bölge** yalnız otonomiyi bağlar; kumandayla sürerken etkisi yoktur. Merdiven gibi tehlikeli bir yer için tek
 başına güvenme, önünü kapat: konum birkaç santimetre, araç taşınınca birkaç saniye yanılabilir. Bir bölgenin içine
@@ -87,7 +92,8 @@ Kayıtlar `~/.local/share/rover` altındadır: `map.npz`, `home.json` (yerler ve
 | `panel/` | kontrol paneli ve girişi | evet |
 | `drive.py`, `deploy/` | araçtaki program ve servisi | evet |
 | `sim/`, `virtual.py` | oda, araç fiziği, sahte sensörler, sanal araç | hayır |
-| `web/`, `run.py` | sade simülatör ekranı | hayır |
+| `walk.py` | yalnız LiDAR'la evin haritası ([rehber](../docs/lidar-denemesi.md)) | hayır, bilgisayarda çalışır |
+| `web/`, `run.py` | sade simülatör ekranı, `walk.py`'nin sayfası | hayır |
 
 `rover/` simülatörden hiçbir şey kullanmaz; bunu bir test denetler.
 
@@ -142,6 +148,41 @@ Simülatörde (26 Aralık 2026, ayar yapılırken kullanılmamış evler):
 
 Gerçek evde denenmedi. Birbirinin aynısı odalar, büyük aynalar ve açık kapılar bunu zorlaştırabilir. Büyük bir dairede
 rota hesabı bu Pi 5'te bir kerede 80 ms tutar; STM32 300 ms susunca durduğu için bu sınır izlenmeli.
+
+## Evde yalnız değil: insan, kedi, cam, ayna, merdiven
+
+`python3 lively.py` aracı yürüyen insanların, kedinin, cam duvarın ve boy aynasının olduğu dairelerde; `python3 stairs.py` aşağı inen
+merdivenli odalarda dener. İnsanlar aracı görür ve önünde durur; dokunan varsa araç dokunmuştur.
+
+Simülatörde (27 Aralık 2026, 12 daire, 24 hedef):
+
+| Evde | Düzeltmeden önce | Şimdi |
+|---|---|---|
+| Yürüyen 2 kişi | 9 / 16 hedef, 3 temas, konum hatası 89 cm | 24 / 24, temas yok, 7 cm |
+| Kedi | 23 / 24 | 24 / 24, temas yok |
+| 2 kişi ve kedi, ayarda hiç kullanılmamış 12 daire | | 23 / 24, temas yok, 6 cm |
+| 2 cam duvar | 21 / 24, 31 dokunuş | 24 / 24, 13 dokunuş |
+| 2 boy aynası | 24 / 24, 5 dokunuş | değişmedi |
+
+İnsanlı ilk ölçüm 8 dairedeydi ve insanlar araca biraz daha yakın yürüyordu; ikisi birebir aynı deneme değil.
+
+Düzeltilenler: geçen bir bacak artık "alçak engel" diye haritada kalıp kapıyı kapatmıyor; önünde yürüyen kişinin bacakları konum
+hesabına girmiyor; yolu kapanan araç yarım dakika bekliyor; bir cama iki kez dokununca aradaki bütün camı hatırlıyor.
+
+**Cam ve ayna** yine de zayıf nokta: LiDAR camı ancak tam karşısından görür, araç bazen dokunarak öğrenir. Oraları panelde yasak
+bölge olarak çiz.
+
+**Merdiven** (24 oda, ikişer boşluk):
+
+| Zemin sensörü | Düşen | Hedefe varan |
+|---|---|---|
+| yok | 4 / 24 | 20 |
+| yalnız ortada QTR-8RC | 4 / 24 | 20 |
+| ortada QTR-8RC, iki ön köşede FC-51 | 0 / 24 | 24 |
+
+Ortadaki çizgi sensörü tek başına işe yaramıyor, çünkü araç kenara çoğu zaman çapraz yaklaşıyor. Zemin sensörleri takılıysa araç daha
+önce basmadığı yerde en çok 0,18 m/s gider; daha hızlısından ön tekerleğe kadarki 5 cm'de duramaz. Boşlukların kenarı haritaya
+kaydedilir. Arkada sensör yoktur; araç geriye yalnız bastığı ya da baktığı zeminde gider.
 
 ## Ölçüler nereden geldi
 

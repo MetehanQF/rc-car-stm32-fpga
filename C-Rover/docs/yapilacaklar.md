@@ -119,6 +119,8 @@ Fiyatlar repoda tutulmuyor: hardware/fiyatlar.csv'de, sadece bu bilgisayarda (BO
 - [ ] Pi programı (LiDAR, otonomi, kontrol paneli): yazıldı, sanal araçta denendi. Araçta deneme adımları [`software`](../software/README.md) README'sinde. Panel dışarıya açılacaksa önce parola ver
 - [ ] Araç gelince panelde "Araç" sekmesi: denetimdeki bütün satırlar yeşil olmalı; tekerlek çapını, tekerlek hızını, LiDAR yönünü ve kamera eğimini ölçüp gir. Yasak bölge, tur ve sürüş kaydı yalnız sanal araçta denendi; bildirim gerçek telefonda denenmedi
 - [ ] Evin haritası: büyür, kaydedilir, araç açılışta yerini bulur; yalnız simülatörde denendi. Gerçek evde bakılacaklar: kapı eşikleri, cam ve ayna, uzun koridorda kayma
+- [ ] LiDAR denemesi: LiDAR gelince araç beklemeden evin haritasını çıkar ([lidar-denemesi.md](lidar-denemesi.md)). Yalnız simülatörde denendi
+- [ ] Merdiven algılama: ön tamponun iki alt köşesine aşağı bakan birer FC-51 (x ≥ 160 mm, y = ±130 mm, yerden 2–4 cm), ortada QTR-8RC. Köşeler şart: çizgi sensörü yalnız ortadaki 7 cm'i görür, çapraz yaklaşan aracın tekerleği ondan önce düşer. Yazılımı ve STM32 kuralları yazıldı, kartta denenmedi
 - [ ] Araç kartı: Pi 5 evde sunucu, microSD kart takılınca rover. Kurulum ve denetim betikleri yazıldı, boş bir Debian 13'te denendi; gerçek kartta denenmedi. Adımlar [`arac-karti.md`](arac-karti.md)'de
 - [ ] Batarya ölçümü için bölücü: artı uçtan (anahtardan sonra) PC1'e 4 × 10 kΩ, PC1'den GND'ye 1 × 10 kΩ
 - [ ] STM32 ile sürücüler arasındaki dört PWM hattına GND'ye 10 kΩ koy: STM32 açılırken ve sıfırlanırken pinleri boşta kalıyor

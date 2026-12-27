@@ -9,11 +9,14 @@
  *   PA8  PC9   I2C3 SCL/SDA   the five VL53L1X in the bumper, 100 kHz; a bus of their own, so trouble on the
  *                             long cable cannot take the gyro along
  *   PE7-11     open drain     XSHUT of the sensors at -45, -30, 0, 30, 45 degrees (2.8 V, never driven high)
+ *   PE12 PE13  pulled up      floor switches (FC-51) under the right and left front corner: low is floor
+ *   PE2,4,5,6  both ways      eyes 1, 3, 6 and 8 of the QTR-8RC in the middle
  *   PC1        ADC1 IN11      battery through a divider by five (4 x 10 k above, 10 k below)
  *   PD12-15    board LEDs     green link, orange autonomous, red stopped, blue Pi
  */
 #include "board.h"
 
+#include "floor.h"
 #include "sensing.h"
 #include "stm32f4xx_hal.h"
 
@@ -207,6 +210,26 @@ void tof_power(unsigned index, bool on)
     GPIOE->BSRR = on ? pin : pin << 16;
 }
 
+/* ------------------------------------------------------------------- floor */
+#define EYE_PINS (GPIO_PIN_2 | GPIO_PIN_4 | GPIO_PIN_5 | GPIO_PIN_6)
+
+void eyes_charge(bool on)
+{
+    /* output or input, two bits for each pin */
+    const uint32_t mask = GPIO_MODER_MODER2 | GPIO_MODER_MODER4 | GPIO_MODER_MODER5 | GPIO_MODER_MODER6;
+    const uint32_t output = GPIO_MODER_MODER2_0 | GPIO_MODER_MODER4_0 | GPIO_MODER_MODER5_0 | GPIO_MODER_MODER6_0;
+    GPIOE->BSRR = EYE_PINS;
+    GPIOE->MODER = (GPIOE->MODER & ~mask) | (on ? output : 0U);
+}
+
+uint8_t eyes_discharged(void)
+{
+    uint32_t low = ~GPIOE->IDR;
+    return (uint8_t)((low >> 2 & 1U) | (low >> 4 & 1U) << 1 | (low >> 5 & 1U) << 2 | (low >> 6 & 1U) << 3);
+}
+
+bool corner_floor(bool left) { return !(GPIOE->IDR & (left ? GPIO_PIN_13 : GPIO_PIN_12)); }
+
 static void sensors_init(void)
 {
     static const IRQn_Type irq[] = { I2C1_EV_IRQn, I2C1_ER_IRQn, I2C3_EV_IRQn, I2C3_ER_IRQn };
@@ -215,6 +238,8 @@ static void sensors_init(void)
     __HAL_RCC_I2C3_CLK_ENABLE();
     for (unsigned i = 0; i < TOF_COUNT; i++) tof_power(i, false);
     pins(GPIOE, GPIO_PIN_7 | GPIO_PIN_8 | GPIO_PIN_9 | GPIO_PIN_10 | GPIO_PIN_11, GPIO_MODE_OUTPUT_OD, GPIO_NOPULL, 0);
+    pins(GPIOE, EYE_PINS, GPIO_MODE_OUTPUT_PP, GPIO_NOPULL, 0);
+    pins(GPIOE, GPIO_PIN_12 | GPIO_PIN_13, GPIO_MODE_INPUT, GPIO_PULLUP, 0);
     i2c_reset(BUS_GYRO);
     i2c_reset(BUS_TOF);
     for (unsigned i = 0; i < sizeof irq / sizeof *irq; i++) {

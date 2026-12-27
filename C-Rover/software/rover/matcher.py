@@ -25,6 +25,31 @@ class Surface:
         self.is_line = (ok.sum(1) >= 3) & (middle - off < 0.15 * (middle + off))
 
 
+THIN = 0.28           # metres across: a leg, of a person or of a table
+
+
+def firm(pts):
+    """Which points of a scan, in the order they were measured, belong to something wider than a leg. Somebody who walks ahead of
+    the car in a corridor is the only thing there that tells how far it has come, and says: not at all."""
+    n = len(pts)
+    if n < 60:
+        return np.ones(n, bool)
+    r = np.hypot(*pts.T)
+    step = np.hypot(*(np.roll(pts, -1, 0) - pts).T)                # to the next one
+    cut = np.nonzero(step > np.maximum(0.15, 0.05 * r))[0]
+    if len(cut) < 2:
+        return np.ones(n, bool)
+    of = np.zeros(n, int)
+    of[(cut + 1) % n] = 1
+    of = np.cumsum(of)
+    of[of == of[-1]] = of[0] if (cut[-1] + 1) % n else of[-1]      # the scan is a circle
+    low, high = np.full((of.max() + 1, 2), np.inf), np.full((of.max() + 1, 2), -np.inf)
+    np.minimum.at(low, of, pts)
+    np.maximum.at(high, of, pts)
+    wide = np.hypot(*(high - low).T)[of] > THIN
+    return wide if wide.sum() > 0.4 * n else np.ones(n, bool)
+
+
 SIGMA = 0.06          # per-beam weight; far above the range noise because neighbouring beams share errors
 
 

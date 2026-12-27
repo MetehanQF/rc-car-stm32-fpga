@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const canvas = $('view'), ctx = canvas.getContext('2d');
 const css = getComputedStyle(document.documentElement);
-const colour = Object.fromEntries(['bg', 'haze', 'floor', 'grid', 'wall', 'side', 'low', 'accent', 'muted', 'border', 'ok', 'wait', 'bad', 'sans'].map(k => [k, css.getPropertyValue('--' + k).trim()]));
+const colour = Object.fromEntries(['bg', 'haze', 'floor', 'grid', 'wall', 'side', 'low', 'drop', 'accent', 'muted', 'border', 'ok', 'wait', 'bad', 'sans'].map(k => [k, css.getPropertyValue('--' + k).trim()]));
 const number = (n, digits) => n.toLocaleString('tr-TR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 // what has to happen before the car can drive itself (rover/car.py)
@@ -27,16 +27,19 @@ const STATES = {
   arrived: ['Hedefe ulaştı', 'Yeni bir hedef seçebilirsin.', 'ok'],
   unreachable: ['Yol yok', 'Araç hedefe giden, sığabileceği bir yol bulamadı.', 'bad'],
   stuck: ['Sıkıştı', 'Uzun süre ilerleyemediği için durdu. Başka bir hedef dene.', 'bad'],
+  waiting: ['Yol kapalı', 'Önünde biri ya da bir şey var. Yol yarım dakika içinde açılırsa devam eder.', 'wait'],
   lost: ['Yerini arıyor', 'LiDAR’ın gördüğü haritaya uymuyor. Biraz bekle ya da kumandayla gezdir.', 'wait'],
   searching: ['Yerini arıyor', 'Evin kayıtlı haritasında nerede olduğuna bakıyor. Bulamazsa kumandayla biraz gezdir.', 'wait'],
 };
 const PROBLEMS = {
   calibrating: 'Araç hazırlanıyor, birkaç saniye sonra dene.', lost: 'Araç yerini arıyor. Bulunca yeniden dene.', 'outside the map': 'Orası haritanın dışında.',
   forbidden: 'Orası yasak bölgenin içinde.', 'name taken': 'Bu adda bir yer zaten var.', 'bad name': 'Ad 1–30 karakter olmalı.', 'bad area': 'Bölgenin her kenarı en az 10 cm olmalı.',
+  'bad time': 'Saati ve en az bir günü seç.', 'not a house': 'Bu dosya bir ev yedeği değil ya da bozuk.', 'empty map': 'Henüz yedeklenecek bir harita yok.',
   'too many': 'Daha fazlası eklenemiyor.', driving: 'Araç dururken dene.', 'bad number': 'Ölçülerden biri olamayacak kadar büyük ya da küçük.', 'no such place': 'Bu yer artık yok.',
 };
 const OTHERS = {
   tour: { done: 'Tur bitti', missed: 'Tur bitti, bazı yerlere ulaşılamadı' }, photo: { taken: 'Fotoğraf çekildi', failed: 'Fotoğraf çekilemedi' },
+  plan: { begun: 'Planlı tur başladı', missed: 'Planlı tur atlandı', low: 'Batarya azaldı, eve dönüyor' },
   battery: { ok: 'Batarya yeterli', low: 'Batarya azaldı', empty: 'Batarya bitmek üzere' },
 };
 const PLACES = { searching: 'Kayıtlı harita açıldı', found: 'Haritada yerini buldu' };
@@ -91,7 +94,7 @@ function again() {                                          // the same map, to 
 }
 function build() {
   building = true; dirty = false; began = performance.now();
-  mason.postMessage({ job: ++job, map: shownMap, heights: { floor: 0, wall: Scene.TALL, low: Scene.LOW }, deep: !!solid,
+  mason.postMessage({ job: ++job, map: shownMap, heights: { floor: 0, wall: Scene.TALL, low: Scene.LOW, drop: 0 }, deep: !!solid,
     hold: chosen !== null || fencing !== null, places: (replay ? replay.home : home).places });
 }
 function noMap() {
@@ -230,6 +233,9 @@ function paintRoom(w, h, ratio, from) {
   c.stroke();
   c.restore();
   const thick = Math.max(2, Math.min(6, from.k * 0.05));                // walls stand up a little, lit from above
+  c.fillStyle = colour.drop;
+  metres(c, ratio, 0, from);
+  c.fill(areas.drop.path);
   for (const [area, face, side] of [[areas.low, colour.low, '#a07d1c'], [areas.wall, colour.wall, colour.side]]) {
     c.fillStyle = side;
     for (let d = thick; d > 0; d -= 1) { metres(c, ratio, d, from); c.fill(area.path); }
@@ -500,7 +506,7 @@ function changed(what, value) {
 }
 
 function show() {
-  let [title, detail, kind] = HINDRANCES[s.hindrance] || STATES[s.autonomy === 'idle' && s.place === 'searching' ? 'searching' : s.autonomy];
+  let [title, detail, kind] = HINDRANCES[s.hindrance] || STATES[s.autonomy === 'idle' && s.place === 'searching' ? 'searching' : s.waiting ? 'waiting' : s.autonomy];
   if (s.hindrance && s.autonomy === 'driving') detail += ' Hedef duruyor; araç sırası gelince gider.';
   if (s.dropped) detail += ' Son hedef, araca beş dakika sürme izni verilmediği için iptal edildi.';
   set('title', title); set('detail', detail); $('status').className = 'status ' + kind;

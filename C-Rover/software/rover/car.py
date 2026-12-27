@@ -2,10 +2,14 @@
 at any time why the car is not driving. Whatever is unplugged is opened again until it is back.
 
 step() is called about 50 times a second; everything else may be called from other threads."""
+import math
 import threading
 import time
 from collections import deque
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
+from . import house_file
 from .autonomy import Autonomy
 from .battery import Battery
 from .home import Home
@@ -17,6 +21,7 @@ SILENT = 0.5                # the STM32 reports every 0.1 s
 LOOKS_ROUND = 1.5           # seconds it stands at a stop of a tour before it goes on
 PHOTO_TAKES = 15.0          # longest wait for a photo there
 STOPS = 20
+PLAN_WAITS = 600.0          # seconds a planned tour is put off while something is in the way; then it is left out
 GOAL_WAITS = 300.0          # a goal nobody lets the car drive to is dropped: it must not set off for it hours later
 STM32_SAYS = {0: 'release_sticks', 1: 'switch', 2: 'switch', 4: 'phone', 5: 'stopped', 6: 'no_link', 7: 'emergency'}
 
@@ -35,6 +40,10 @@ class Car:
         self.tour = None                        # dict(stops, at, photos, over); see start_tour()
         self._leave_at = self._photo = None
         self.battery = Battery()
+        self.clock = time.time
+        self._looked_at_clock = -1e9
+        self._due, self._begun = {}, {}         # planned tours: until when they may still begin, and on which day they last came up
+        self._went_back = False
         self.stm32 = self.lidar = None
         self.events = deque(maxlen=200)         # (number, wall clock, what, detail)
         self.goal_dropped = False
@@ -56,6 +65,9 @@ class Car:
         self._heard['ranges'] = t
         self.autonomy.on_tof(t, ranges)
 
+    def on_floor(self, t, floor):
+        self.autonomy.on_floor(t, floor)
+
     def on_motors(self, *report):
         self.autonomy.on_motors(*report)
 
@@ -75,6 +87,7 @@ class Car:
             self._watch_goal(t)
             self._tend_tour(t)
             self._note(t)
+            self._by_itself(t)
             self.save()
 
     def save(self, now=False):
@@ -271,6 +284,69 @@ class Car:
         elif t >= self._leave_at or self._photo is not None and self._photo.is_set():
             self._next_stop()
 
+    # ------------------------------------------------------------------- what it does without being asked
+    def _free(self):
+        return self.knows_house() and self.hindrance() is None and self.autonomy.state != 'driving' and (self.tour is None or self.tour['over'])
+
+    def _by_itself(self, t):
+        if t - self._looked_at_clock < 2:
+            return
+        self._looked_at_clock = t
+        if self.battery.told == 'ok':
+            self._went_back = False
+        elif self.home.back_when_low and not self._went_back and self.knows_house() and self.hindrance() is None:
+            self._went_back = True
+            try:
+                if math.dist(self.autonomy.pose[:2], self.home.base) > 0.4:
+                    self.set_goal(*self.home.base)
+                    self.tell('plan', 'low')
+            except ValueError:
+                pass
+        for plan in self.home.plans:
+            now = datetime.fromtimestamp(self.clock(), ZoneInfo(plan['zone']))
+            if now.strftime('%H:%M') == plan['at'] and now.weekday() in plan['days'] and self._begun.get(plan['id']) != now.date() and now.year > 2025:
+                self._begun[plan['id']], self._due[plan['id']] = now.date(), t + PLAN_WAITS
+        for number, until in list(self._due.items()):
+            plan = next((p for p in self.home.plans if p['id'] == number), None)
+            if plan is None:
+                del self._due[number]
+            elif self.battery.told != 'ok' or t > until:
+                del self._due[number]
+                self.tell('plan', 'missed')
+            elif self._free():
+                del self._due[number]
+                self.start_tour(plan['places'], plan['photos'], plan['back'])
+                self.tell('plan', 'begun')
+
+    def plan(self, **asked):
+        with self.lock:
+            self._at_home()
+            self.home.add_plan(**asked)
+
+    # ------------------------------------------------------------------------------- the house as a file
+    def house(self):
+        with self.lock:
+            return house_file.write(self.autonomy.saved or self.autonomy.grid, self.home)
+
+    def take_house(self, data):
+        """A house from a file instead of the one it knows, which is put aside. It then looks for its place in it."""
+        grid, told = house_file.read(data)
+        with self.lock:
+            if self.autonomy.state == 'driving' or abs(self.autonomy._v) > 0.03:
+                raise ValueError('driving')
+            if self.keeper:
+                self.keeper.forget()
+                self.keeper.tend(grid, self.t, now=True)
+            self.home.set_aside()
+            self.home.replace(told)
+            self._start_anew(Autonomy(grid))
+
+    def _start_anew(self, autonomy):
+        old = self.autonomy
+        autonomy.limit, autonomy._motors, autonomy.floor, autonomy.frame = old.limit, old._motors, old.floor, old.frame + 1
+        self.autonomy, self.tour, self.goal_dropped = autonomy, None, False
+        self._zone()
+
     def photograph(self, label='', then=lambda: None):
         def told(good):
             self.tell('photo', 'taken' if good else 'failed')
@@ -285,7 +361,4 @@ class Car:
             if self.keeper:
                 self.keeper.forget()
             self.home.set_aside()
-            limit, motors = self.autonomy.limit, self.autonomy._motors
-            self.autonomy, self.tour = Autonomy(), None
-            self.autonomy.limit, self.autonomy._motors = limit, motors
-            self.goal_dropped = False
+            self._start_anew(Autonomy())

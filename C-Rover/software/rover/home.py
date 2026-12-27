@@ -1,11 +1,14 @@
-"""What the owner has told about the house, in the map's own frame: places with names, where home is, and where the car
-must not go by itself. It belongs to one map and is put aside with it."""
+"""What the owner has told about the house, in the map's own frame: places with names, where home is, where the car must
+not go by itself, and what it should do without being asked: tours at set times, and going home when the battery runs low.
+It belongs to one map and is put aside with it."""
 import json
 import math
 import os
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 MOST = 40                       # places, and as many forbidden areas
+PLANS = 20                      # tours at set times
 LONGEST = 30                    # characters of a name
 SMALLEST, LARGEST = 0.10, 20.0  # metres along each side of a forbidden area
 
@@ -33,12 +36,15 @@ class Home:
 
     def _empty(self):
         self.places, self.zones, self.base, self._last = [], [], [0.0, 0.0], 0       # the map began where the car stood
+        self.plans, self.back_when_low = [], False
 
     def _read(self, data):
         self.places = [dict(id=int(p['id']), name=str(p['name'])[:LONGEST], x=number(p['x']), y=number(p['y'])) for p in data['places']]
         self.zones = [dict(id=int(z['id']), points=self._area(z['points'])) for z in data['zones']]
         self.base = [number(v) for v in data['base'][:2]]
-        self._last = max([0, *(v['id'] for v in self.places + self.zones)])
+        self.back_when_low = data.get('back_when_low') is True
+        self.plans = [dict(self._plan(**{k: p[k] for k in ('at', 'days', 'zone', 'places', 'photos', 'back')}), id=int(p['id'])) for p in data.get('plans', [])]
+        self._last = max([0, *(v['id'] for v in self.places + self.zones + self.plans)])
 
     def _save(self):
         self.version += 1
@@ -56,7 +62,7 @@ class Home:
             print(f'Ev bilgisi kaydedilemedi: {e}', flush=True)
 
     def as_told(self):
-        return dict(places=self.places, zones=self.zones, base=self.base)
+        return dict(places=self.places, zones=self.zones, base=self.base, plans=self.plans, back_when_low=self.back_when_low)
 
     @staticmethod
     def _area(points):
@@ -104,11 +110,42 @@ class Home:
         self.zones.append(dict(id=self._new(self.zones), points=points))
         self._save()
 
-    def remove(self, number_):
-        left = [[v for v in some if v['id'] != number_] for some in (self.places, self.zones)]
-        if len(left[0]) + len(left[1]) == len(self.places) + len(self.zones):
+    def _plan(self, at, days, zone, places, photos=False, back=True):
+        """A tour at `at` ("07:30") on these weekdays (0 is Monday), by the clock of the time zone the owner lives in."""
+        hour, minute = (int(v) for v in str(at).split(':'))
+        if not (0 <= hour < 24 and 0 <= minute < 60 and isinstance(days, list) and days and set(days) <= set(range(7))):
+            raise ValueError('bad time')
+        if not isinstance(places, list) or not 1 <= len(places) <= MOST:
             raise ValueError('no such place')
-        self.places, self.zones = left
+        try:
+            ZoneInfo(str(zone))
+        except Exception:                       # it says so in many ways
+            raise ValueError('bad time') from None
+        return dict(at=f'{hour:02}:{minute:02}', days=sorted(set(days)), zone=str(zone), places=[self.place(n)['id'] for n in places],
+                    photos=photos is True, back=back is True)
+
+    def add_plan(self, **asked):
+        if len(self.plans) >= PLANS:
+            raise ValueError('too many')
+        self.plans.append(dict(self._plan(**asked), id=self._new([])))
+        self._save()
+
+    def go_back_when_low(self, on):
+        self.back_when_low = on is True
+        self._save()
+
+    def replace(self, told):
+        """Everything as in `told`, another Home."""
+        self._empty()
+        self._read(told.as_told())
+        self._save()
+
+    def remove(self, number_):
+        all_ = self.places + self.zones + self.plans
+        if not any(v['id'] == number_ for v in all_):
+            raise ValueError('no such place')
+        self.places, self.zones, self.plans = ([v for v in some if v['id'] != number_] for some in (self.places, self.zones, self.plans))
+        self.plans = [p for p in (dict(p, places=[n for n in p['places'] if n != number_]) for p in self.plans) if p['places']]
         self._save()
 
     def set_aside(self):

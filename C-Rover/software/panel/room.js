@@ -240,7 +240,7 @@ onmessage = async ({ data: { job, map, heights, hold, places, deep } }) => {
     if (deep) { area.solid = triangles(shape, tall); moved.push(area.solid.buffer); }
     return area;
   };
-  const areas = { floor: shaped(fine.cells, 0.45, false, heights.floor), wall: shaped(all, 0.27, true, heights.wall), low: shaped(fine.cells.map(c => +(c === 3)), 0.27, true, heights.low) };
+  const areas = { floor: shaped(fine.cells, 0.45, false, heights.floor), wall: shaped(all, 0.27, true, heights.wall), low: shaped(fine.cells.map(c => +(c === 3)), 0.27, true, heights.low), drop: shaped(fine.cells.map(c => +(c === 4)), 0.4, true, heights.drop) };
   const tints = rooms(fine, long, places || []).map(({ id, mask }) => ({ id, ...shaped(mask, 0.5, false, 0) }));
   const around = deep && closeness(cells, map);
   if (deep) moved.push(around.data.buffer);

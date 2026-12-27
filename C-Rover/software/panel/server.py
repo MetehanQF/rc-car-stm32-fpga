@@ -12,6 +12,7 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from rover.house_file import LARGEST
 from rover.params import MEASURED, MEASURES, sensible
 
 from .report import report
@@ -93,6 +94,11 @@ def make_handler(car, camera, access, name, recorder=None, album=None, bell=None
             elif path == '/camera' and camera:
                 got = camera.picture(int(query) if query.isdigit() else 0)
                 self.reply(200, got[1], 'image/jpeg', X_Number=str(got[0])) if got else self.reply(204)
+            elif path == '/house':
+                try:
+                    self.reply(200, car.house(), 'application/octet-stream', Content_Disposition=f'attachment; filename="ev-{time.strftime("%Y-%m-%d")}.rover"')
+                except ValueError as e:
+                    self.reply(404, {'error': str(e)})
             elif path == '/drives' and recorder:
                 self.reply(200, {'drives': recorder.list()})
             elif path == '/photos' and album:
@@ -152,6 +158,8 @@ def make_handler(car, camera, access, name, recorder=None, album=None, bell=None
         def do_POST(self):
             size = self.headers.get('Content-Length', '')
             size = int(size) if size.isdigit() else 0
+            if self.path == '/house':
+                return self.take_house(size)
             body = self.rfile.read(size) if size <= 1000 else b''
             if size > 1000:
                 self.close_connection = True
@@ -179,6 +187,17 @@ def make_handler(car, camera, access, name, recorder=None, album=None, bell=None
                 self.obey(asked)
                 self.reply(200, {'ok': True})
             except (ValueError, KeyError, TypeError) as e:
+                self.reply(400, {'error': str(e)})
+
+        def take_house(self, size):
+            """The file itself, under a type of our own: another site's page cannot send that either without being asked first."""
+            if self.unencrypted() or not self.allowed() or self.headers.get('Content-Type') != 'application/x-rover-house' or not 0 < size <= LARGEST:
+                self.close_connection = True                                    # whatever it is, it is not read
+                return self.reply(401 if not self.allowed() else 400, {'error': 'not a house'})
+            try:
+                car.take_house(self.rfile.read(size))
+                self.reply(200, {'ok': True})
+            except ValueError as e:
                 self.reply(400, {'error': str(e)})
 
         def log_in(self, asked):
@@ -209,6 +228,11 @@ def make_handler(car, camera, access, name, recorder=None, album=None, bell=None
                 car.set_base()
             elif what == 'zone':
                 car.add_zone(asked['points'])
+            elif what == 'plan':
+                car.plan(at=asked['at'], days=asked['days'], zone=asked['zone'], places=asked['places'], photos=asked.get('photos'), back=asked.get('back'))
+            elif what == 'back when low':
+                with car.lock:
+                    car.home.go_back_when_low(asked['on'])
             elif what == 'remove':
                 car.remove(asked['id'])
             elif what == 'photo':

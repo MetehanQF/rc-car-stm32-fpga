@@ -39,6 +39,7 @@ class Body:
         self.n += 1
         self.t = self.n * DT
         before = self.vehicle.pose
+        self.world.move(self.t, DT, before)
         self.vehicle.step(self.t, DT, self.world)
         pose = self.vehicle.pose
         self.driven += np.hypot(*(pose - before)[:2])
@@ -47,6 +48,8 @@ class Body:
         self.gyro, self.ranges = self.sensors.gyro(self.vehicle.yaw_rate), self.sensors.tof(pose, self.world)
         if self.board:
             self.board.sense(self.gyro, self.ranges)
+            if self.world.holes:                    # only then are the floor sensors fitted
+                self.board.floor = self.sensors.floor(pose, self.world)
         if self.n % 5 == 0:
             self.waiting.append((self.n + (USB_LATENCY if self.board else SCAN_LATENCY),
                                  self.sensors.lidar(self.t, self.times[-7:], self.trail[-7:], self.world)))

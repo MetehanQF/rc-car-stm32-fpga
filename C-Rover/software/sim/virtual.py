@@ -17,6 +17,7 @@ from rover.params import HALF_L
 from rover.store import Keeper
 
 from .eye import picture
+from .life import move_in
 from .simulation import DT, Body
 from .stm32 import GYRO
 from .survey import survey
@@ -55,7 +56,8 @@ class Wire:
 
 
 class VirtualCar:
-    def __init__(self, folder, seed, attendant=False, house=False):
+    def __init__(self, folder, seed, attendant=False, house=False, people=0):
+        self.people = people
         self.attendant, self.idle_since = attendant, None
         self.lock = threading.Lock()
         self.folder = Path(folder)
@@ -71,6 +73,8 @@ class VirtualCar:
     def new_room(self, seed, house=False):
         world, start, goal = random_house(seed) if house else random_room(seed)
         self.places = goal if house else [goal]
+        if self.people:
+            move_in(world, start, np.random.default_rng(), self.people)
         with self.lock:
             self.seed, self.body = seed, Body(world, start, seed, stm32=True)
             self.switch_on_at = 1.5             # sticks let go for a moment, then somebody flicks the autonomy switch

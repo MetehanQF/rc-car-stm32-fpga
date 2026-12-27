@@ -1,9 +1,12 @@
-"""Rooms: line segments, each tall (the LiDAR sees it) or low (only the ToF sensors and the bumper do)."""
+"""Rooms: line segments, each tall (the LiDAR sees it) or low (only the ToF sensors and the bumper do). Some are glass or a
+mirror, and things may move about (sim/life.py)."""
 import numpy as np
 from scipy.ndimage import distance_transform_edt, label
 
 
 LOW = 0.12                       # metres, unless said otherwise
+WALL, GLASS, MIRROR = 0, 1, 2
+FACING = np.cos(np.radians(12))  # glass sends light back only when it is met this squarely; the rest goes through
 
 
 def box(cx, cy, w, h, angle=0.0):
@@ -12,27 +15,66 @@ def box(cx, cy, w, h, angle=0.0):
     return p @ np.array([[c, s], [-s, c]]) + (cx, cy)
 
 
+def inside(polygon, pts):
+    """Which points lie in a convex polygon."""
+    e, rel = np.roll(polygon, -1, 0) - polygon, np.asarray(pts, float)[:, None] - polygon
+    side = e[:, 0] * rel[..., 1] - e[:, 1] * rel[..., 0]
+    return (side > 0).all(1) | (side < 0).all(1)
+
+
+def away_from(polygon, pts):
+    """Distance of each point to a convex polygon, 0 in it."""
+    sides = [np.hypot(*(pts - a - np.clip(((pts - a) @ d) / (d @ d), 0, 1)[:, None] * d).T) for a, d in zip(polygon, np.roll(polygon, -1, 0) - polygon)]
+    return np.where(inside(polygon, pts), 0, np.min(sides, 0))
+
+
 class World:
     def __init__(self, width, height):
         self.width, self.height = width, height
-        self.shapes, self.heights = [], []                 # (polygon, is_low); metres
+        self.shapes, self.heights, self.stuff = [], [], []  # (polygon, is_low); metres; what it is made of
+        self.movers = []                                   # see sim/life.py
+        self.holes = []                                    # polygons without a floor: stairs down
         self.add(np.array([(0, 0), (width, 0), (width, height), (0, height)], float))
 
-    def add(self, polygon, low=False, height=LOW):
+    def add(self, polygon, low=False, height=LOW, stuff=WALL):
         """`height` matters only for low things: the ToF sensors look over the lowest ones from close by."""
         self.shapes.append((np.asarray(polygon, float), low))
         self.heights.append(height if low else np.inf)
-        a = np.concatenate([p for p, _ in self.shapes])
-        b = np.concatenate([np.roll(p, -1, 0) for p, _ in self.shapes])
-        self.a, self.d = a, b - a
-        self.low = np.concatenate([np.full(len(p), l) for p, l in self.shapes])
-        self._tall = (self.a[~self.low], self.d[~self.low])
-        self.top = np.concatenate([np.full(len(p), h) for (p, _), h in zip(self.shapes, self.heights)])
+        self.stuff.append(stuff)
+        self._build()
+
+    def _build(self, still=True):
+        """The segments of everything; those of what does not move are kept."""
+        def lines(shapes, heights, kinds):
+            a = np.concatenate([p for p, _ in shapes])
+            each = [len(p) for p, _ in shapes]
+            return (a, np.concatenate([np.concatenate([p[1:], p[:1]]) for p, _ in shapes]) - a, np.repeat([bool(l) for _, l in shapes], each),
+                    np.repeat(np.array(heights, float), each), np.repeat(kinds, each))
+        if still:
+            self._still = lines(self.shapes, self.heights, self.stuff)
+            self.walks = np.zeros(len(self._still[0]), bool)
+        parts = self._still
+        moving = [part for m in self.movers for part in m.parts()]        # (polygon, is_low, height)
+        if moving:
+            more = lines([(p, low) for p, low, _ in moving], [h for _, _, h in moving], [WALL] * len(moving))
+            parts = [np.concatenate(two) for two in zip(parts, more)]
+            self.walks = np.concatenate([np.zeros(len(self._still[0]), bool), *(np.full(len(p), m.speed > 0) for m in self.movers for p, _, _ in m.parts())])
+        self.a, self.d, self.low, self.top, self.of = parts
+        self.long = np.hypot(*self.d.T)
+        self.tricky = bool((self.of != WALL).any())
+
+    def move(self, t, dt, car):
+        """Lets everything that lives here go on for `dt`; it sees the car (its pose) and keeps out of its way."""
+        for m in self.movers:
+            m.step(t, dt, car)
+        if self.movers:
+            self._build(still=False)
 
     def cast(self, origins, angles, low=False, under=None):
         """Distance along each ray to the nearest segment; low=True also sees low obstacles. `under`: for each ray the
         height of its lowest edge at the start and how fast that changes; what stays below it is not seen."""
-        a, d = (self.a, self.d) if low else self._tall
+        use = slice(None) if low else ~self.low
+        a, d, of = self.a[use], self.d[use], self.of[use]
         ux, uy = np.cos(angles)[:, None], np.sin(angles)[:, None]
         ox, oy = a[:, 0] - origins[:, :1], a[:, 1] - origins[:, 1:]
         den = ux * d[:, 1] - uy * d[:, 0]
@@ -42,14 +84,34 @@ class World:
         r = np.where((r >= 0) & (s >= -1e-9) & (s <= 1 + 1e-9), r, np.inf)
         if under is not None:
             with np.errstate(invalid='ignore'):
-                r = np.where(self.top > under[0][:, None] + np.where(np.isfinite(r), r, 0) * under[1], r, np.inf)
+                r = np.where(self.top[use] > under[0][:, None] + np.where(np.isfinite(r), r, 0) * under[1], r, np.inf)
             # looking over the near side of a low thing does not mean seeing its far side through it (box() goes round
             # anticlockwise); its top would be seen too flat to count on
-            r = np.where((den >= 0) & self.low, np.inf, r)
-        return r.min(1)
+            r = np.where((den >= 0) & self.low[use], np.inf, r)
+        if not self.tricky:
+            return r.min(1)
+        r = np.where((of == GLASS) & (np.abs(den) < FACING * self.long[use]), np.inf, r)
+        hit = r.argmin(1)
+        far = r[np.arange(len(r)), hit]
+        back = np.nonzero((of[hit] == MIRROR) & np.isfinite(far))[0]
+        if len(back):                                                      # a mirror shows the room once more, behind itself
+            way = np.concatenate([ux, uy], 1)[back]
+            along = d[hit[back]] / np.hypot(*d[hit[back]].T)[:, None]
+            turned = 2 * (way * along).sum(1)[:, None] * along - way
+            start = origins[back] + (far[back] - 1e-4)[:, None] * way
+            plain, self.tricky = self.tricky, False                        # not mirrored a second time
+            far[back] += self.cast(start, np.arctan2(turned[:, 1], turned[:, 0]), low, None)
+            self.tricky = plain
+        return far
 
-    def hits_box(self, pose, half_l, half_w):
-        """Does any segment cut the vehicle's rectangle? (Liang-Barsky, exact)"""
+    def over_hole(self, pts):
+        out = np.zeros(len(pts), bool)
+        for hole in self.holes:
+            out |= inside(hole, pts)
+        return out
+
+    def hits_box(self, pose, half_l, half_w, but_walkers=False):
+        """Does any segment cut the vehicle's rectangle? (Liang-Barsky, exact) With `but_walkers`, not counting legs on the move."""
         c, s = np.cos(pose[2]), np.sin(pose[2])
         p = self.a - pose[:2]
         ax, ay = c * p[:, 0] + s * p[:, 1], -s * p[:, 0] + c * p[:, 1]
@@ -61,14 +123,16 @@ class World:
             u, v = (-half - start) / safe, (half - start) / safe
             t0 = np.maximum(t0, np.where(flat, np.where(np.abs(start) < half, 0, 2), np.minimum(u, v)))
             t1 = np.minimum(t1, np.where(flat, 1, np.maximum(u, v)))
-        return bool((t0 < t1).any())
+        cut = t0 < t1
+        return bool((cut & ~self.walks if but_walkers else cut).any())
 
     def clearance_map(self, res=0.05):
         """True distance to the nearest obstacle on a grid over the room (0 inside obstacles)."""
         x, y = np.meshgrid(np.arange(res / 2, self.width, res), np.arange(res / 2, self.height, res))
         pts = np.stack([x, y], -1).reshape(-1, 2)
         best = np.full(len(pts), np.inf)
-        for a, d in zip(self.a, self.d):
+        still = sum(len(p) for p, _ in self.shapes)                        # not what moves about
+        for a, d in zip(self.a[:still], self.d[:still]):
             t = np.clip(((pts - a) @ d) / (d @ d), 0, 1)
             best = np.minimum(best, np.hypot(*(pts - a - t[:, None] * d).T))
         for poly, _ in self.shapes[1:]:
@@ -76,6 +140,8 @@ class World:
             rel = pts[:, None] - poly
             side = e[:, 0] * rel[..., 1] - e[:, 1] * rel[..., 0]
             best[(side > 0).all(1) | (side < 0).all(1)] = 0
+        for hole in self.holes:
+            best = np.minimum(best, away_from(hole, pts))
         return best.reshape(x.shape)
 
 
@@ -174,8 +240,9 @@ def drop_in_the_way(world, pose, goal, route, low, rng, height=LOW):
         cell = lambda p: zones[int(p[1] / 0.05), int(p[0] / 0.05)]
         if cell(pose) and cell(pose) == cell(goal):
             return True
-        shapes = list(zip(world.shapes, world.heights))[1:-1]
+        shapes, movers, holes = list(zip(world.shapes, world.heights, world.stuff))[1:-1], world.movers, world.holes
         World.__init__(world, world.width, world.height)
-        for (polygon, was_low), was_high in shapes:
-            world.add(polygon, was_low, was_high)
+        world.movers, world.holes = movers, holes
+        for (polygon, was_low), was_high, was_of in shapes:
+            world.add(polygon, was_low, was_high, was_of)
     return False
