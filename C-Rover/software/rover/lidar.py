@@ -11,6 +11,7 @@ import time
 import numpy as np
 
 from .interface import LidarScan
+from .params import LIDAR_YAW
 from .serialport import SerialPort
 
 BAUD = 460800
@@ -162,7 +163,7 @@ class Rplidar:
         ranges[(ranges < NEAREST) | (ranges > FARTHEST)] = np.nan       # 0 stands for no answer
         self.revolutions += 1
         self._deadline = t + SILENCE
-        self.on_scan(LidarScan(t, -np.radians(angles), ranges, (np.arange(n) - n) * (t - began) / n))
+        self.on_scan(LidarScan(t, LIDAR_YAW - np.radians(angles), ranges, (np.arange(n) - n) * (t - began) / n))
 
 
 def main():

@@ -11,16 +11,21 @@ from pathlib import Path
 
 import numpy as np
 
+from rover.geometry import compose, inverse
+from rover.home import Home
 from rover.params import HALF_L
+from rover.store import Keeper
 
 from .eye import picture
 from .simulation import DT, Body
 from .stm32 import GYRO
-from .world import box, random_room
+from .survey import survey
+from .world import box, random_house, random_room
 
 PAGE = Path(__file__).with_name('remote.html')
 PICTURES = 0.1
 MANUAL = 1                              # state of the STM32
+ROOMS = ('Salon', 'Mutfak', 'Yatak odası', 'Çalışma odası', 'Çocuk odası', 'Banyo')
 
 
 class Wire:
@@ -50,21 +55,22 @@ class Wire:
 
 
 class VirtualCar:
-    def __init__(self, folder, seed, attendant=False):
+    def __init__(self, folder, seed, attendant=False, house=False):
         self.attendant, self.idle_since = attendant, None
         self.lock = threading.Lock()
         self.folder = Path(folder)
         self.stm32, self.lidar = Wire(self.folder / 'stm32'), Wire(self.folder / 'lidar')
         self.slow = 0.0
-        self.new_room(seed)
+        self.new_room(seed, house)
         self.pictures = socket.socket(socket.AF_UNIX)
         self.pictures.bind(str(self.folder / 'camera'))
         self.pictures.listen()
         threading.Thread(target=self._show, daemon=True).start()
         threading.Thread(target=self._live, daemon=True).start()
 
-    def new_room(self, seed):
-        world, start, self.goal = random_room(seed)
+    def new_room(self, seed, house=False):
+        world, start, goal = random_house(seed) if house else random_room(seed)
+        self.places = goal if house else [goal]
         with self.lock:
             self.seed, self.body = seed, Body(world, start, seed, stm32=True)
             self.switch_on_at = 1.5             # sticks let go for a moment, then somebody flicks the autonomy switch
@@ -159,6 +165,19 @@ class VirtualCar:
                         broken=sorted(board.broken), lidar_fault=b.laser.fault, cable=not board.pi_to_board, late=round(self.slow, 3),
                         room=[b.world.width, b.world.height],
                         shapes=[dict(low=bool(low), points=np.round(p, 2).tolist()) for p, low in b.world.shapes])
+
+
+def furnish(world, start, places, folder):
+    """The map of the flat and the names of its rooms, as if the car had been shown round. Not when it already has a map,
+    or the owner has put one aside."""
+    folder = Path(folder)
+    if any(folder.glob('map.npz*')):
+        return
+    keeper, home = Keeper(folder / 'map.npz'), Home(folder / 'home.json')
+    keeper.tend(survey(world, start, np.random.default_rng(1)), 0.0, now=True)
+    for name, spot in zip((*ROOMS[:len(places) - 1], 'Koridor'), places):
+        x, y, _ = compose(inverse(start), (*spot, 0.0))
+        home.add_place(name, x, y)
 
 
 def serve(car, port):

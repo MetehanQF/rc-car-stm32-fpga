@@ -24,6 +24,9 @@ python3 virtual.py
 Araçta çalışacak program (`drive.py`) burada **olduğu gibi** çalışır. Karşısında gerçek seri portlar gibi davranan sanal
 bir araç vardır: STM32'nin gerçek programı, LiDAR'ın kendi protokolünü konuşan sahtesi, sahte sensörler ve kamera.
 
+Tek oda yerine bütün bir daire için `python3 virtual.py --house 3`: haritası ve oda adları hazır gelir, araç açılınca
+yerini bulur. `--data KLASÖR` haritayı, sürüş kayıtlarını ve fotoğrafları kapanınca da saklar.
+
 Yalnız otonomiyi izlemek için eski sade ekran da duruyor: `python3 run.py`, sonra <http://127.0.0.1:8090>.
 
 Gerekenler: `numpy`, `scipy`; sanal araç için ayrıca `gcc` ve `Pillow`. STM32'nin programı `../firmware/stm32`'den
@@ -52,6 +55,29 @@ Panel yalnız Pi'nin kendisini dinler (`127.0.0.1:8091`). Dışarıdan Cloudflar
 - İnternetten çubukla sürüş yoktur. Gecikme ve kopma yüzünden güvenli değil; elle sürüş kumandada ve telefon sayfasında.
 - Kamera yalnız biri bakarken çalışır.
 - Beş yanlış paroladan sonra o adres bir dakika bekler. Oturum yedi gün ya da program yeniden başlayana kadar sürer.
+
+### Panelde ne nerede
+
+- **Harita:** Dokununca hedef, sürükleyince gezme, iki parmakla ya da tekerlekle yakınlaştırma. Sağ alttaki düğmeler
+  yakınlaştırır, aracı ortada tutar ve bütün haritayı gösterir. Adı olan odaların zemini ayrı renktedir. Duvarlar göze
+  düzgün görünsün diye yumuşatılır; rota hesabı ham haritayı kullanır.
+- **Sürüş:** Kamera ("Büyüt" haritayla yerini değiştirir), gideceği yol görüntünün üstünde, ön sensörler, hız ve ad
+  verilmiş yerler. Kamera eğimi yanlış girilmişse çizilen yol zemine oturmaz.
+- **Ev:** Eve dön, yerlere ad verme, tur (sırayla birkaç yer, istenirse her birinde fotoğraf), yasak bölgeler, fotoğraflar.
+- **Kayıtlar:** Son 100 sürüş haritada yeniden oynatılır. Bu sırada üstteki durum ve DUR canlı kalır.
+- **Araç:** Sürüş öncesi denetim, bildirimler, ölçüler, haritayı silme.
+
+**Yasak bölge** yalnız otonomiyi bağlar; kumandayla sürerken etkisi yoktur. Merdiven gibi tehlikeli bir yer için tek
+başına güvenme, önünü kapat: konum birkaç santimetre, araç taşınınca birkaç saniye yanılabilir. Bir bölgenin içine
+taşınan araç en kısa yoldan dışarı çıkar.
+
+**Bildirim** tarayıcının kendi servisinden geçer (Google, Mozilla, Apple). O servise yalnız "haber var" gider; ne olduğunu
+telefon doğrudan araçtan sorar. Araçta internet yoksa gelmez.
+
+**Ölçüler** `~/.config/rover/measures.json` dosyasına yazılır ve program yeniden başlar (araç dururken). Batarya yüzdesi
+voltajdan tahmindir, motorlar çekerken düşer.
+
+Kayıtlar `~/.local/share/rover` altındadır: `map.npz`, `home.json` (yerler ve bölgeler), `drives/`, `photos/` (en yeni 200).
 
 ## Klasörler
 
@@ -90,14 +116,15 @@ Kabloyla ilk deneme adımları [`firmware/stm32`](../firmware/stm32/README.md) i
 ## Evin haritası
 
 - **Kaydedilir:** 20 saniyede bir ve program kapanırken `~/.local/share/rover/map.npz` dosyasına (bir daire yaklaşık
-  60 kB). Elektrik yazarken kesilirse bir önceki kayıt (`map.npz.before`) kalır. `--map ""` kaydetmeyi kapatır.
+  60 kB). Elektrik yazarken kesilirse bir önceki kayıt (`map.npz.before`) kalır. `--data ""` kaydetmeyi kapatır.
 - **Açılışta:** Araç kayıtlı haritayı yükler ve gördüğünü evin her yeriyle, her yönde karşılaştırır; bu birkaç saniye
   sürer, araç o sırada kımıldamak zorunda değildir. Bulana kadar panelde "Yerini arıyor" yazar. İki yer birbirine
   benziyorsa seçmez; kumandayla biraz gezdirmek yeter. O arada geçici bir haritayla yine sürülebilir.
 - **Kayıt korunur:** Araç yerini bulmadan ve bulduktan sonra bir metre gidip doğrulamadan dosyanın üstüne yazmaz. Başka
   bir evde açılırsa eski harita durur.
 - **Elle taşınırsa:** Dururken gördüğü haritaya uymuyorsa çizmeyi bırakır ve yerini yeniden arar.
-- **"Haritayı sil"** dosyayı silmez, `map.npz.old` adıyla kenara koyar ve yeni bir haritaya başlar.
+- **"Haritayı sil"** dosyayı silmez, `map.npz.old` adıyla kenara koyar ve yeni bir haritaya başlar. Yerler ve yasak
+  bölgeler o haritaya ait olduğu için `home.json.old` olur.
 
 `python3 house.py` bunu 13–17 metrelik, 4–6 odalı dairelerde dener: önce bütün odaları gezer, sonra çıkardığı haritayla
 rastgele yerlerde yeniden açılır ve elle başka yere taşınır.
@@ -130,7 +157,7 @@ rota hesabı bu Pi 5'te bir kerede 80 ms tutar; STM32 300 ms susunca durduğu i�
 python3 test.py
 ```
 
-Panel gerçek bir tarayıcıda da sınanır (`browser.py flat` ve `browser.py 3d`; `node` ve `playwright-core` gerekir).
+Panel gerçek bir tarayıcıda da sınanır (`browser.py flat`, `browser.py house` ve `browser.py 3d`; `node` ve `playwright-core` gerekir).
 Haritadaki araç gerçeğin yaklaşık yarım saniye gerisinden gelir: raporlar saniyede beş kez ve internetten düzensiz
 ulaşır, aralarındaki yol çizilerek hareket akıcı tutulur. DUR ve durum yazısı beklemez. Zeminde dönen turkuaz ışık LiDAR'ı
 anlatır, gerçeğinden yavaştır.

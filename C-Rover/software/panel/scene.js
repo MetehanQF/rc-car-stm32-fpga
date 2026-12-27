@@ -104,7 +104,7 @@ const Scene = (() => {
       result = vec4(pow(c, vec3(0.4545)) + grain / 160.0, a);
     }`.replace(/\binner\(/g, 'dot(');
 
-  let canvas, gl, at = {}, car = null, room = null, loose, way, camera = null, ratio = 1, near = null, corners = [0, 0, 1, 1];
+  let canvas, gl, at = {}, car = null, room = null, loose, way, camera = null, ratio = 1, near = null, corners = [0, 0, 1, 1], tinted = [];
   let quality = 1, slow = 16, drawn = 0;
   const look = { yaw: 0, pitch: 0.62, away: 0, heading: null };       // yaw: from straight behind the car
 
@@ -183,20 +183,21 @@ const Scene = (() => {
   }
 
   /* `areas` from room.js: floor, wall and low, each as triangles. */
-  function setRoom(areas, colour, closeness) {
-    if (room) for (const r of Object.values(room)) { gl.deleteVertexArray(r.vao); gl.deleteBuffer(r.buffer); }
-    room = null;
+  function setRoom(areas, colour, closeness, tints = []) {
+    for (const r of [...Object.values(room || {}), ...tinted]) { gl.deleteVertexArray(r.vao); gl.deleteBuffer(r.buffer); }
+    room = null; tinted = [];
     if (!areas) return;
     shade(closeness);
     room = {};
-    for (const [name, { solid, tall }] of Object.entries(areas)) {
+    for (const [name, { solid, tall, tint }] of [...Object.entries(areas), ...tints.map(t => ['tint', t])]) {
       const vao = gl.createVertexArray(), buffer = gl.createBuffer();
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.bufferData(gl.ARRAY_BUFFER, solid, gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
       gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
-      room[name] = { vao, buffer, count: solid.length / 6, tall, colour: rgb(colour[name]) };
+      const one = { vao, buffer, count: solid.length / 6, tall, colour: rgb(tint || colour[name]) };
+      if (tint) tinted.push(one); else room[name] = one;
     }
   }
 
@@ -227,6 +228,14 @@ const Scene = (() => {
     if (d[2] > -0.05) return null;                            // the sky, or too near to it to mean a place
     const t = -camera.eye[2] / d[2];
     return [camera.eye[0] + t * d[0], camera.eye[1] + t * d[1]];
+  }
+
+  /* And the other way round: where in the picture a place is, null when behind the eye. */
+  function project(p) {
+    if (!camera) return null;
+    const to = minus(p, camera.eye), deep = inner(to, camera.f);
+    if (deep < 0.2) return null;
+    return [camera.w / 2 * (1 + inner(to, camera.r) / deep / camera.wide), camera.h / 2 * (1 - inner(to, camera.u) / deep / LENS), deep];
   }
 
   function paint(vao, count, { kind = 0, colour, alpha = 1, model = ONE, mode = gl.TRIANGLES, tall = 0, elements = false, first = 0 }) {
@@ -312,7 +321,7 @@ const Scene = (() => {
     if (room || what.stage) {
       gl.enable(gl.STENCIL_TEST);
       gl.stencilFunc(gl.ALWAYS, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
-      if (room) paint(room.floor.vao, room.floor.count, { kind: 2, colour: room.floor.colour });
+      if (room) for (const f of [room.floor, ...tinted]) paint(f.vao, f.count, { kind: 2, colour: f.colour });
       gl.enable(gl.BLEND);
       gl.stencilFunc(gl.EQUAL, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);        // no spot gets dark twice
       gl.uniform1f(at.shadow, 1);
@@ -323,6 +332,10 @@ const Scene = (() => {
     }
     gl.enable(gl.BLEND);
     const accent = rgb(colour.accent);
+    for (const z of what.zones || []) {
+      paintLoose([0, 1, 2, 0, 2, 3].flatMap(i => [...z[i], 0]), { colour: rgb(colour.bad), alpha: 0.2 });
+      paintLoose(z.flatMap((p, i) => [...p, 0, ...z[(i + 1) % 4], 0]), { colour: rgb(colour.bad), alpha: 0.9, mode: gl.LINES });
+    }
     for (const s of what.sights) paintLoose(ring(s.at, 0, s.far, s.look - 0.17, s.look + 0.17), { kind: 6, colour: rgb(s.colour), alpha: 0.5 });
     for (const [r, alpha] of what.rings || []) paintLoose(ring([x, y], r, r + 0.006), { colour: accent, alpha });
     gl.uniform1f(at.widest, 9 * ratio);
@@ -377,5 +390,5 @@ const Scene = (() => {
   function zoom(by) { look.away = Math.max(0.8, Math.min(12, look.away * by)); }
   function stand(yaw, pitch, away) { Object.assign(look, { yaw, pitch, away, heading: 0 }); }
   function reset() { look.yaw = 0; look.pitch = 0.62; look.away = 0; }
-  return { TALL, LOW, start, setRoom, pace, follow, draw, pick, turn, zoom, reset, stand, AXLE };
+  return { TALL, LOW, start, setRoom, pace, follow, draw, pick, project, turn, zoom, reset, stand, AXLE };
 })();

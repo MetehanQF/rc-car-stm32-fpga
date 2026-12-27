@@ -22,7 +22,8 @@ LAYERS = dict(log=(np.float32, 0), low=(np.float32, 0),
               bumped=(bool, False),                     # where the car ran into something nobody had seen
               count=(np.float32, 0),                    # hits averaged into each cell's centroid
               cx=(np.float32, 0), cy=(np.float32, 0),
-              checked=(bool, False))                    # floor the ToF sensors have looked at
+              checked=(bool, False),                    # floor the ToF sensors have looked at
+              forbidden=(bool, False))                  # where the owner does not want it to go (home.py)
 
 
 class GridMap:
@@ -33,6 +34,7 @@ class GridMap:
         for name, (kind, empty) in LAYERS.items():
             setattr(self, name, np.full((rows, cols), empty, kind))
         self._bumps = []                                   # (t, points)
+        self.zones = ()
         self.version = 0
         self._wall_dist = None
 
@@ -70,6 +72,7 @@ class GridMap:
                 setattr(self, name, np.pad(getattr(self, name), ((up, down), (left, right)), constant_values=empty))
             self.r0, self.c0 = self.r0 - up, self.c0 - left
             self._wall_dist = None
+            self.forbid(self.zones)
 
     def near(self, x, y, most=4.0):
         """Is this place on what is known, or not far off?"""
@@ -78,6 +81,25 @@ class GridMap:
             return False
         (x0, y0), (x1, y1) = self.centre(rows[0] + self.r0, cols[0] + self.c0), self.centre(rows[-1] + self.r0, cols[-1] + self.c0)
         return bool(x0 - most < x < x1 + most and y0 - most < y < y1 + most)
+
+    def forbid(self, zones):
+        """`zones`: convex areas, each a list of corners. Every cell they touch is one the car keeps off."""
+        self.zones = zones
+        self.forbidden[:] = False
+        for corners in zones:
+            p = np.asarray(corners, float)
+            (top, bottom), (left, right) = self.at(np.stack([p.min(0) - RES, p.max(0) + RES]))
+            rows, cols = np.mgrid[top:bottom + 1, left:right + 1]
+            spots = self.centre(rows + self.r0, cols + self.c0)
+            side = np.roll(p, -1, 0) - p
+            turned = np.sign(side[0, 0] * side[1, 1] - side[0, 1] * side[1, 0])
+            to = spots[:, :, None] - p
+            off = turned * (side[:, 0] * to[..., 1] - side[:, 1] * to[..., 0]) / np.hypot(*side.T)
+            self.forbidden[rows, cols] |= (off > -RES / 2).all(-1)
+
+    def forbids(self, x, y):
+        spot = np.array([x, y])
+        return bool(self.forbidden[self.at(spot)] and self.holds(spot))
 
     def was_checked(self, pts):
         """Has a ToF sensor looked at the floor there?"""

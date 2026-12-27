@@ -30,13 +30,20 @@ const STATES = {
   lost: ['Yerini arıyor', 'LiDAR’ın gördüğü haritaya uymuyor. Biraz bekle ya da kumandayla gezdir.', 'wait'],
   searching: ['Yerini arıyor', 'Evin kayıtlı haritasında nerede olduğuna bakıyor. Bulamazsa kumandayla biraz gezdir.', 'wait'],
 };
-const PARTS = { stm32: 'STM32', lidar: 'LiDAR', gyro: 'Jiroskop', ranges: 'Mesafe sensörleri' };
-const CAMERA = { off: ['kapalı', ''], starting: ['açılıyor', 'wait'], on: ['çalışıyor', 'ok'], missing: ['görüntü yok', 'bad'], none: ['takılı değil', ''] };
-const PROBLEMS = { calibrating: 'Araç hazırlanıyor, birkaç saniye sonra dene.', lost: 'Araç yerini arıyor. Bulunca yeniden dene.', 'outside the map': 'Orası haritanın dışında.' };
+const PROBLEMS = {
+  calibrating: 'Araç hazırlanıyor, birkaç saniye sonra dene.', lost: 'Araç yerini arıyor. Bulunca yeniden dene.', 'outside the map': 'Orası haritanın dışında.',
+  forbidden: 'Orası yasak bölgenin içinde.', 'name taken': 'Bu adda bir yer zaten var.', 'bad name': 'Ad 1–30 karakter olmalı.', 'bad area': 'Bölgenin her kenarı en az 10 cm olmalı.',
+  'too many': 'Daha fazlası eklenemiyor.', driving: 'Araç dururken dene.', 'bad number': 'Ölçülerden biri olamayacak kadar büyük ya da küçük.', 'no such place': 'Bu yer artık yok.',
+};
+const OTHERS = {
+  tour: { done: 'Tur bitti', missed: 'Tur bitti, bazı yerlere ulaşılamadı' }, photo: { taken: 'Fotoğraf çekildi', failed: 'Fotoğraf çekilemedi' },
+  battery: { ok: 'Batarya yeterli', low: 'Batarya azaldı', empty: 'Batarya bitmek üzere' },
+};
 const PLACES = { searching: 'Kayıtlı harita açıldı', found: 'Haritada yerini buldu' };
-const BATTERY_LOW = 10.2, BATTERY_FULL = 12.6, BATTERY_EMPTY = 9.6;          // three cells
+const TINTS = ['#41506a', '#54493a', '#3b5347', '#54435a', '#5a4342', '#35535a', '#4d5238', '#4a4668'];       // floors of named rooms
 
 let s = null, shape = null, chosen = null, heard = 0, noteTimer = 0;
+let home = { places: [], zones: [], base: [0, 0] }, replay = null, fencing = null;       // replay: a recorded drive on the map instead of now; more.js
 
 async function send(command) {
   try {
@@ -58,11 +65,11 @@ function note(text, ms = 4000) {
 /* ---- the map: the car's own frame in metres, x (where it looked at the start) up, y to the left ----
    On the screen it is turned by `tilt`, so that the room's walls stand straight. */
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-let tilt = 0, bounds = null, areas = null, pose = null, eye = null, trail = [], stale = true, asked = 0;
+let tilt = 0, quarter = 0, tints = [], bounds = null, areas = null, pose = null, eye = null, trail = [], stale = true, asked = 0;
 let solid = null, wheels = [0, 0];                          // solid: whether the room is shown in 3D; null where that cannot be
 const layer = document.createElement('canvas'), body = new Image();
 body.src = '/files/top.webp';                               // the car's drawing from above, nose up
-body.onload = () => wake();
+body.onload = () => { if (s && shape) drawFront(s); wake(); };
 
 const turn = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
 const ease = (from, to, share) => from + (to - from) * share;
@@ -70,19 +77,56 @@ const shorter = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 /* The room's shape is worked out beside the page (room.js), once a second at most. */
 const mason = new Worker('/room.js');
+let shownMap = null, job = 0, building = false, resting = 0, dirty = false, began = 0;
 function readMap(m) {
-  mason.postMessage({ map: m, heights: { floor: 0, wall: Scene.TALL, low: Scene.LOW }, hold: chosen !== null });
+  if (!m) return noMap();
+  shownMap = m;
+  if (building || resting) dirty = true; else build();      // one at a time; the newest is next
+}
+function again() {                                          // the same map, to be looked at in another way
+  if (!shownMap) return;
+  if (building) { dirty = true; return; }
+  clearTimeout(resting); resting = 0;
+  build();
+}
+function build() {
+  building = true; dirty = false; began = performance.now();
+  mason.postMessage({ job: ++job, map: shownMap, heights: { floor: 0, wall: Scene.TALL, low: Scene.LOW }, deep: !!solid,
+    hold: chosen !== null || fencing !== null, places: (replay ? replay.home : home).places });
+}
+function noMap() {
+  clearTimeout(resting);
+  resting = 0; shownMap = null; dirty = false; building = true;
+  mason.postMessage({ job: ++job, map: null });
 }
 mason.onmessage = ({ data }) => {
-  if (!data) { areas = bounds = null; tilt = 0; trail = []; } else {
-    if (tilt !== data.tilt) eye = null;
-    ({ tilt, bounds, areas } = data);
-    for (const a of Object.values(areas)) Object.defineProperty(a, 'path', { configurable: true, get() { return path(a); } });
+  if (data.job !== job) return;                             // meant for a map that is gone
+  building = false;
+  if (!data.areas) { data = null; if (shownMap) build(); }
+  else resting = setTimeout(() => { resting = 0; if (dirty && shownMap) build(); }, Math.min(5000, 3 * (performance.now() - began)));      // a slow phone gets a rest
+  if (!data) { areas = bounds = null; tints = []; tilt = quarter = 0; trail = []; } else {
+    const was = tilt;
+    quarter = lying(data.bounds);
+    tilt = data.tilt + quarter * Math.PI / 2;
+    if (tilt !== was) eye = null;
+    const [u0, u1, v0, v1] = data.bounds;
+    bounds = quarter ? [v0, v1, -u1, -u0] : data.bounds;
+    ({ areas, tints } = data);
+    const known = (replay ? replay.home : home).places;
+    tints.forEach(t => { t.tint = TINTS[Math.max(0, known.findIndex(p => p.id === t.id)) % TINTS.length]; });
+    for (const a of [...Object.values(areas), ...tints]) Object.defineProperty(a, 'path', { configurable: true, get() { return path(a); } });
   }
   stale = true;
-  if (solid !== null) Scene.setRoom(areas, colour, data && data.around);
+  if (solid !== null && (!data || data.around)) Scene.setRoom(areas, colour, data && data.around, tints);
   wake();
 };
+/* A long flat fills an upright phone only when it is turned; once turned, it does not turn back for a little. */
+function lying([u0, u1, v0, v1]) {
+  if (chosen || fencing || cam.mode !== 'all') return quarter;
+  const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, up = u1 - u0, across = v1 - v0;
+  const stands = Math.min(w / across, h / up), lies = Math.min(w / up, h / across);
+  return lies > stands * (quarter ? 0.87 : 1.15) ? 1 : 0;
+}
 /* The same shape for the flat map; made only when that is looked at. */
 function path(a) {
   const made = new Path2D(), p = a.corners;
@@ -97,15 +141,43 @@ function path(a) {
   return made;
 }
 
-/* Where the whole map and everything on it fits: k pixels a metre, `left` and `top` where the origin falls. */
+/* How the map from above is looked at: all of it, the car in the middle, or wherever a finger moved it. `u` and `v` are the
+   middle of the picture in the turned frame, `k` pixels a metre. */
+const cam = { mode: 'all', k: 60, u: 0, v: 0 };
+/* Where everything falls: k pixels a metre, `left` and `top` where the origin is. */
 function view() {
-  const w = canvas.clientWidth, h = canvas.clientHeight, pad = Math.min(48, w * 0.07);
-  const points = [s.pose, s.goal, chosen].filter(Boolean).map(p => turn(p, -tilt));
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (cam.mode !== 'all') {
+    if (cam.mode === 'car') [cam.u, cam.v] = turn(pose || s.pose, -tilt);
+    return { k: cam.k, left: w / 2 + cam.k * cam.v, top: h / 2 + cam.k * cam.u };
+  }
+  const pad = Math.min(48, w * 0.07), points = [(seen || s).pose, seen && seen.goal, chosen].filter(Boolean).map(p => turn(p, -tilt));
   let u0 = Math.min(...points.map(p => p[0])) - 0.6, u1 = Math.max(...points.map(p => p[0])) + 0.6;
   let v0 = Math.min(...points.map(p => p[1])) - 0.6, v1 = Math.max(...points.map(p => p[1])) + 0.6;
   if (bounds) { u0 = Math.min(u0, bounds[0]); u1 = Math.max(u1, bounds[1]); v0 = Math.min(v0, bounds[2]); v1 = Math.max(v1, bounds[3]); }
-  const k = Math.min((w - 2 * pad) / (v1 - v0), (h - 2 * pad) / (u1 - u0), 190);
-  return { k, left: w / 2 + k * (v0 + v1) / 2, top: h / 2 + k * (u0 + u1) / 2 };
+  const beside = w > 600 ? 50 : 0;                          // the buttons at the right edge
+  const k = Math.min((w - 2 * pad - beside) / (v1 - v0), (h - 2 * pad) / (u1 - u0), 190);
+  return { k, left: (w - beside) / 2 + k * (v0 + v1) / 2, top: h / 2 + k * (u0 + u1) / 2 };
+}
+/* From `all` or the car to wherever it is now, so that a finger can go on from there. */
+function letGo(mode = 'free') {
+  const w = canvas.clientWidth, h = canvas.clientHeight, now = eye || view();
+  Object.assign(cam, { mode, k: now.k, u: (now.top - h / 2) / now.k, v: (now.left - w / 2) / now.k });
+}
+/* Nearer or farther, with the point (x, y) of the picture staying where it is. */
+function magnify(by, x = canvas.clientWidth / 2, y = canvas.clientHeight / 2) {
+  if (cam.mode === 'all') letGo();
+  const w = canvas.clientWidth, h = canvas.clientHeight, k = Math.max(12, Math.min(400, cam.k * by));
+  if (cam.mode === 'free') {
+    cam.u += (h / 2 - y) * (1 / cam.k - 1 / k);
+    cam.v += (w / 2 - x) * (1 / cam.k - 1 / k);
+  }
+  cam.k = k;
+}
+function lookFrom(mode) {
+  if (mode === 'car') { letGo('car'); cam.k = Math.max(cam.k, 95); } else cam.mode = mode;
+  $('follow').setAttribute('aria-pressed', cam.mode === 'car');
+  wake();
 }
 
 function pairs(flat, each) { for (let i = 0; i < flat.length; i += 2) each(flat[i] / 100, flat[i + 1] / 100, i); }
@@ -118,37 +190,50 @@ function sized(c, w, h) {
 }
 
 /* From here on `c` takes metres of the car's frame; `down` shifts everything that many pixels. */
-function metres(c, ratio, down = 0) {
+function metres(c, ratio, down = 0, from = eye) {
   c.setTransform(ratio, 0, 0, ratio, 0, 0);
-  c.transform(0, -eye.k, -eye.k, 0, eye.left, eye.top + down);
+  c.transform(0, -from.k, -from.k, 0, from.left, from.top + down);
   c.rotate(-tilt);
 }
 
-/* The room itself changes once a second at most, so it is kept as a picture. */
-function drawRoom(w, h) {
-  const ratio = sized(layer, w, h), c = layer.getContext('2d');
-  if (!stale) return;
+/* The room itself changes once a second at most, so it is kept as a picture, larger than the screen: while a finger moves the
+   map, that picture is moved, and drawn anew only when its edge or a much larger size would show. */
+const RIM = 0.25;
+let kept = null;                                            // how the picture was looked at
+function drawRoom(w, h, ratio) {
+  const W = Math.round(w * (1 + 2 * RIM)), H = Math.round(h * (1 + 2 * RIM));
+  sized(layer, W, H);
+  const size = kept && eye.k / kept.k, x = kept && eye.left - kept.left * size, y = kept && eye.top - kept.top * size;
+  const fits = kept && !stale && size > 0.8 && size < 1.25 && x < 1 && y < 1 && x + W * size > w - 1 && y + H * size > h - 1;
+  if (!fits || !gliding && Math.abs(size - 1) > 1e-6) paintRoom(W, H, ratio, { k: eye.k, left: eye.left + w * RIM, top: eye.top + h * RIM });
+  const now = eye.k / kept.k;
+  ctx.drawImage(layer, eye.left - kept.left * now, eye.top - kept.top * now, W * now, H * now);
+}
+function paintRoom(w, h, ratio, from) {
+  const c = layer.getContext('2d');
+  kept = from;
   stale = false;
   c.setTransform(ratio, 0, 0, ratio, 0, 0);
   c.clearRect(0, 0, w, h);
   if (!areas) return;
-  metres(c, ratio);
+  metres(c, ratio, 0, from);
   c.fillStyle = colour.floor;
   c.fill(areas.floor.path);
   c.save();
   c.clip(areas.floor.path);
+  for (const t of tints) { c.fillStyle = t.tint; c.fill(t.path); }
   c.setTransform(ratio, 0, 0, ratio, 0, 0);
-  c.strokeStyle = colour.grid; c.lineWidth = 1;
+  c.strokeStyle = colour.grid; c.lineWidth = 1; c.globalAlpha = 0.7;
   c.beginPath();
-  for (let x = eye.left % eye.k; x < w; x += eye.k) { c.moveTo(x, 0); c.lineTo(x, h); }
-  for (let y = eye.top % eye.k; y < h; y += eye.k) { c.moveTo(0, y); c.lineTo(w, y); }
+  for (let x = from.left % from.k; x < w; x += from.k) { c.moveTo(x, 0); c.lineTo(x, h); }
+  for (let y = from.top % from.k; y < h; y += from.k) { c.moveTo(0, y); c.lineTo(w, y); }
   c.stroke();
   c.restore();
-  const thick = Math.max(2, Math.min(6, eye.k * 0.05));                 // walls stand up a little, lit from above
+  const thick = Math.max(2, Math.min(6, from.k * 0.05));                // walls stand up a little, lit from above
   for (const [area, face, side] of [[areas.low, colour.low, '#a07d1c'], [areas.wall, colour.wall, colour.side]]) {
     c.fillStyle = side;
-    for (let d = thick; d > 0; d -= 1) { metres(c, ratio, d); c.fill(area.path); }
-    metres(c, ratio);
+    for (let d = thick; d > 0; d -= 1) { metres(c, ratio, d, from); c.fill(area.path); }
+    metres(c, ratio, 0, from);
     c.fillStyle = face;
     c.fill(area.path);
   }
@@ -159,10 +244,10 @@ function draw() {
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, w, h);
   if (!seen || !shape || !eye) return;
-  drawRoom(w, h);
-  ctx.drawImage(layer, 0, 0, w, h);
+  drawRoom(w, h, ratio);
   metres(ctx, ratio);
   const px = 1 / eye.k;
+  drawZones(px);
   ctx.lineJoin = ctx.lineCap = 'round';
   if (trail.length > 1) {                                   // where it has been since this page was opened
     ctx.strokeStyle = colour.wall; ctx.globalAlpha = 0.35; ctx.lineWidth = 2 * px; ctx.setLineDash([0.1 * px, 6 * px]);
@@ -188,20 +273,64 @@ function draw() {
   carBody(ctx, 2 * px);
   ctx.restore();
   scale(ratio);
+  putLabels(p => { const [u, v] = turn(p, -tilt); return [eye.left - eye.k * v, eye.top - eye.k * u]; });
+}
+
+function drawZones(px) {
+  const all = (replay ? replay.home : home).zones.map(z => z.points);
+  for (const p of fencing && fencing.points ? [...all, fencing.points] : all) {
+    const area = new Path2D();
+    p.forEach(q => area.lineTo(...q));
+    area.closePath();
+    ctx.save();
+    ctx.fillStyle = ctx.strokeStyle = colour.bad;
+    ctx.globalAlpha = 0.16; ctx.fill(area);
+    ctx.globalAlpha = 0.9; ctx.lineWidth = 2 * px; ctx.setLineDash([7 * px, 5 * px]); ctx.stroke(area);
+    ctx.restore();
+  }
+}
+
+/* Names of places over the map, both kinds of it; one that would cover another becomes a dot. */
+let pills = [], pillsOf = null;
+function putLabels(where) {
+  const h = replay ? replay.home : home;
+  if (pillsOf !== h) {
+    pillsOf = h;
+    pills = [...h.places.map(p => [p.name, p.x, p.y, 'place']), ['Ev', ...h.base, 'base']].map(([name, x, y, kind]) => {
+      const e = document.createElement('span');
+      e.className = kind; e.textContent = name;
+      return { e, x, y, wide: 0, shown: null };
+    });
+    $('labels').replaceChildren(...pills.map(p => p.e));
+    pills.forEach(p => { p.wide = p.e.offsetWidth; });
+  }
+  const w = $('labels').clientWidth, taken = [];
+  for (const p of pills) {
+    const under = Math.hypot(p.x - pose[0], p.y - pose[1]) < 0.3;          // the car stands there: it must be seen
+    const at = (replay ? replay.home : s.house) && !under && where([p.x, p.y]);
+    if (!at || at[0] < -80 || at[0] > w + 80) { if (p.shown !== 'no') { p.e.hidden = true; p.shown = 'no'; } continue; }
+    const covers = taken.some(([x, y, wide]) => Math.abs(x - at[0]) < (wide + p.wide) / 2 + 2 && Math.abs(y - at[1]) < 24);
+    if (!covers) taken.push([...at, p.wide]);
+    const kind = covers ? 'dot' : 'name';
+    if (p.shown !== kind) { p.e.hidden = false; p.e.classList.toggle('dot', covers); p.shown = kind; }
+    p.e.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px) translate(-50%, -50%)`;
+  }
 }
 
 /* The planned way with its corners rounded; worked out once for each report. */
 let rounded = [], roundedOf = null;
 function route() {
-  if (roundedOf === seen.path) return rounded;
-  roundedOf = seen.path;
+  if (roundedOf !== seen.path) { roundedOf = seen.path; rounded = softened(seen.path); }
+  return rounded;
+}
+function softened(path) {
   let p = [];
-  pairs(seen.path, (x, y) => p.push([x, y]));
-  if (p.length < 2) return rounded = [];
+  pairs(path, (x, y) => p.push([x, y]));
+  if (p.length < 2) return [];
   for (let round = 0; round < 2; round++) {
     p = p.flatMap((q, i) => i === 0 || i === p.length - 1 ? [q] : [-1, 1].map(by => [0, 1].map(k => ease(q[k], p[i + by][k], 0.25))));
   }
-  return rounded = p;
+  return p;
 }
 /* How far along the way the car is: what lies behind is no way to go. */
 function driven(p) {
@@ -218,14 +347,15 @@ function driven(p) {
 function drawSolid() {
   const c = Math.cos(pose[2]), n = Math.sin(pose[2]);
   Scene.draw({
-    time: still.matches ? 0 : performance.now(), sweep: still.matches || s.autonomy !== 'driving' ? 0 : 0.55,
-    pose, tilt, wheels, colour, trail, scan: seen.scan, path: route(), driven: driven(route()), chosen, goal: seen.autonomy === 'driving' ? seen.goal : null,
+    time: still.matches ? 0 : performance.now(), sweep: still.matches || seen.autonomy !== 'driving' ? 0 : 0.55,
+    zones: (replay ? replay.home : home).zones.map(z => z.points), pose, tilt, wheels, colour, trail, scan: seen.scan, path: route(), driven: driven(route()), chosen, goal: seen.autonomy === 'driving' ? seen.goal : null,
     sights: shape.sensors.flatMap((sensor, i) => {
       const r = seen.ranges[i];
       return !sensor.fitted || r === null ? [] : [{ at: [pose[0] + c * sensor.x - n * sensor.y, pose[1] + n * sensor.x + c * sensor.y],
         look: pose[2] + sensor.look * Math.PI / 180, far: r < 0 ? REACH : Math.min(r, REACH), colour: { close: colour.bad, near: colour.wait }[tone(r)] || colour.ok }];
     }),
   });
+  putLabels(p => Scene.project([...p, 0.02]));
 }
 
 function target([x, y], px, going) {
@@ -249,7 +379,7 @@ function tone(r) { return r === null ? 'dead' : r < 0 ? 'none' : r < 0.2 ? 'clos
 
 const REACH = 0.6;                                          // metres of each sensor's sight that are drawn
 /* In the car's own frame: what each front sensor sees. */
-function sight(c, strength, whole, report = s) {
+function sight(c, strength, whole, report) {
   shape.sensors.forEach((sensor, i) => {
     const r = report.ranges[i], look = sensor.look * Math.PI / 180;
     const slice = far => { c.beginPath(); c.moveTo(sensor.x, sensor.y); c.arc(sensor.x, sensor.y, far, look - 0.17, look + 0.17); c.fill(); };
@@ -275,14 +405,14 @@ function carBody(c, shadow) {
 }
 
 /* The same car, large, in the panel; the distances are written at the end of each sensor's sight. */
-function drawFront() {
+function drawFront(s) {
   const c = $('front'), w = c.clientWidth, h = c.clientHeight, ratio = sized(c, w, h), g = c.getContext('2d');
   if (!shape || !w) return;
   const k = Math.min(196, (h - 14) / 0.94), x = w / 2, y = h - 0.5 * shape.length * k - 8;
   g.setTransform(ratio, 0, 0, ratio, 0, 0);
   g.clearRect(0, 0, w, h);
   g.transform(0, -k, -k, 0, x, y);
-  sight(g, 0.75, true);
+  sight(g, 0.75, true, s);
   carBody(g, 0.01);
   [...$('ranges').children].forEach((e, i) => {
     const sensor = shape.sensors[4 - i], a = sensor.look * Math.PI / 180, far = REACH * 0.78;
@@ -304,7 +434,7 @@ function arrived(report) {
   if (reports.length > 12) reports.shift();
 }
 
-function placeAt(t) {
+function placeAt(t, reports) {
   let i = reports.length - 1;
   while (i > 0 && reports[i].t > t) i--;
   seen = reports[i];
@@ -321,13 +451,15 @@ function placeAt(t) {
   });
 }
 
+let gliding = false, held = false;                          // is the picture on its way, and does a finger hold it?
 function wake() { if (!asked) { last = performance.now(); asked = requestAnimationFrame(frame); } }
 function frame() {
   asked = 0;
   if (!reports.length || !shape) return;
   const now = performance.now(), passed = now - last, t = now / 1000 - clock - late, was = pose;
   last = now;
-  if (still.matches) { seen = reports.at(-1); pose = [...seen.pose]; } else pose = placeAt(t);
+  if (replay) { pose = placeAt(replay.move(passed), replay.near()); showDash(seen); }
+  else if (still.matches) { seen = reports.at(-1); pose = [...seen.pose]; } else pose = placeAt(t, reports);
   if (!was || Math.hypot(pose[0] - was[0], pose[1] - was[1]) > 0.4) trail = [];
   else {
     const on = (pose[0] - was[0]) * Math.cos(pose[2]) + (pose[1] - was[1]) * Math.sin(pose[2]), round = shorter(pose[2] - was[2]) * shape.track / 2;
@@ -336,19 +468,18 @@ function frame() {
   const end = trail.at(-1);
   if (!end || Math.hypot(pose[0] - end[0], pose[1] - end[1]) > 0.05) { trail.push([pose[0], pose[1]]); if (trail.length > 1500) trail.shift(); }
   const newest = reports.at(-1), first = reports[0];
-  let moving = !still.matches && (s.autonomy === 'driving' || t < newest.t && (Math.hypot(newest.pose[0] - first.pose[0], newest.pose[1] - first.pose[1]) > 0.004 || Math.abs(shorter(newest.pose[2] - first.pose[2])) > 0.004));
+  let moving = replay ? replay.playing : !still.matches && (s.autonomy === 'driving' || t < newest.t && (Math.hypot(newest.pose[0] - first.pose[0], newest.pose[1] - first.pose[1]) > 0.004 || Math.abs(shorter(newest.pose[2] - first.pose[2])) > 0.004));
   if (covered) return;                                       // nobody sees it
   if (solid) {
     moving = Scene.follow(pose, still.matches ? 1 : 1 - Math.exp(-Math.min(passed, 100) / 700)) || moving;
     if (moving) Scene.pace(passed);
     drawSolid();
   } else {
-    const goal = view(), share = still.matches ? 1 : 1 - Math.exp(-Math.max(passed, 8) / 250);
-    if (!eye) { eye = goal; stale = true; }
-    else if (Math.abs(goal.k - eye.k) + Math.abs(goal.left - eye.left) + Math.abs(goal.top - eye.top) > 0.5) {
-      eye = { k: ease(eye.k, goal.k, share), left: ease(eye.left, goal.left, share), top: ease(eye.top, goal.top, share) };
-      moving = stale = true;
-    }
+    const goal = view(), share = still.matches || held ? 1 : 1 - Math.exp(-Math.max(passed, 8) / (cam.mode === 'car' ? 120 : 200));
+    const off = eye && Math.abs(goal.k - eye.k) + Math.abs(goal.left - eye.left) + Math.abs(goal.top - eye.top);
+    gliding = !!eye && off > 0.5 && (share < 1 || held);
+    if (!eye || !gliding || share === 1) eye = goal;
+    else { eye = { k: ease(eye.k, goal.k, share), left: ease(eye.left, goal.left, share), top: ease(eye.top, goal.top, share) }; moving = true; }
     draw();
   }
   if (moving && !document.hidden) asked = requestAnimationFrame(frame);
@@ -375,10 +506,16 @@ function show() {
   set('title', title); set('detail', detail); $('status').className = 'status ' + kind;
   $('power').hidden = !s.battery;
   if (s.battery) {
-    set('battery', `${number(s.battery, 1)} V`);
-    $('power').className = 'power' + (s.battery < BATTERY_LOW ? ' low' : '');
-    $('charge').style.width = Math.max(8, Math.min(100, 100 * (s.battery - BATTERY_EMPTY) / (BATTERY_FULL - BATTERY_EMPTY))) + '%';
+    set('battery', '%' + s.charge); set('volts', number(s.battery, 1) + ' V');
+    $('power').className = 'power' + (s.low === 'ok' ? '' : ' low');
+    $('charge').style.width = Math.max(8, s.charge) + '%';
   }
+  if (!replay) showDash(s);
+  more();
+}
+
+/* The car with its sensors and speed, as it is or as it was in the drive being replayed. */
+function showDash(s) {
   set('speed', number(Math.abs(s.speed), 2));
   $('fast').style.width = Math.min(100, 100 * Math.abs(s.speed) / shape.fastest) + '%';
   set('limit', s.working.stm32 ? number(s.limit, 2) + ' m/s' : '–');
@@ -389,36 +526,26 @@ function show() {
   const ranges = s.ranges.map((r, i) => {
     const e = document.createElement('span');
     const fitted = !shape || shape.sensors[i].fitted;
-    e.className = (fitted ? tone(r) : 'none') + (fitted && r !== null && (r < 0 || r > 0.54) ? ' over' : '');
-    e.textContent = !fitted ? 'yok' : r === null ? 'bozuk' : r < 0 ? 'boş' : number(r, 2);
+    e.className = (fitted ? tone(r) : 'none') + (fitted && r !== null && r > 0.54 ? ' over' : '');
+    e.textContent = !fitted ? 'yok' : r === null ? 'bozuk' : r < 0 || r > REACH ? '' : number(r, 2);
     return e;
   }).reverse();
-  if (changed('ranges', s.ranges)) $('ranges').replaceChildren(...ranges);
-  drawFront();
-
-  const parts = Object.entries(PARTS).map(([k, name]) => [name, s.working[k] ? ['çalışıyor', 'ok'] : ['cevap yok', 'bad']]);
-  parts.push(['Kamera', CAMERA[s.camera]]);
-  if (changed('parts', parts)) $('parts').replaceChildren(...parts.map(([name, [text, className]]) => {
-    const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
-    dt.textContent = name; dd.textContent = text; row.className = className;
-    row.append(dt, dd);
-    return row;
-  }));
+  if (changed('ranges', s.ranges)) { $('ranges').replaceChildren(...ranges); drawFront(s); }
 }
 
 function log(events) {
   for (const [, when, what, value] of events) {
-    const text = what === 'place' ? PLACES[value] : what === 'autonomy' ? STATES[value][0] : value ? HINDRANCES[value][0] : 'Araç kendi sürebilir';
+    const text = what in OTHERS ? OTHERS[what][value] : what === 'place' ? PLACES[value] : what === 'autonomy' ? STATES[value][0] : value ? HINDRANCES[value][0] : 'Araç kendi sürebilir';
     const row = document.createElement('li'), time = document.createElement('time'), span = document.createElement('span');
     time.textContent = new Date(when * 1000).toLocaleTimeString('tr-TR'); span.textContent = text;
     row.append(time, span);
     $('events').prepend(row);
   }
-  while ($('events').children.length > 40) $('events').lastChild.remove();
+  while ($('events').children.length > 60) $('events').lastChild.remove();
 }
 
 /* ---- connection ---- */
-let source = null, frameOf = 0;
+let source = null, frameOf = 0, liveMap = null;
 function connect() {
   if (source) source.close();
   source = new EventSource('/events');
@@ -431,8 +558,10 @@ function connect() {
     heard = Date.now();
     $('offline').hidden = true;
     if (s.shape) { shape = s.shape; set('name', s.name); }
-    if (s.frame !== frameOf) { frameOf = s.frame; mason.postMessage({ map: null }); reports = [s]; trail = []; pose = eye = null; choose(null); }
-    if ('map' in s) readMap(s.map);
+    if (s.home) home = s.home;
+    if (s.frame !== frameOf) { frameOf = s.frame; reports = [s]; choose(null); if (!replay) { noMap(); trail = []; pose = eye = null; } }
+    if ('map' in s) liveMap = s.map;
+    if (!replay && ('map' in s || s.home && liveMap)) readMap(liveMap);
     log(s.events);
     show();
     wake();
@@ -465,6 +594,7 @@ async function film() {
         address = next;
         $('picture').hidden = false; $('noPicture').hidden = true;
         if (!watching) camera();
+        drawAhead();
         continue;
       }
       last = 0;
@@ -476,23 +606,32 @@ async function film() {
 function camera() {
   $('watch').textContent = watching ? 'Kamerayı kapat' : 'Kamerayı aç';
   if (!watching) { $('picture').hidden = true; $('noPicture').hidden = false; }
+  $('shoot').disabled = !s || s.camera === 'none';
   $('noPicture').textContent = !watching ? 'Kamera kapalı' : s && s.camera === 'none' ? 'Kamera takılı değil' : s && s.camera === 'missing' ? 'Kameradan görüntü gelmiyor' : 'Kamera açılıyor';
 }
 setInterval(camera, 500);
 $('watch').addEventListener('click', () => { watching = !watching; localStorage.setItem('camera', watching ? 'on' : 'off'); camera(); });
 
 /* ---- commands ---- */
-function choose(point) {
+function choose(point, name = null) {
+  if (point && (replay || fencing)) return;
   chosen = point;
-  $('confirm').hidden = !point;
+  $('confirm').hidden = !point; $('naming').hidden = true;
+  $('where').hidden = !name; $('where').textContent = name || '';
+  $('go').textContent = name ? 'Git' : 'Buraya git';
+  $('nameIt').hidden = !!name || !s || !s.house;
   $('hint').hidden = true;
+  if (point) $('summary').hidden = true;
   wake();
 }
-canvas.addEventListener('click', e => {
-  if (!eye) return;
-  const r = canvas.getBoundingClientRect();
-  choose(turn([(eye.top - (e.clientY - r.top)) / eye.k, (eye.left - (e.clientX - r.left)) / eye.k], tilt));
-});
+/* A touch on the map means the named place there, if there is one. */
+function touched(point, near) {
+  const all = !s.house ? [] : [...home.places.map(p => [[p.x, p.y], p.name]), [home.base, 'Ev']];
+  let best = near, hit = null;
+  for (const [at, name] of all) { const d = Math.hypot(at[0] - point[0], at[1] - point[1]); if (d < best) { best = d; hit = [at, name]; } }
+  if (hit) choose(...hit); else choose(point);
+}
+const onMap = (x, y) => turn([(eye.top - y) / eye.k, (eye.left - x) / eye.k], tilt);
 
 /* ---- looking around in 3D: drag to turn, pinch or wheel to come nearer, touch to choose ---- */
 const world = $('world'), fingers = new Map();
@@ -500,9 +639,10 @@ let travelled = 0, spread = 0;
 function look3d(on) {
   solid = on;
   localStorage.setItem('view', on ? '3d' : 'flat');
-  world.hidden = !on; canvas.hidden = on;
+  world.hidden = !on; canvas.hidden = on; $('follow').hidden = on;
   $('solid').setAttribute('aria-pressed', on); $('flat').setAttribute('aria-pressed', !on);
   eye = null;
+  if (on && shownMap) again();
   if (s) wake();
 }
 if (Scene.start(world, () => wake(), localStorage.getItem('view') === '3d')) {
@@ -513,32 +653,60 @@ if (Scene.start(world, () => wake(), localStorage.getItem('view') === '3d')) {
   world.addEventListener('webglcontextlost', () => { look3d(false); $('views').hidden = true; solid = null; });
 }
 const apart = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
-world.addEventListener('pointerdown', e => {
-  if (e.button) return;
-  world.setPointerCapture(e.pointerId);
-  if (!fingers.size) travelled = 0;
-  fingers.set(e.pointerId, [e.clientX, e.clientY]);
-  if (fingers.size === 2) { spread = apart(); travelled = 99; }
-});
-world.addEventListener('pointermove', e => {
-  const was = fingers.get(e.pointerId);
-  if (!was) return;
-  fingers.set(e.pointerId, [e.clientX, e.clientY]);
-  if (fingers.size === 2) { const now = apart(); Scene.zoom(spread / Math.max(now, 1)); spread = now; }
-  else {
+const between = () => { const all = [...fingers.values()], r = canvas.getBoundingClientRect(); return [0, 1].map(i => all.reduce((n, p) => n + p[i], 0) / all.length - [r.left, r.top][i]); };
+for (const [part, deep] of [[canvas, false], [world, true]]) {
+  part.addEventListener('pointerdown', e => {
+    if (e.button || !deep && !eye) return;
+    part.setPointerCapture(e.pointerId);
+    if (!fingers.size) travelled = 0;
+    fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (fingers.size === 2) { spread = apart(); travelled = 99; }
+    if (!deep && fencing) { const r = part.getBoundingClientRect(); fencing.from = [e.clientX - r.left, e.clientY - r.top]; }
+  });
+  part.addEventListener('pointermove', e => {
+    const was = fingers.get(e.pointerId);
+    if (!was) return;
+    const before = deep ? null : between();
+    fingers.set(e.pointerId, [e.clientX, e.clientY]);
     travelled += Math.hypot(e.clientX - was[0], e.clientY - was[1]);
-    if (travelled < 6) return;
-    Scene.turn((was[0] - e.clientX) * 0.007, (e.clientY - was[1]) * 0.005);
-  }
-  wake();
-});
-for (const kind of ['pointerup', 'pointercancel']) world.addEventListener(kind, e => {
-  if (!fingers.delete(e.pointerId) || kind === 'pointercancel' || travelled >= 6 || !s) return;
-  const r = world.getBoundingClientRect(), point = Scene.pick(e.clientX - r.left, e.clientY - r.top);
-  if (point) choose(point.map((v, i) => Math.max(s.pose[i] - 15, Math.min(s.pose[i] + 15, v))));
-});
-world.addEventListener('wheel', e => { e.preventDefault(); Scene.zoom(Math.exp(e.deltaY * 0.0012)); wake(); }, { passive: false });
-
+    if (!deep && fencing) {
+      const r = part.getBoundingClientRect(), [x0, y0] = fencing.from, x = e.clientX - r.left, y = e.clientY - r.top;
+      if (travelled > 6) drawFence([[x0, y0], [x, y0], [x, y], [x0, y]].map(p => onMap(...p)));
+    } else if (deep) {
+      if (fingers.size === 2) { const now = apart(); Scene.zoom(spread / Math.max(now, 1)); spread = now; }
+      else if (travelled < 6) return;
+      else Scene.turn((was[0] - e.clientX) * 0.007, (e.clientY - was[1]) * 0.005);
+    } else {
+      if (travelled < 6) return;
+      const now = between();
+      if (cam.mode !== 'free') { letGo(); lookFrom('free'); }
+      cam.u += (now[1] - before[1]) / cam.k; cam.v += (now[0] - before[0]) / cam.k;
+      if (fingers.size === 2) { const wide = apart(); magnify(wide / Math.max(spread, 1), ...now); spread = wide; }
+      held = true;
+    }
+    wake();
+  });
+  for (const kind of ['pointerup', 'pointercancel']) part.addEventListener(kind, e => {
+    if (!fingers.delete(e.pointerId)) return;
+    held = false;
+    wake();
+    if (kind === 'pointercancel' || travelled >= 6 || !s || fencing) return;
+    const r = part.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (!deep) return touched(onMap(x, y), 20 / eye.k);
+    const point = Scene.pick(x, y);
+    if (point) touched(point.map((v, i) => Math.max(s.pose[i] - 25, Math.min(s.pose[i] + 25, v))), 0.35);
+  });
+  part.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (deep) Scene.zoom(Math.exp(e.deltaY * 0.0012));
+    else if (eye) { const r = part.getBoundingClientRect(); magnify(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }
+    wake();
+  }, { passive: false });
+}
+$('nearer').addEventListener('click', () => { if (solid) Scene.zoom(1 / 1.4); else if (eye) magnify(1.5); wake(); });
+$('farther').addEventListener('click', () => { if (solid) Scene.zoom(1.4); else if (eye) magnify(1 / 1.5); wake(); });
+$('follow').addEventListener('click', () => { if (eye || !solid) lookFrom(cam.mode === 'car' ? 'all' : 'car'); });
+$('whole').addEventListener('click', () => { if (solid) { Scene.reset(); wake(); } else lookFrom('all'); });
 
 /* ---- the details on a phone: a sheet pulled up from below the map ---- */
 const sheet = $('sheet'), upright = matchMedia('(max-width: 820px) and (orientation: portrait)');
@@ -548,7 +716,8 @@ function unfold(open) {
   sheet.style.removeProperty('--pull');
   $('grip').setAttribute('aria-expanded', open);
   if (!open) sheet.scrollTop = 0;
-  covered = open && upright.matches;
+  covered = open && upright.matches && !document.querySelector('.panel.swapped');
+  if (!open && upright.matches) turnTo('drive');
   if (!covered) wake();
 }
 for (const part of [$('grip'), document.querySelector('.dash')]) {
@@ -593,7 +762,4 @@ $('logout').addEventListener('click', async () => {
   try { await fetch('/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } finally { location.reload(); }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
-addEventListener('resize', () => { eye = null; if (s) { drawFront(); wake(); } });
-noteTimer = setTimeout(() => { $('hint').hidden = true; }, 8000);
-connect();
-film();
+addEventListener('resize', () => { eye = null; if (s) { drawFront(replay ? seen : s); drawAhead(); wake(); } });

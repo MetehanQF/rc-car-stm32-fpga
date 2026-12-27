@@ -49,7 +49,8 @@ class Autonomy:
         self.match_quality = 1.0
         self.speed_scale = 0.9                  # true speed / commanded speed, learned while driving
         self.bias = 0.0
-        self.last_scan_pts = np.zeros((0, 2))
+        self.last_scan_pts = np.zeros((0, 2))   # in the car's frame, and where the car was
+        self.last_scan_at = np.zeros(3)
         self.tof = (np.inf,) * len(TOF)
         self._bias_samples = []
         self._t = self._started = None
@@ -79,6 +80,7 @@ class Autonomy:
         self._bump_at = None                    # (t, where) it ran into something and began to back away
         self._bumps = 0
         self.felt = 0                           # contacts noticed since the start
+        self.zones = ()                         # where it must not go, on the map of the house
 
     # ------------------------------------------------------------------ goals
     def set_goal(self, x, y):
@@ -90,6 +92,13 @@ class Autonomy:
         self._next_plan, self._bumps = 0.0, 0
         if self.state != 'calibrating':
             self.state = 'driving'
+
+    def forbid(self, zones):
+        """Counts at once, or from when it knows where on the saved map it is."""
+        self.zones = zones
+        if self.saved is None:
+            self.grid.forbid(zones)
+            self._next_plan = 0.0
 
     def cancel(self):
         self.goal = self.plan = None
@@ -178,7 +187,7 @@ class Autonomy:
             self.pose = now
             if self.match_quality > 0.5:
                 self._feel(scan.t)
-        self._travel = 0.0
+        self._travel, self.last_scan_at = 0.0, pose
 
         moved = self._mapped_at is None or np.hypot(*(pose[:2] - self._mapped_at[:2])) > 0.04 \
             or abs(wrap(pose[2] - self._mapped_at[2])) > 0.05
@@ -248,7 +257,9 @@ class Autonomy:
             grid.make_room(self.goal + np.array([[-1.0, -1.0], [1.0, 1.0]]))
         self._history = deque(((t, compose(shift, p)) for t, p in self._history), maxlen=60)
         self.frame += grid is not self.grid
+        self.last_scan_at = compose(shift, self.last_scan_at)
         self.pose, self.grid = pose, grid
+        grid.forbid(self.zones)
         self._surface = matcher.Surface(grid.surface_points(pose, 9.0))
         self.plan = self._mapped_at = self._still = self._area = self._recover_until = self._bump_at = None
         self._retreat_from, self._next_plan, self._bad, self.match_quality = None, 0.0, 0, 1.0

@@ -1,8 +1,9 @@
 """The control panel in a real browser, with the virtual car behind it.
 
-    NODE_PATH=/path/to/node_modules CHROME=/path/to/chrome python3 browser.py flat|3d [folder for screenshots]
+    NODE_PATH=/path/to/node_modules CHROME=/path/to/chrome python3 browser.py flat|house|3d [folder for screenshots]
 
-`flat` is the whole panel with the map from above, `3d` the view into the room. Needs node and playwright-core. browser.js does the clicking."""
+`flat` is the panel in one room with the map from above, `house` what it does in a flat (places, tours, recorded
+drives, measures), `3d` the view into the room. Needs node and playwright-core. browser.js does the clicking."""
 import os
 import subprocess
 import sys
@@ -15,12 +16,13 @@ from panel.access import set_password
 PASSWORD = 'deneme parolası'
 
 if __name__ == '__main__':
-    if sys.argv[1:2] not in (['flat'], ['3d']):
+    if sys.argv[1:2] not in (['flat'], ['house'], ['3d']):
         sys.exit(__doc__)
     with tempfile.TemporaryDirectory() as folder:
         file = Path(folder) / 'panel.json'
         set_password(PASSWORD, file)
-        car = subprocess.Popen([sys.executable, 'virtual.py', '--password', '--port', '8291', '--remote-port', '8292'],
+        car = subprocess.Popen([sys.executable, 'virtual.py', '--password', '--port', '8291', '--remote-port', '8292',
+                                *(['--house', '3', '--attendant'] if sys.argv[1] == 'house' else [])],
                                env=dict(os.environ, ROVER_PASSWORD_FILE=str(file)), stdout=subprocess.PIPE, text=True)
         try:
             while 'Panel' not in car.stdout.readline():
