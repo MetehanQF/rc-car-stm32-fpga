@@ -222,6 +222,10 @@ strapping, 19/20 USB, 43/44 UART0 olduğu için bunlar kullanılmıyor):
 PCF8574 0x20: P0–1 HIZ, P2 FAR, P3–4 MOD, P5 TANK, P6 OTONOM. PCF8574 0x21:
 P0–3 dört tuş. Ekranın dokunmatik pinleri (T_*) bağlanmıyor; menü düğmeyle.
 
+Kablo kablo liste (KM01–KM27, kablo kalınlığıyla) ve şema panelde: `/kumanda`, Bağlantı bölümü
+([`software/panel/kumanda.js`](../software/panel/kumanda.js)). Titreşim motorları, buzzer ve pil ölçümü için
+küçük bir dağıtım kartı öneriyor; değerleri oradadır.
+
 ## Mekanik
 
 - **Boyut:** 209 × 203 mm. Gövde 44 mm kalın, tutamaklarla birlikte avuç

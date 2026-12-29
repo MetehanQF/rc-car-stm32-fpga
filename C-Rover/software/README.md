@@ -90,7 +90,7 @@ Kayıtlar `~/.local/share/rover` altındadır: `map.npz`, `home.json` (yerler ve
 Araç sekmesinden açılır, hepsi girişin arkasında: **/baglanti** (kartlar ve kablolar 3D'de ve şemada; araç bir şeyin çalışmadığını
 söylerse o kart ve kablosu kırmızı yanar), **/montaj** (13 adımda kurulum), **/baski** (basılacak 44 parça), **/malzeme** (BOM ve
 vidalar, eldeki sayı), **/denemeler** (masa denemesi ve STM32 denemelerinin adımları), **/kumanda** (el kumandasının
-5 tablalık baskısı ve 8 adımda montajı, kendi 3D modeliyle). İşaretler araçta `notlar.json`'da durur.
+5 tablalık baskısı, 8 adımda montajı ve kablo kablo bağlantı şeması, kendi 3D modeliyle). İşaretler araçta `notlar.json`'da durur.
 **/vitrin** girişsiz açılır: yalnız 3D model ve bağlantı şeması, evden ve sürüşten hiçbir şey yok.
 
 Kartların yeri ve kablolar `panel/arac-veri.js`'te. Model, baskı listesi, BOM, vida listesi ve deneme adımları depodaki dosyalardan

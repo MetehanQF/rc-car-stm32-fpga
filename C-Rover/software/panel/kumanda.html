@@ -32,6 +32,19 @@
   <div class="bar" id="ilerleme"><i></i></div>
   <ol class="adimlar" id="adimlar" aria-label="Montaj adımları"></ol>
 </section>
+<section id="baglanti">
+  <h2>Bağlantı</h2>
+  <p class="note">Ne nereye, hangi kabloyla. Pinler yazılımdan (<code>firmware/controller/controller/controller.ino</code>, <code>input.h</code>). Dağıtım kartındaki direnç, diyot ve transistör değerleri bu sayfanın önerisi; 3D modelde o kart yok.</p>
+  <p id="schemInfo" class="note" aria-live="polite">Bir kabloya ya da kutuya tıkla; uçları 3D'de de parlar.</p>
+  <div class="schem"><div class="scroll"><svg id="schem" viewBox="0 0 1194 1014" role="img" aria-label="Kumandanın bütün bağlantıları: iki pil şarj kartına, oradan I/O anahtarı ve MT3608 üzerinden dağıtım kartının 5 V barasına; baradan ESP32, ekran, ışık çubuğu, titreşim motorları ve buzzer'a; ESP32'den joystick'lere, ekrana, iki PCF8574'e, enkodere, STOP'a ve ışık çubuğuna; PCF8574'lerden anahtarlara ve tuşlara."></svg></div></div>
+  <h3 class="mt">Kablo listesi</h3>
+  <div class="scroll"><table class="stack" id="ktablo"><thead><tr><th>Kod</th><th>Nereden</th><th>Nereye</th><th>Kablo</th><th>Not</th></tr></thead><tbody></tbody></table></div>
+  <div class="box mt"><h3>Dağıtım kartı</h3><p class="note">Küçük bir pertinaks, arka kapakta boş bir yere köpük bantla.</p>
+    <ul><li>5 V ve GND barası: MT3608'den gelir (KM06), ESP32, ekran ve ışık çubuğuna dağılır (KM07–KM09).</li>
+      <li>Pil ölçümü: 100 kΩ + 100 kΩ bölücü, orta nokta GPIO 6'ya (KM10).</li>
+      <li>Titreşim motorları: iki AO3400. Kapıya 100 Ω seri, kapıdan GND'ye 100 kΩ. Motorun uçlarına ters 1N5819 (KM19, KM20).</li>
+      <li>Buzzer: NPN (S8050 ya da 2N2222), bazda 1 kΩ (KM21).</li></ul></div>
+</section>
 <section id="baski">
   <h2>Baskı</h2>
   <p class="note">Bambu projesi: <code>kumanda/baski/kumanda.3mf</code>, aşağıdaki 5 tabla. Bambu Lab P2S, dokulu PEI, 0,2 mm katman, 3 duvar, %15 gyroid. Ev denemeleri için PLA; dış mekâna geçince PETG.</p>
