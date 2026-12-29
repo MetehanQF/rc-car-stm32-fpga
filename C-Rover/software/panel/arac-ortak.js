@@ -18,7 +18,7 @@ const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^
 const tarih = t => new Date(t * 1000).toLocaleDateString('tr-TR', {day: 'numeric', month: 'short', year: 'numeric'});
 
 /* ------------------------------------------------------------------ the bar between the pages */
-const SAYFALAR = [['baglanti', 'Bağlantı'], ['montaj', 'Montaj'], ['baski', 'Baskı'], ['malzeme', 'Malzeme'], ['denemeler', 'Denemeler']];
+const SAYFALAR = [['baglanti', 'Bağlantı'], ['montaj', 'Montaj'], ['baski', 'Baskı'], ['malzeme', 'Malzeme'], ['denemeler', 'Denemeler'], ['kumanda', 'Kumanda']];
 function serit(aktif) {
   const el = $('#serit');
   if (el) el.innerHTML = `<a class="geri" href="./">← Panel</a>` +

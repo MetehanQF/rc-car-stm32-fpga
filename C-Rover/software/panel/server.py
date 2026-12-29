@@ -23,7 +23,7 @@ FILES = {'/': ('index.html', 'text/html'), '/panel.js': ('panel.js', 'text/javas
          '/panel.css': ('panel.css', 'text/css'), '/login.js': ('login.js', 'text/javascript')}
 # The car's own pages, each <name>.html and <name>.js, and what they share. vitrin is the one anybody may see: the car in 3D
 # and its wiring, nothing of the house and nothing that drives.
-CAR_PAGES = ('baglanti', 'montaj', 'baski', 'malzeme', 'denemeler', 'vitrin')
+CAR_PAGES = ('baglanti', 'montaj', 'baski', 'malzeme', 'denemeler', 'kumanda', 'vitrin')
 SHARED = ('arac.css', 'arac-veri.js', 'arac-3d.js', 'arac-ortak.js')
 FILES.update({f'/{p}': (f'{p}.html', 'text/html') for p in CAR_PAGES})
 FILES.update({f'/{p}.js': (f'{p}.js', 'text/javascript') for p in CAR_PAGES})

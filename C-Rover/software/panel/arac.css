@@ -151,6 +151,7 @@ nav.serit a.geri{color:var(--grey);margin-right:8px}
 .adim .sayac{color:var(--grey);font-size:14px}
 .adim ol{margin:0 0 10px;padding-left:1.3em;display:grid;gap:6px;font-size:15px}
 .adim table{font-size:13.5px;margin:6px 0 10px}
+.adim td.code{white-space:normal;overflow-wrap:anywhere}.adim th,.adim td{padding:6px 7px}
 .adim .ileri{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .adimlar{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}
 .adimlar button{font-size:13px;min-height:34px;padding:4px 10px}

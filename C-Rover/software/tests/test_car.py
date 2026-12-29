@@ -204,7 +204,7 @@ class Panel(unittest.TestCase):
         self.assertIsNone(self.sim.autonomy.goal)
 
     def test_the_car_pages(self):
-        for page in ('/baglanti', '/montaj', '/baski', '/malzeme', '/denemeler'):
+        for page in ('/baglanti', '/montaj', '/baski', '/malzeme', '/denemeler', '/kumanda'):
             status, body = self.ask(page)
             self.assertEqual(status, 200, page)
             self.assertIn(b'/login.js', body, page)                     # the login page, not the page itself
@@ -215,7 +215,7 @@ class Panel(unittest.TestCase):
         status, body = self.ask('/vitrin')                              # the showcase is for anybody
         self.assertEqual(status, 200)
         self.assertIn(b'vitrin.js', body)
-        for path in ('/vitrin.js', '/arac-veri.js', '/arac-3d.js', '/arac-ortak.js', '/arac.css', '/files/arac-model.json', '/files/three.min.js'):
+        for path in ('/vitrin.js', '/arac-veri.js', '/arac-3d.js', '/arac-ortak.js', '/arac.css', '/files/arac-model.json', '/files/kumanda-model.json', '/files/three.min.js'):
             self.assertEqual(self.ask(path)[0], 200, path)
         cookie = self.log_in()
         self.assertIn(b'baglanti.js', self.ask('/baglanti', cookie=cookie)[1])

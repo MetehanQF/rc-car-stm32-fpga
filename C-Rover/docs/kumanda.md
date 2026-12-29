@@ -9,7 +9,7 @@ motoru ve buzzer var. Tutamakların her birinde bir 18650 pil duruyor.
 Model: [`kumanda/kumanda.py`](../kumanda/kumanda.py). Baskı dosyaları
 `kumanda/baski/`, görseller `kumanda/gorseller/` klasöründe.
 
-Durum: tasarım. Parçalar alınmadı, hiçbir şey basılmadı. Yazılım yazıldı ve bilgisayarda sınandı
+Durum: tasarım. Joystick'ler geldi (29.12.2026), öbür parçalar alınmadı; basılmaya başlanıyor. Yazılım yazıldı ve bilgisayarda sınandı
 ([`firmware/controller`](../firmware/controller/)), kartta denenmedi.
 Ekranın ölçüleri üreticinin çiziminden (LCDWIKI MSP2807_Size), ESP32-S3
 kartınınki Espressif'in çiziminden alındı. Joystick'in panel deliği, vida
@@ -272,11 +272,13 @@ Ayarlar rover'la aynı: 3 duvar, %15 gyroid. Difüzör doğal (şeffaf) PETG ile
 
 ## Bilinen sınırlar
 
-- **Joystick'in panelin altındaki derinliği yayımlanmamış.** Toplam yükseklik
-  66 mm. Modelde altta 32, üstte 34 mm varsayıldı (`GIMBAL_DEPTH`,
-  `GIMBAL_UP`); arkada 4 mm pay var. 32,5 mm'lik vida aralığının kare olduğu
-  da varsayım; çember olsaydı vidalar 41 mm'lik deliğin içine düşerdi, o
-  yüzden kare olması gerekir.
+- **Joystick ölçüldü (29.12.2026):** panelin altında 26 mm, üstünde 41 mm
+  (`GIMBAL_DEPTH`, `GIMBAL_UP`); gövde 50 mm civarı, delikten geçen yuvarlak
+  kısım 30 mm civarı. Arkada 10 mm pay kalıyor. Vida deliklerinin 32,5 mm'lik
+  kare olduğu hâlâ satıcı sayfalarından; üstte 8 nokta görünüyor, hangi dördünün
+  vida olduğu bakılmadı. Ön kabuk bu ölçüyle basılıyor; tutmazsa yalnız
+  `GIMBAL_HOLE` değişir. Önce bir gimbal çerçevesi basıp gimbalin üstüne
+  koymak en ucuz deneme: delikleri ön kabuktakilerle aynı.
 - **ESP32-S3 klonlarının boyu değişebilir.** Model, Espressif'in DevKitC-1
   çizimindeki 62,74 × 25,4 mm'ye göre. Kartın 69 mm'ye kadar uzun olması
   sorun değil, yastık ortada kalıyor; USB-C'lerin üst yarıkla hizasını kontrol

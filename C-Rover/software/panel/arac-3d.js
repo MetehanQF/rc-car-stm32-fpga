@@ -6,10 +6,13 @@
 
      const s = aracSahne({stage: $('#stage'), views: $('#views'), layers: $('#layers'), ...});
      s.stil = info => ...; s.yenile();
+
+   Another model (the controller): {model: 'files/kumanda-model', renk: name => colour, zemin: false}. Its meshes are all
+   kind 'g' with no group, and the car's wires, boards and boxes are left out.
 */
 function aracSahne(o) {
   const { GROUPS, MODES, PARTCOL, MESH2PART, EXTRA_BOX, UPPER } = ARAC;
-  const stage = o.stage, labelsEl = o.labels, tip = o.tip, lo = o.loading;
+  const stage = o.stage, labelsEl = o.labels, tip = o.tip, lo = o.loading, baska = !!o.model;
   const api = { stil: null, hazir: null, yenile: () => apply(), bak, setView: i => setView(i), mod: groupMode => { Object.assign(modes, groupMode); renderLayers(); apply(); } };
   if (!window.THREE || !THREE.OrbitControls) {
     if (lo) lo.textContent = '3D kitaplığı yüklenemedi. Sayfanın geri kalanı yine kullanılabilir.';
@@ -30,14 +33,14 @@ function aracSahne(o) {
   const sun = new THREE.DirectionalLight(0xffffff, .75); sun.position.set(300, 400, 700); scene.add(sun);
   const fill = new THREE.DirectionalLight(0xffffff, .35); fill.position.set(-400, -300, 200); scene.add(fill);
   const ground = new THREE.Mesh(new THREE.CircleGeometry(420, 64), new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: .06}));
-  ground.position.z = -.5; scene.add(ground);
+  ground.position.z = -.5; if (o.zemin !== false) scene.add(ground);
 
   const all = [];                       // every mesh: model, boxes, wires
   const wireMeshes = {};                // k -> [mesh]
   const partMeshes = {};                // id -> [mesh]
   const pickables = [];
   const modes = Object.fromEntries(GROUPS.map(g => [g.id, (o.modlar || {})[g.id] ?? g.def]));
-  const kablolar = o.kablolar !== false;
+  const kablolar = o.kablolar !== false && !baska;
   let needs = true;
   const req = () => { needs = true; };
   const dark = () => document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -149,7 +152,7 @@ function aracSahne(o) {
     }
   }
   // boxes for the boards that have no mesh
-  for (const [id, spec] of Object.entries(EXTRA_BOX)) {
+  for (const [id, spec] of Object.entries(baska ? {} : EXTRA_BOX)) {
     for (let i = 0; i < spec.length; i += 2) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(...spec[i + 1]), new THREE.MeshStandardMaterial({roughness: .6}));
       m.position.set(...spec[i]); m.userData = {p: id, kind: 'p', n: '_' + id, base: () => PARTCOL[id]};
@@ -232,8 +235,9 @@ function aracSahne(o) {
   // the model: int16 positions in 1/100 mm, uint16 or uint32 indices, one entry per mesh
   api.hazir = (async () => {
     try {
-      const meta = await (await fetch('files/arac-model.json')).json();
-      const res = await fetch('files/arac-model.bin');
+      const yol = o.model || 'files/arac-model';
+      const meta = await (await fetch(yol + '.json')).json();
+      const res = await fetch(yol + '.bin');
       if (!res.ok) throw new Error(res.status);
       const total = +res.headers.get('Content-Length') || 0, reader = res.body.getReader(), chunks = [];
       let got = 0;
@@ -248,10 +252,11 @@ function aracSahne(o) {
         let geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(f, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
         geo = geo.toNonIndexed(); geo.computeVertexNormals();
-        const pid = MESH2PART[e.n];
-        const grp = pid ? null : GROUPS.find(g => g.m && g.m.test(e.n));
+        const pid = baska ? null : MESH2PART[e.n];
+        const grp = pid || baska ? null : GROUPS.find(g => g.m && g.m.test(e.n));
         let base;
-        if (pid) base = () => PARTCOL[pid];
+        if (baska) { const r = o.renk ? o.renk(e.n) : null; base = typeof r === 'function' ? r : () => r || '#9aa3ab'; }
+        else if (pid) base = () => PARTCOL[pid];
         else if (/^lastik_/.test(e.n)) base = d => d ? '#3a3a3a' : '#2b2b2b';
         else if (/^cam_/.test(e.n)) base = () => '#9cc7e6';
         else if (/^_lamba/.test(e.n)) base = () => '#f2eedc';
@@ -259,7 +264,7 @@ function aracSahne(o) {
         else if (grp && grp.id === 'teker') base = d => d ? '#5d646b' : '#8b939b';
         else base = d => d ? '#a7b0b8' : '#9aa3ab';
         const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({roughness: .75, metalness: 0, side: THREE.DoubleSide}));
-        m.userData = {n: e.n, base, kind: pid ? 'p' : 'g', p: pid, g: grp ? grp.id : 'govde'};
+        m.userData = {n: e.n, base, kind: pid ? 'p' : 'g', p: pid, g: grp ? grp.id : baska ? null : 'govde'};
         if (pid) (partMeshes[pid] = partMeshes[pid] || []).push(m);
         if (pid || o.govdeSec) pickables.push(m);
         all.push(m);

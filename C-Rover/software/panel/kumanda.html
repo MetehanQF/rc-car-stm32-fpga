@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-Rover kumanda</title>
+<link rel="icon" href="files/icon.svg">
+<link rel="stylesheet" href="arac.css">
+</head>
+<body>
+<nav class="serit" id="serit" aria-label="Araç sayfaları"></nav>
+<div class="wrap">
+<header class="top">
+  <h1>Kumanda: baskı ve montaj</h1>
+  <p class="lead">El kumandasının basılacak 9 parçası ve boş ön kabuktan kapanan kumandaya kadar montajı. Montajda 3D'de yalnız o ana kadar takılanlar görünür, o adımda takılacaklar renkli parlar. Baskı listesinde bir satıra tıklayınca parça 3D'de parlar. İşaretlediklerin araçta saklanır, telefonda da görünür.</p>
+  <div class="ozet" id="ozet"></div>
+</header>
+</div>
+<main class="wrap">
+<section id="uc-boyut">
+  <h2>Montaj</h2>
+  <div class="viewer">
+    <div class="stage" id="stage">
+      <div id="loading">3D model yükleniyor…</div>
+      <div id="tip"></div>
+    </div>
+    <div class="panel">
+      <div class="box adim" id="adim" aria-live="polite"></div>
+      <div class="box" id="secili" aria-live="polite"><h3>Seçili parça</h3><p class="note">Baskı listesinde bir satıra ya da 3D'de basılan bir parçaya tıkla.</p></div>
+    </div>
+  </div>
+  <div class="bar" id="ilerleme"><i></i></div>
+  <ol class="adimlar" id="adimlar" aria-label="Montaj adımları"></ol>
+</section>
+<section id="baski">
+  <h2>Baskı</h2>
+  <p class="note">Bambu projesi: <code>kumanda/baski/kumanda.3mf</code>, aşağıdaki 5 tabla. Bambu Lab P2S, dokulu PEI, 0,2 mm katman, 3 duvar, %15 gyroid. Ev denemeleri için PLA; dış mekâna geçince PETG.</p>
+  <div class="scroll"><table class="stack" id="tablo"><thead><tr><th>Parça</th><th>Renk</th><th>Ölçü (mm)</th><th>Gram</th><th>Durum</th></tr></thead><tbody></tbody></table></div>
+  <div class="bar" id="baskiBar"><i></i></div>
+</section>
+</main>
+<footer><div class="wrap">C-Rover · kumanda. Model <code>kumanda/kumanda.py</code>, liste <code>kumanda/baski/parcalar.csv</code>, adımlar <code>docs/kumanda.md</code> Mekanik ve Elektronik bölümlerinden. Joystick görüntüsü eski tahmini ölçüyle: gerçek çubuk yüzden 41 mm yükselir.</div></footer>
+<script src="files/three.min.js"></script>
+<script src="files/orbit-controls.js"></script>
+<script src="arac-veri.js"></script>
+<script src="arac-ortak.js"></script>
+<script src="arac-3d.js"></script>
+<script src="kumanda.js"></script>
+</body>
+</html>

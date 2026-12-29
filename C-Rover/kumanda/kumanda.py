@@ -63,10 +63,11 @@ TFT_HOLE_X, TFT_HOLE_Y = (-36.08, 40.0), 22.0 # 4 x 3.2 holes: 76.08 x 44 patter
 TFT_WIN = (60.0, 45.0)                        # window over the 57.6 x 43.2 active area
 # JH-D202X-R2 2-axis joystick: 41 mm panel hole, 49.6 square body, 66 high, +-28 deg, inserted from
 # behind; four 2.5 mm screws through a pressure ring on top. How the 66 mm splits above and below
-# the panel is not published.
+# the panel is not published; measured on the real ones (29.12.2026): 26 below, 41 above, body ~50,
+# the round part through the hole ~30. Only the reference meshes (_gimbal_*) depend on these two.
 GIMBAL_X, GIMBAL_Y = 67.0, -22.0
-GIMBAL_BODY, GIMBAL_DEPTH, GIMBAL_UP = 49.6, 32.0, 34.0   # !! depth below and height above the face
-GIMBAL_HOLE, GIMBAL_OPEN = 32.5, 41.0         # screw square (!! square, not a circle), panel hole
+GIMBAL_BODY, GIMBAL_DEPTH, GIMBAL_UP = 49.6, 26.0, 41.0   # depth below and height above the face, measured
+GIMBAL_HOLE, GIMBAL_OPEN = 32.5, 41.0         # screw square (!! square, not a circle; shop listings), panel hole
 BEZEL = 54.0                                  # printed accent frame under each pressure ring
 TOGGLES = {"hiz": (-82, 52, "HIZ"), "far": (-82, 30, "FAR"), "mod": (82, 52, "MOD"), "tank": (82, 30, "TANK")}
 TOGGLE_D = 6.2                                # MTS-203L / MTS-202L long-bat toggles, M6 bushing

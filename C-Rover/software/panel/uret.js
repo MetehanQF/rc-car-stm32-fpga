@@ -1,13 +1,15 @@
 // Builds what the car's pages in the panel read, from the files the rest of the repository keeps (node 18+, nothing to install):
 //
-//   node C-Rover/software/panel/uret.js            writes files/arac-model.bin + .json and arac-veri.json
+//   node C-Rover/software/panel/uret.js            writes files/arac-model.*, files/kumanda-model.* and arac-veri.json
 //   node C-Rover/software/panel/uret.js --kontrol  writes nothing; fails when a written file is out of date or a pin
 //                                                  in arac-veri.js is not where firmware/stm32/board/board.c has it
 //
 // arac-model.*  the assembly STLs of mechanical/cikti (rover.py writes them; git keeps only this packed copy):
 //               int16 positions in 0.01 mm and indices, one list saying where each part starts
+// kumanda-model.*  the same for the controller, from kumanda/cikti (kumanda.py writes them)
 // arac-veri.json  print list (mechanical/baski/parcalar.csv), parts (hardware/bom.py), screws (docs/yapilacaklar.md),
-//               test steps (docs/masa-denemesi.md, firmware/stm32/README.md) and the firmware's pins
+//               test steps (docs/masa-denemesi.md, firmware/stm32/README.md), the firmware's pins and the
+//               controller's print list (kumanda/baski/parcalar.csv)
 'use strict';
 const fs = require('fs'), path = require('path');
 const HERE = __dirname, ROVER = path.join(HERE, '..', '..'), OUT = path.join(HERE, 'files');
@@ -17,9 +19,9 @@ let bad = 0;
 const fail = text => { console.error('SORUN  ' + text); bad++; };
 
 // ---------------------------------------------------------------- the model
-function packModel() {
-  const src = path.join(ROVER, 'mechanical', 'cikti');
-  if (!fs.existsSync(src)) { console.log('mechanical/cikti yok: model eskisi gibi kalıyor (rover.py ile üretilir)'); return null; }
+function packModel(dir, maker) {
+  const src = path.join(ROVER, dir);
+  if (!fs.existsSync(src)) { console.log(`${dir} yok: model eskisi gibi kalıyor (${maker} ile üretilir)`); return null; }
   const out = [], meta = []; let off = 0;
   for (const f of fs.readdirSync(src).filter(f => f.endsWith('.stl')).sort()) {
     const b = fs.readFileSync(path.join(src, f)), n = b.readUInt32LE(80);
@@ -41,8 +43,8 @@ function packModel() {
 }
 
 // ---------------------------------------------------------------- lists
-function printList() {
-  const [head, ...rows] = read('mechanical/baski/parcalar.csv').trim().split('\n').map(l => l.split(','));
+function printList(file = 'mechanical/baski/parcalar.csv') {
+  const [head, ...rows] = read(file).trim().split('\n').map(l => l.split(','));
   const at = Object.fromEntries(head.map((h, i) => [h, i]));
   return rows.map(r => ({ grup: r[at.sira], parca: r[at.parca], malzeme: r[at.malzeme],
     olcu: [r[at.x_mm], r[at.y_mm], r[at.z_mm]].map(Number), gram: Number(r[at.dolu_agirlik_g]) }));
@@ -145,10 +147,11 @@ for (const p of board.keys()) if (!page.has(p)) fail(`board.c'deki ${p} (${board
 for (const p of page) if (!board.has(p)) fail(`arac-veri.js'teki ${p} board.c'nin pin listesinde yok`);
 
 const data = JSON.stringify({ baski: printList(), malzeme: partsList(), vidalar: screwList(), denemeler: testList(),
-  pinler: [...board].map(([pin, ne]) => ({ pin, ne })) });
-const model = packModel();
+  pinler: [...board].map(([pin, ne]) => ({ pin, ne })), kumanda: { baski: printList('kumanda/baski/parcalar.csv') } });
+const model = packModel('mechanical/cikti', 'rover.py'), kumanda = packModel('kumanda/cikti', 'kumanda.py');
 // the model is part of the login page's files (files/, open to all, for the showcase); the lists only for who logged in
-const files = [['arac-veri.json', data, HERE], ...(model ? [['arac-model.json', model.json, OUT], ['arac-model.bin', model.bin, OUT]] : [])];
+const files = [['arac-veri.json', data, HERE], ...(model ? [['arac-model.json', model.json, OUT], ['arac-model.bin', model.bin, OUT]] : []),
+  ...(kumanda ? [['kumanda-model.json', kumanda.json, OUT], ['kumanda-model.bin', kumanda.bin, OUT]] : [])];
 for (const [name, content, dir] of files) {
   const file = path.join(dir, name), shown = path.relative(HERE, file).replace(/\\/g, '/'), now = fs.existsSync(file) ? fs.readFileSync(file) : null;
   const same = now && Buffer.compare(now, Buffer.from(content)) === 0;
