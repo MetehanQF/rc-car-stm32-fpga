@@ -240,7 +240,9 @@ küçük bir dağıtım kartı öneriyor; değerleri oradadır.
   ayaklarına vidalanır. Ön kabuğun kenarındaki 1 mm'lik dudak, kapaktaki
   kanala oturur.
 - **Tutamaklar:** her biri arka kapağa içeriden üç M3 × 10 vidayla bağlanır.
-  Pil, kapaktaki açıklıktan tutamağın içine girer. Tutamaklar bu yüzden kapak
+  Pil, kapaktaki açıklıktan tutamağın içine girer ve iki eyere oturur; iki uçtaki
+  alçak duraklar boyuna kaymasını önler, tırnaklardaki kablolar durakların üstünden
+  açıklığa çıkar. Tutamaklar bu yüzden kapak
   ön kabuğa kapatılmadan takılmalı.
 - **Ön yüz:** joystick'ler arkadan 41 mm'lik delikten takılır. Üstten kendi
   baskı halkası ve dört 2,5 mm vidası (pakette 5 vida var) onu sıkıştırır;

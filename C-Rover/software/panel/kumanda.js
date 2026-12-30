@@ -47,7 +47,7 @@ const ADIMLAR = [
       'Buzzer\'ı kapaktaki yuvasına; ses delikleri kapakta.']},
   {id: 'tutamak', ad: 'Tutamaklar ve piller', m: /^(tutamak_(sol|sag)|_pil_(sol|sag))$/, bak: ARKA,
     is: ['Tutamakları arka kapağa içeriden üçer M3 × 10 vidayla bağla. **Kapak ön kabuğa kapanmadan** yapılmalı.',
-      'Pilleri kapaktaki açıklıktan tutamakların içine sok.',
+      'Pilleri kapaktaki açıklıktan tutamakların içine, iki eyerin üstüne oturt. Uçlardaki alçak duraklar boyuna kaymayı önler; tırnaklardaki kabloları durakların üstünden açıklığa çıkar.',
       '**İki hücre paralel:** aynı model ve aynı şarjda olsun, gerilim farkı 0,05 V\'tan az. Lehim tırnaklı hücre kullan, hücreye doğrudan lehim yapma.']},
   {id: 'kablo', ad: 'Kablolar', bak: ON, golge: true, bag: true, vurgu: /^_(esp32|pcf8574_[12]|sarj_karti|yukseltici|pil_(sol|sag)|stop_butonu|anahtar_guc)$/,
     is: ['Kablo kablo liste ve şema aşağıda, **Bağlantı** bölümünde: KM01–KM27. Kabloya tıklayınca iki ucu 3D\'de parlar.',

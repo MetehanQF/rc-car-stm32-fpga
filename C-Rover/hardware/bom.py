@@ -80,7 +80,7 @@ ROWS = [
     ("K - Kumanda", "M3 × 12 havşa başlı vida", 6, 6, "", "Mevcut; arka kapak → ön kabuk"),
     ("K - Kumanda", "M3 × 10 YSB vida", 6, 6, "", "Mevcut; tutamaklar, kapağın içinden"),
     ("K - Kumanda", "M3 × 6 vida", 4, 4, "", "Mevcut; ekran kartı"),
-    ("K - Kumanda", "Çift taraflı köpük bant", 1, 0, "", "ESP32, MT3608, PCF8574, piller"),
+    ("K - Kumanda", "Çift taraflı köpük bant", 1, 0, "", "ESP32, MT3608, PCF8574; piller tutamaktaki eyerlerde"),
 ]
 
 

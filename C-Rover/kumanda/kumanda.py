@@ -49,6 +49,8 @@ GRIP_SCREWS = ((52.0, -67.0), (92.0, -67.0), (72.0, -20.0))   # M3 x 10 from ins
 GRIP_OPEN = (61.0, 83.0, -114.0, -40.0)       # opening in the plate for the cell: x0, x1, y0, y1
 CELL = (18.6, 67.0)                           # 18650 with tabs: diameter, length
 CELL_C = (72.0, -77.0, -46.0)                 # cell centre, axis along y
+CRADLE = (6.0, 20.0, 0.2)                     # cell saddles in the grip: thickness, distance from the cell's middle, play
+CELL_STOP = (3.0, 0.5, -50.0)                 # end stops: thickness, play at the cell's ends, top (below the tabs)
 
 # ------------------------------------------------------------- face layout
 # MSP2807 2.8" SPI ILI9341 touch module, from the maker's outline drawing (LCDWIKI MSP2807_Size, V1.0),
@@ -269,6 +271,16 @@ def grip(sx):
     for x, y in GRIP_SCREWS:
         b = cyl(BOSS_D / 2, 9, (sx * x, y, -BODY_T), (0, 0, -1)).intersect(outer)
         g = g.union(b).cut(cyl(PILOT / 2, 8, (sx * x, y, -BODY_T + 0.1), (0, 0, -1)))
+    # the cell: two saddles hold it from below and the sides, two low stops at its ends keep it from sliding;
+    # the wires leave the tabs above the stops, straight up through the opening in the plate
+    fill = ellipsoid(c, tuple(r - WALL + 0.6 for r in GRIP_R)).intersect(box(200, 200, 60, c[0], c[1], -BODY_T - 60))
+    cx, cy, cz = sx * CELL_C[0], CELL_C[1], CELL_C[2]
+    for dy in (-CRADLE[1], CRADLE[1]):
+        rib = box(80, CRADLE[0], 40, cx, cy + dy, -BODY_T - 40).intersect(fill)
+        g = g.union(rib.cut(cyl(CELL[0] / 2 + CRADLE[2], 20, (cx, cy + dy - 10, cz), (0, 1, 0))))
+    for side in (-1, 1):
+        y = cy + side * (CELL[1] / 2 + CELL_STOP[1] + CELL_STOP[0] / 2)
+        g = g.union(box(80, CELL_STOP[0], 40, cx, y, CELL_STOP[2] - 40).intersect(fill))
     # diagonal grooves where the fingers wrap round
     band = outer.cut(ellipsoid(c, tuple(r - 0.9 for r in GRIP_R))).intersect(box(200, 200, 40, c[0], c[1], -BODY_T - 46))
     grooves = None
