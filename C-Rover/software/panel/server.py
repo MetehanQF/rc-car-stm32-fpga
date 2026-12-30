@@ -24,7 +24,7 @@ FILES = {'/': ('index.html', 'text/html'), '/panel.js': ('panel.js', 'text/javas
 # The car's own pages, each <name>.html and <name>.js, and what they share. vitrin is the one anybody may see: the car in 3D
 # and its wiring, nothing of the house and nothing that drives.
 CAR_PAGES = ('baglanti', 'montaj', 'baski', 'malzeme', 'denemeler', 'kumanda', 'vitrin')
-SHARED = ('arac.css', 'arac-veri.js', 'arac-3d.js', 'arac-ortak.js')
+SHARED = ('arac.css', 'arac-veri.js', 'arac-3d.js', 'arac-ortak.js', 'arac-surum.js')
 FILES.update({f'/{p}': (f'{p}.html', 'text/html') for p in CAR_PAGES})
 FILES.update({f'/{p}.js': (f'{p}.js', 'text/javascript') for p in CAR_PAGES})
 FILES.update({f'/{f}': (f, 'text/css' if f.endswith('.css') else 'text/javascript') for f in SHARED})
@@ -66,7 +66,7 @@ def make_handler(car, camera, access, name, recorder=None, album=None, bell=None
 
         def common(self, kind):
             self.send_header('Content-Type', kind + ('; charset=utf-8' if kind.startswith('text') else ''))
-            self.send_header('Cache-Control', 'max-age=86400' if self.path in LASTING else 'no-store')
+            self.send_header('Cache-Control', 'max-age=86400' if self.path.partition('?')[0] in LASTING else 'no-store')
             self.send_header('Content-Security-Policy', POLICY)
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.send_header('Referrer-Policy', 'no-referrer')

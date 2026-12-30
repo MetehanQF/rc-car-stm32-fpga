@@ -7,11 +7,13 @@
 // arac-model.*  the assembly STLs of mechanical/cikti (rover.py writes them; git keeps only this packed copy):
 //               int16 positions in 0.01 mm and indices, one list saying where each part starts
 // kumanda-model.*  the same for the controller, from kumanda/cikti (kumanda.py writes them)
+// arac-surum.js  a short hash of each model, put on its address: files/ stays a day in the caches, a new model
+//               gets a new address
 // arac-veri.json  print list (mechanical/baski/parcalar.csv), parts (hardware/bom.py), screws (docs/yapilacaklar.md),
 //               test steps (docs/masa-denemesi.md, firmware/stm32/README.md), the firmware's pins and the
 //               controller's print list (kumanda/baski/parcalar.csv)
 'use strict';
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const HERE = __dirname, ROVER = path.join(HERE, '..', '..'), OUT = path.join(HERE, 'files');
 const CHECK = process.argv.includes('--kontrol');
 const read = f => fs.readFileSync(path.join(ROVER, f), 'utf8').replace(/\r\n/g, '\n');
@@ -152,6 +154,10 @@ const model = packModel('mechanical/cikti', 'rover.py'), kumanda = packModel('ku
 // the model is part of the login page's files (files/, open to all, for the showcase); the lists only for who logged in
 const files = [['arac-veri.json', data, HERE], ...(model ? [['arac-model.json', model.json, OUT], ['arac-model.bin', model.bin, OUT]] : []),
   ...(kumanda ? [['kumanda-model.json', kumanda.json, OUT], ['kumanda-model.bin', kumanda.bin, OUT]] : [])];
+const hash = (fresh, name) => { const f = path.join(OUT, name + '.bin'), b = fresh ? fresh.bin : fs.existsSync(f) ? fs.readFileSync(f) : null;
+  return b ? crypto.createHash('sha1').update(b).digest('hex').slice(0, 10) : ''; };
+files.push(['arac-surum.js', `'use strict';\n/* Written by uret.js: a short hash of each packed model, put on its address (arac-3d.js). */\n` +
+  `var MODEL_SURUM = ${JSON.stringify({'arac-model': hash(model, 'arac-model'), 'kumanda-model': hash(kumanda, 'kumanda-model')})};\n`, HERE]);
 for (const [name, content, dir] of files) {
   const file = path.join(dir, name), shown = path.relative(HERE, file).replace(/\\/g, '/'), now = fs.existsSync(file) ? fs.readFileSync(file) : null;
   const same = now && Buffer.compare(now, Buffer.from(content)) === 0;

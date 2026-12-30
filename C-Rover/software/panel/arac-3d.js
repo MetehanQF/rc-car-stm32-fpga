@@ -235,9 +235,10 @@ function aracSahne(o) {
   // the model: int16 positions in 1/100 mm, uint16 or uint32 indices, one entry per mesh
   api.hazir = (async () => {
     try {
-      const yol = o.model || 'files/arac-model';
-      const meta = await (await fetch(yol + '.json')).json();
-      const res = await fetch(yol + '.bin');
+      const yol = o.model || 'files/arac-model', v = (typeof MODEL_SURUM === 'object' ? MODEL_SURUM : {})[yol.split('/').pop()];
+      const q = v ? '?v=' + v : '';                                   // files/ stays a day in the caches: a new model, a new address
+      const meta = await (await fetch(yol + '.json' + q)).json();
+      const res = await fetch(yol + '.bin' + q);
       if (!res.ok) throw new Error(res.status);
       const total = +res.headers.get('Content-Length') || 0, reader = res.body.getReader(), chunks = [];
       let got = 0;
