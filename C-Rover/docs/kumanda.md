@@ -291,7 +291,10 @@ Ayarlar rover'la aynı: 3 duvar, %15 gyroid. Difüzör doğal (şeffaf) PETG ile
   et.
 - **Mini titreşim motoru ve PCF8574 modülünün ölçüsü satıcıda yok.** Motor
   için Ø7 × 15 mm (lastik kılıfıyla), modül için 16 × 40 mm yer ayrıldı.
-- **Alt kenar düz değil.** USB-C ve I/O anahtarı, eğimli alt kenara geliyor.
-  Somun ve fiş otururken 1 mm'lik eğim farkı olabilir.
+- **Alt kenar yalnız ortada düz.** USB-C ve I/O anahtarı, STOP'un iki yanında,
+  kenarın düz kısmında (x = 18 ve −16). İlk baskıda x = ±24'teydiler; orada
+  kenar tutamağa doğru kıvrıldığı için şarj kartı yamuk oturuyordu (31.12.2026).
+- **Mini toggle'ların boynu 1/4 inç (6,35 mm).** Satıcı "6 mm" yazıyor; 6,2 mm
+  basılan delikler dar geldi, şimdi 6,6 mm. Eski baskıda 6,5 mm matkapla açılır.
 - **Tutamak kubbelerinin tepesi destekle basılıyor.** Tepedeki çizgiler
   kaymaz desenle kısmen örtülüyor.

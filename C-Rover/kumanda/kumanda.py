@@ -72,7 +72,8 @@ GIMBAL_BODY, GIMBAL_DEPTH, GIMBAL_UP = 49.6, 26.0, 41.0   # depth below and heig
 GIMBAL_HOLE, GIMBAL_OPEN = 32.5, 41.0         # screw square (!! square, not a circle; shop listings), panel hole
 BEZEL = 54.0                                  # printed accent frame under each pressure ring
 TOGGLES = {"hiz": (-82, 52, "HIZ"), "far": (-82, 30, "FAR"), "mod": (82, 52, "MOD"), "tank": (82, 30, "TANK")}
-TOGGLE_D = 6.2                                # MTS-203L / MTS-202L long-bat toggles, M6 bushing
+TOGGLE_D = 6.6                                # MTS-203L / MTS-202L long-bat toggles: 1/4" (6.35) bushing, not M6;
+                                              # 6.2 printed too tight for them (31.12.2026)
 ARM_POS, ARM_D = (-60.0, 30.0), 12.2          # !! medium toggle (12 mm bushing) under the safety cover
 ENC_POS, ENC_D = (60.0, 30.0), 7.2            # EC11 encoder with push, M7 bushing
 BUTTON_Y, BUTTON_X = -6.0, (-30.0, -10.0, 10.0, 30.0)
@@ -92,7 +93,10 @@ ESP_PAD = (18.0, 50.0, 5.0)                   # pad on the plate between the hea
 ESP_USB_Z = PLATE_Z + ESP_PAD[2] + ESP[2] + 1.6
 TP4056 = (17.5, 28.0, 1.6)                    # !! USB-C charger with protection
 PORT_Z = -9.0                                 # USB-C and power switch height on the bottom edge
-POWER_X, USB_X = -24.0, 24.0
+# on the flat middle of the bottom edge (x 4..18 within 0.3 mm), clear of the stop button's body; at x 24 the
+# edge already curves into the grip and the charger sat crooked (31.12.2026)
+POWER_X, USB_X = -16.0, 18.0
+PORT_EDGE = -60.8                             # outer face of the bottom edge at the ports
 MT3608 = (17.0, 36.0, 6.0)                    # !! 5 V boost
 MT3608_POS = (-25.0, 39.0)
 BUZZER, BUZZER_POS = (12.0, 9.5), (-25.0, -20.0)
@@ -209,10 +213,10 @@ def front_shell():
     s = s.cut(box(22, 12, 7, 0, 80, ESP_USB_Z - 3.5))
     s = s.cut(box(9.6, 12, 3.8, USB_X, -61, PORT_Z - 1.9))
     s = s.cut(cyl(TOGGLE_D / 2, 14, (POWER_X, -54, PORT_Z), (0, -1, 0)))
-    s = s.cut(label("USB", USB_X, -50, 3.2)).cut(label("I/O", POWER_X, -50, 3.2))   # cedillas break the boolean
+    s = s.cut(label("USB", USB_X, -55, 3.2)).cut(label("I/O", POWER_X, -55, 3.2))   # cedillas break the boolean
 
     # charger: four posts from the face, the board is glued to them with the USB-C at the slot
-    c_y0 = -61.8 + WALL + 1.0
+    c_y0 = PORT_EDGE + WALL + 1.3
     for dx in (-TP4056[0] / 2 + 1.5, TP4056[0] / 2 - 1.5):
         for y in (c_y0 + 2, c_y0 + TP4056[1] - 2):
             s = s.union(box(3, 3, -(PORT_Z - 1.6) - WALL + 0.5, USB_X + dx, y, PORT_Z - 1.6))
@@ -359,8 +363,8 @@ def standins():
     for k, (x, y, _) in TOGGLES.items():
         p[f"anahtar_{k}"] = (box(13, 13, 10, x, y, -WALL - 10).union(box(10, 10, 6, x, y, -WALL - 16))
                              .union(cyl(3, WALL + 9, (x, y, -WALL), (0, 0, 1))).union(cyl(1.5, 18, (x, y, 9), (0, 0, 1))))
-    p["anahtar_guc"] = (box(13, 10, 8, POWER_X, -61.8 + WALL + 6.8, PORT_Z - 4)
-                        .union(cyl(3, 12, (POWER_X, -61.8 + WALL, PORT_Z), (0, -1, 0))))
+    p["anahtar_guc"] = (box(13, 10, 8, POWER_X, PORT_EDGE + WALL + 6.8, PORT_Z - 4)
+                        .union(cyl(3, 12, (POWER_X, PORT_EDGE + WALL, PORT_Z), (0, -1, 0))))
     ax, ay = ARM_POS
     p["arm_anahtari"] = (box(20, 26, 28, ax, ay, -WALL - 28).union(cyl(6, WALL + 2, (ax, ay, -WALL), (0, 0, 1)))
                          .union(box(20, 32, 14, ax, ay, 0.5)))
@@ -384,7 +388,7 @@ def standins():
     ez = PLATE_Z + ESP_PAD[2]
     p["esp32"] = (box(*ESP, 0, ey, ez).union(box(18, 25.5, 3.2, 0, ey - 15, ez + ESP[2]))
                   .union(box(9, 7.4, 3.2, 0, ESP_Y1 - 2.7, ez + ESP[2])))
-    c_y0 = -61.8 + WALL + 1.0
+    c_y0 = PORT_EDGE + WALL + 1.3
     p["sarj_karti"] = (box(TP4056[0], TP4056[1], TP4056[2], USB_X, c_y0 + TP4056[1] / 2, PORT_Z - 1.6 - TP4056[2])
                        .union(box(9, 7.4, 3.2, USB_X, c_y0 + 3.7 - 1.0, PORT_Z - 1.6)))
     p["yukseltici"] = box(*MT3608, *MT3608_POS, PLATE_Z + 0.2)
